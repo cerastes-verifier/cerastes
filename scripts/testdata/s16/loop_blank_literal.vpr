@@ -109,13 +109,13 @@ method f_f__2(p_c__0: Int)
   var ds_h1__0: Bool
   v_c__0 := p_c__0
   v_s__1 := LIT_1()
-  kl_h1__0 := perm(lvloc(block_of(v_s__1)).lv)
+  kl_h1__0 := perm(lvloc(block_of(v_s__1)).lv) - ((lvloc(block_of(v_s__1)) == lvloc(block_of(LIT_1()))) ? (write / 2) : none)
   if (kl_h1__0 > none) { }
   kt_h1__0 := perm(loc(block_of(v_s__1), (-1)).tok)
   if (kt_h1__0 > none) { }
-  kv_h1__0 := perm(v_s__1.v_schar)
+  kv_h1__0 := perm(v_s__1.v_schar) - ((((block_of(v_s__1) == block_of(LIT_1())) && (offset_of(LIT_1()) <= offset_of(v_s__1))) && (offset_of(v_s__1) < (offset_of(LIT_1()) + 2))) ? (write / 2) : none)
   if (kv_h1__0 > none) { }
-  kd_h1__0 := perm(v_s__1.d_schar)
+  kd_h1__0 := perm(v_s__1.d_schar) - ((((block_of(v_s__1) == block_of(LIT_1())) && (offset_of(LIT_1()) <= offset_of(v_s__1))) && (offset_of(v_s__1) < (offset_of(LIT_1()) + 2))) ? (write / 2) : none)
   if (kd_h1__0 > none) { }
   ds_h1__0 := false
   if (kd_h1__0 > none) {

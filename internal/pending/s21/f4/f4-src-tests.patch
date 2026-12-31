@@ -1,0 +1,1484 @@
+diff --git a/src/viper/selftest.cpp b/src/viper/selftest.cpp
+index caffbede84..3e7db1aca6 100644
+--- a/src/viper/selftest.cpp
++++ b/src/viper/selftest.cpp
+@@ -1667,6 +1667,7 @@ void define_quantifier_loops();
+ #include "selftest_cases115.inc"
+ #include "selftest_cases116.inc"
+ #include "selftest_cases117.inc"
++#include "selftest_cases123.inc"
+ #include "selftest_cases124.inc"
+ 
+ namespace {
+@@ -2247,6 +2248,7 @@ int main(int argc, char** argv)
+     define_fqg_cases();
+     define_fqc_cases();
+     define_looplst_cases();
++    define_loop_owners();
+     define_loopshare_cases();
+     define_loopshare_heap_cases();
+     int bad {0};
+diff --git a/src/viper/selftest_cases123.inc b/src/viper/selftest_cases123.inc
+new file mode 100644
+index 0000000000..a77d9c4ed6
+--- /dev/null
++++ b/src/viper/selftest_cases123.inc
+@@ -0,0 +1,166 @@
++// (included by selftest.cpp) Record 0087 item 3 (S21): what a fill flag starts with; `lown_flag_*` pin the start of the flag.
++namespace {
++
++// What the fill flag of an owned block starts with (record 0087 item 3): `struct buf { int *data (owning); int n; }`, a local `s`, and a loop
++// `while (i < 3) { if (s.data == NULL) { s.data = malloc(); [if (s.data != NULL) { CALL }] } s.n = i; i++; }`.  The moved-in modes declare a second `w` whose
++// `data` is allocated before the loop, and the loop moves it into `s` in its first turn: `if (i == 0) { free(s.data); s.data = w.data; w.data = NULL; }`
++enum class Lflag
++{
++    ByName,        // only `s.n = i` stores an `int`, by name: false
++    Pointer,       // `*s.data = 1` stores an `int` through a pointer: true
++    CalleeOwns,    // `fill(s.data)` with `requires(owns(*p))`, `p` being `must_init`: true
++    CalleeGives,   // `touch(s.data)` with `requires(owns_block(p))`, the same in `ensures`, `p` being `must_init`: true
++    CalleeOwnsOff, // `fill(s.data)` in a loop that stores no `int` at all: false
++    MovedIn,       // a block filled before the loop is moved in, beside the store by name: true
++    MovedUnfilled, // the same with a block that has no value: true, so the read after the loop is judged by the block's flag
++    InExpr,        // `s.n = (*s.data = i)`: a store through a pointer inside an expression: true
++    NamedInExpr // `if ((s.n = i) < 5) {}`: a store by name inside an expression: false
++};
++
++void lown_flag_program(Kit& k, Lflag mode)
++{
++    StructType* B {k.strukt("buf", {{"data", k.ptr(k.i32)}, {"n", k.i32}})};
++    B->members[0U].owning = true;
++    const Type pi {k.ptr(k.i32)};
++    Function* mi {heap_alloc_view(k, "malloc", k.i32, false)};
++    Function* fr {heap_free_view(k, k.i32)};
++    Function* g {nullptr};
++    if (mode == Lflag::CalleeOwns || mode == Lflag::CalleeOwnsOff || mode == Lflag::CalleeGives)
++    {
++        g = k.fn("g", k.vd, {{"p", pi}});
++        // `p` is `must_init`: the block the loop passes has no value yet
++        g->params[0U].init = InitMarker::MustInit;
++        auto atom = [&]()
++        {
++            return mode == Lflag::CalleeGives ? k.b.atom(AtomKind::OwnsBlock, k.b.text(k.F(g, 0), "p"), -1, k.at())
++                                              : k.b.atom(AtomKind::Owns, k.b.text(k.F(g, 0), "p"), 0, k.at());
++        };
++        k.req(g, atom());
++        k.ens(g, atom());
++        k.trusted(g);
++        k.done(g);
++    }
++    Function* f {k.fn("f", k.vd)};
++    Var* s {k.scell(f, "s", B)};
++    Var* i {k.local(f, "i", k.i32)};
++    auto data = [&]()
++    {
++        return k.leaf(k.addr(s), 0);
++    };
++    const Expr* zero {k.num(k.i32, "0")};
++    std::vector<const Stmt*> in {k.lstore(k.addr(s), 0, k.call(mi, {}))};
++    std::vector<const Stmt*> with;
++    if (mode == Lflag::Pointer)
++    {
++        with.push_back(k.store(data(), k.num(k.i32, "1")));
++    }
++    else if (g != nullptr)
++    {
++        with.push_back(k.es(k.call(g, {data()})));
++    }
++    if (!with.empty())
++    {
++        in.push_back(k.iff(k.ne(data(), k.nul(pi)), k.blk(with)));
++    }
++    std::vector<const Stmt*> body {k.iff(k.eq(data(), k.nul(pi)), k.blk(in))};
++    const bool moved {mode == Lflag::MovedIn || mode == Lflag::MovedUnfilled};
++    Var* w {moved ? k.scell(f, "w", B) : nullptr};
++    auto other = [&]()
++    {
++        return k.leaf(k.addr(w), 0);
++    };
++    if (moved)
++    {
++        body.push_back(k.iff(k.eq(k.v(i), zero), k.blk({k.es(k.call(fr, {data()})), k.lstore(k.addr(s), 0, other()),
++                                                        k.lstore(k.addr(w), 0, k.nul(pi))})));
++    }
++    if (mode == Lflag::InExpr)
++    {
++        body.push_back(
++            k.iff(k.ne(data(), k.nul(pi)), k.blk({k.lstore(k.addr(s), 1, k.b.store_expr(data(), k.v(i), k.at()))})));
++    }
++    else if (mode == Lflag::NamedInExpr)
++    {
++        const Expr* stored {k.b.store_expr(k.mem(k.addr(s), 1), k.v(i), k.at())};
++        body.push_back(k.iff(k.lt(stored, k.num(k.i32, "5")), k.blk({})));
++    }
++    if (mode != Lflag::CalleeOwnsOff)
++    {
++        body.push_back(k.lstore(k.addr(s), 1, k.v(i)));
++    }
++    body.push_back(k.asg(i, k.add(k.v(i), k.num(k.i32, "1"))));
++    const Stmt* bs {k.blkc(body)};
++    std::vector<const Stmt*> top {k.decl(s, nullptr), k.lstore(k.addr(s), 0, k.nul(pi)), k.lstore(k.addr(s), 1, zero)};
++    if (moved)
++    {
++        top.insert(top.end(),
++                   {k.decl(w, nullptr), k.lstore(k.addr(w), 0, k.call(mi, {})), k.lstore(k.addr(w), 1, zero)});
++        if (mode == Lflag::MovedIn)
++        {
++            top.push_back(k.iff(k.ne(other(), k.nul(pi)), k.blk({k.store(other(), k.num(k.i32, "1"))})));
++        }
++    }
++    top.insert(top.end(), {k.decl(i, zero),
++                           k.whl(k.lt(k.v(i), k.num(k.i32, "3")), {k.cl(k.range(k.v(i), k.i32, "0", "3"))},
++                                 {k.cl(k.sub(k.num(k.i32, "3"), k.v(i)))}, bs),
++                           k.es(k.call(fr, {data()}))});
++    if (moved)
++    {
++        top.push_back(k.es(k.call(fr, {other()})));
++    }
++    f->body = k.blkc(top);
++    k.done(f);
++    const bool starts {mode != Lflag::ByName && mode != Lflag::CalleeOwnsOff && mode != Lflag::NamedInExpr};
++    k.text_checks.push_back(
++        [starts, moved](const std::string& vpr) -> std::string
++        {
++            const std::string value {starts ? "true" : "false"};
++            for (const char* name : {"wef_0_0__0", "wef_1_0__0"})
++            {
++                const std::string want {std::string(name) + " := " + value};
++                if (vpr.find(want) == std::string::npos)
++                {
++                    return "record 0087 item 3: `" + want + "` expected";
++                }
++                if (!moved)
++                {
++                    break;
++                }
++            }
++            return std::string();
++        });
++}
++
++void define_loop_owners()
++{
++    struct Flag
++    {
++        const char* name;
++        const char* doc;
++        Lflag mode;
++    };
++    const Flag flags[] {
++        {"lown_flag_by_name", "a store of the pointee's type by name alone: the flag starts false", Lflag::ByName},
++        {"lown_flag_pointer", "a store of the pointee's type through a pointer: true", Lflag::Pointer},
++        {"lown_flag_callee_owns", "a store by name beside a callee that owns a cell of the pointee's type: true",
++         Lflag::CalleeOwns},
++        {"lown_flag_callee_gives", "a store by name beside a callee that gives a block whose cells have values: true",
++         Lflag::CalleeGives},
++        {"lown_flag_callee_alone", "the callee without any store of the pointee's type: false", Lflag::CalleeOwnsOff},
++        {"lown_flag_moved_in", "a filled block moved in beside a store by name and a new block: true", Lflag::MovedIn},
++        {"lown_flag_moved_unfilled", "the same move of a block without a value: true, the block's own flag is carried",
++         Lflag::MovedUnfilled},
++        {"lown_flag_in_expression", "a store through a pointer inside an expression: true", Lflag::InExpr},
++        {"lown_flag_named_in_expression", "a store by name inside an expression: false", Lflag::NamedInExpr},
++    };
++    for (const Flag& c : flags)
++    {
++        lc(c.name, c.doc,
++           [c](Kit& k)
++           {
++               lown_flag_program(k, c.mode);
++           });
++    }
++}
++
++} // namespace
+diff --git a/src/vir/lower.cpp b/src/vir/lower.cpp
+index cea98f9616..44602f96d2 100644
+--- a/src/vir/lower.cpp
++++ b/src/vir/lower.cpp
+@@ -5548,6 +5548,259 @@ private:
+         }
+         return false;
+     }
++    // Decision 0056 item 2 and record 0087 item 3: what the fill flag of a site starts with where the site is null or not held at the loop's entry.  A loop that stores into
++    // the objects it owns is held to initializing them (what begins as NULL or initialized ends so); one that does not asks nothing of an object that begins without a value.
++    // A loop whose new blocks all come without a value asks nothing either, although it stores the pointee's type by name.
++    bool fill_flag_starts(const Stmt& loop, const WBlock& b)
++    {
++        return (stores_type(&loop, *b.pt.pointee) || callee_takes_owner(loop, *b.site) || !loop_may_fill(loop, b.pt)) &&
++               !new_blocks_have_no_value(loop, b);
++    }
++    // Record 0087 item 3: whether every block the loop can put into the site comes without a value.  It does where the loop gets one from a function that gives it so,
++    // where no store through a pointer value can give a cell a value, where no callee can give a value or takes the owner, and where no pointer the loop did not get
++    // itself can reach the site: a block filled before the loop arrives only as such a pointer.  A structure or array pointee has cells of other types: not covered.
++    bool new_blocks_have_no_value(const Stmt& loop, const WBlock& b)
++    {
++        if (b.pt.pointee->is_struct() || b.pt.pointee->is_array() || callee_takes_owner(loop, *b.site) ||
++            !loop_may_fill(loop, b.pt) || !loop_gets_unfilled_block(loop, b.pt) || loop_calls_give_values(loop, b.pt))
++        {
++            return false;
++        }
++        std::set<const Var*> own;
++        declared_in(loop.body, own);
++        declared_in(loop.step, own);
++        return !may_bring_value(&loop, b.pt, own);
++    }
++    // Whether `c` gives a block of pointer type `pt` without a value; with `as_result`, only one that it returns.
++    bool gives_unfilled_block(const Function& c, const Type& pt, bool as_result)
++    {
++        for (const AtomSite& s : blocks_of(c).sites)
++        {
++            if (s.in_ensures && s.atom != nullptr && s.atom->a != nullptr && s.atom->a->type == pt &&
++                block_mode(c, s) == BlockMode::Uninit && (!as_result || block_is_result(s)))
++            {
++                return true;
++            }
++        }
++        return false;
++    }
++    bool loop_gets_unfilled_block(const Stmt& loop, const Type& pt)
++    {
++        std::vector<const Function*> calls;
++        calls_in_stmt(&loop, calls, false);
++        for (const Function* c : calls)
++        {
++            if (gives_unfilled_block(*c, pt, false))
++            {
++                return true;
++            }
++        }
++        return false;
++    }
++    static void declared_in(const Stmt* s, std::set<const Var*>& out)
++    {
++        if (s == nullptr)
++        {
++            return;
++        }
++        if (s->kind == Stmt::Kind::Decl)
++        {
++            out.insert(s->var);
++        }
++        for (const Stmt* c : {s->then_body, s->else_body, s->body, s->step})
++        {
++            declared_in(c, out);
++        }
++        for (const Stmt* c : s->stmts)
++        {
++            declared_in(c, out);
++        }
++    }
++    // Whether a value of type `t` can be, hold or lead to a pointer of type `pt`.
++    static bool leads_to(const Type& t, const Type& pt, std::set<const StructType*>& seen)
++    {
++        if (t == pt)
++        {
++            return true;
++        }
++        if (t.is_ptr())
++        {
++            return t.pointee->is_void() || leads_to(*t.pointee, pt, seen);
++        }
++        if (t.is_array())
++        {
++            return leads_to(*t.element, pt, seen);
++        }
++        if (t.is_struct() && seen.insert(t.struct_type).second)
++        {
++            for (const StructMember& m : t.struct_type->members)
++            {
++                if (leads_to(m.type, pt, seen))
++                {
++                    return true;
++                }
++            }
++        }
++        return false;
++    }
++    static bool leads_to(const Type& t, const Type& pt)
++    {
++        std::set<const StructType*> seen;
++        return leads_to(t, pt, seen);
++    }
++    // Whether the value of `e` can carry a pointer of type `pt` that the loop did not get itself: one loaded from anywhere but a variable of `own`, or the result of a call
++    // that does not return it as a new block without a value.
++    bool from_outside(const Expr* e, const Type& pt, const std::set<const Var*>& own)
++    {
++        if (e == nullptr || !leads_to(e->type, pt))
++        {
++            return false;
++        }
++        switch (e->kind)
++        {
++            case Expr::Kind::AddrOf:
++            case Expr::Kind::GlobalAddr:
++            case Expr::Kind::Null:
++                return false;
++            case Expr::Kind::Local:
++                return own.count(e->var) == 0U;
++            case Expr::Kind::Deref:
++            {
++                const Expr* root {object_root(e->a)};
++                return root == nullptr || root->kind != Expr::Kind::AddrOf || own.count(root->var) == 0U;
++            }
++            case Expr::Kind::Call:
++                if (e->callee == nullptr || !gives_unfilled_block(*e->callee, pt, true))
++                {
++                    return true;
++                }
++                break;
++            case Expr::Kind::Apply:
++                return true;
++            default:
++                break;
++        }
++        for (const Expr* x : {e->a, e->b, e->c})
++        {
++            if (from_outside(x, pt, own))
++            {
++                return true;
++            }
++        }
++        return std::any_of(e->args.begin(), e->args.end(),
++                           [&](const Expr* x)
++                           {
++                               return from_outside(x, pt, own);
++                           });
++    }
++    // Whether an expression can give a cell of the block a value, or bring the site a block that has one: a store of the pointee's type through a pointer value, a store of
++    // a pointer from outside, or a call that reaches pointers of type `pt` behind an argument.
++    bool may_bring_value(const Expr* e, const Type& pt, const std::set<const Var*>& own)
++    {
++        if (e == nullptr)
++        {
++            return false;
++        }
++        if (e->kind == Expr::Kind::StoreE &&
++            ((e->type == *pt.pointee && !names_an_object(e->c)) || from_outside(e->a, pt, own)))
++        {
++            return true;
++        }
++        if (e->kind == Expr::Kind::AssignE && from_outside(e->a, pt, own))
++        {
++            return true;
++        }
++        if (e->kind == Expr::Kind::Call && std::any_of(e->args.begin(), e->args.end(),
++                                                       [&](const Expr* x)
++                                                       {
++                                                           return x->type.is_ptr() && leads_to(*x->type.pointee, pt);
++                                                       }))
++        {
++            return true;
++        }
++        for (const Expr* x : {e->a, e->b, e->c})
++        {
++            if (may_bring_value(x, pt, own))
++            {
++                return true;
++            }
++        }
++        return std::any_of(e->args.begin(), e->args.end(),
++                           [&](const Expr* x)
++                           {
++                               return may_bring_value(x, pt, own);
++                           });
++    }
++    // The same of a statement.  An `unfold` or a give-back can hand the site a block that the function holds under another form: they count too.
++    bool may_bring_value(const Stmt* s, const Type& pt, const std::set<const Var*>& own)
++    {
++        if (s == nullptr)
++        {
++            return false;
++        }
++        if (s->kind == Stmt::Kind::Unfold || s->kind == Stmt::Kind::GiveBack)
++        {
++            return true;
++        }
++        if (s->kind == Stmt::Kind::Store && s->expr != nullptr && s->expr->type == *pt.pointee &&
++            !names_an_object(s->addr))
++        {
++            return true;
++        }
++        if ((s->kind == Stmt::Kind::Store || s->kind == Stmt::Kind::Assign || s->kind == Stmt::Kind::Decl) &&
++            from_outside(s->expr, pt, own))
++        {
++            return true;
++        }
++        if (s->kind == Stmt::Kind::ArrayCopy && s->expr != nullptr && leads_to(s->expr->type, pt))
++        {
++            return true;
++        }
++        if (may_bring_value(s->expr, pt, own) || may_bring_value(s->addr, pt, own))
++        {
++            return true;
++        }
++        for (const Stmt* c : {s->then_body, s->else_body, s->body, s->step})
++        {
++            if (may_bring_value(c, pt, own))
++            {
++                return true;
++            }
++        }
++        return std::any_of(s->stmts.begin(), s->stmts.end(),
++                           [&](const Stmt* c)
++                           {
++                               return may_bring_value(c, pt, own);
++                           });
++    }
++    // Record 0087 item 3: whether the loop calls a function that can give the block of a site with pointer type `pt` a value: one that gives a block of that type whose cells
++    // have values, or one that owns a cell of the pointee's type through a pointer parameter.
++    bool loop_calls_give_values(const Stmt& loop, const Type& pt)
++    {
++        std::vector<const Function*> calls;
++        calls_in_stmt(&loop, calls, false);
++        for (const Function* c : calls)
++        {
++            for (const AtomSite& s : blocks_of(*c).sites)
++            {
++                if (s.in_ensures && s.atom != nullptr && s.atom->a != nullptr && s.atom->a->type == pt &&
++                    block_mode(*c, s) == BlockMode::Plain)
++                {
++                    return true;
++                }
++            }
++            for (const AtomSite& s : atoms_of(*c).sites)
++            {
++                const Expr* a {s.atom != nullptr ? s.atom->a : nullptr};
++                if (a != nullptr && (s.atom->atom == AtomKind::Owns || s.atom->atom == AtomKind::OwnsRange) &&
++                    !site_is_global(s) && a->type.pointee != nullptr && *a->type.pointee == *pt.pointee)
++                {
++                    return true;
++                }
++            }
++        }
++        return false;
++    }
+     struct FlagSnap
+     {
+         std::vector<std::pair<std::string, Cell>> flags;
+@@ -5574,11 +5827,7 @@ private:
+                 const std::string nm {"wef_" + std::to_string(i) + "_" + std::to_string(ci++) + "__" +
+                                       std::to_string(loop_number)};
+                 fn_.snapshots.push_back(low::LVar {nm, low::LType::Bool});
+-                // a loop that stores into the objects it owns is held to initializing them (what begins as NULL or initialized ends so); one that does not asks nothing
+-                // of an object that begins without a value
+-                assign(entry, nm,
+-                       low::bool_lit(stores_type(&loop, *b.pt.pointee) || callee_takes_owner(loop, *b.site) ||
+-                                     !loop_may_fill(loop, b.pt)));
++                assign(entry, nm, low::bool_lit(fill_flag_starts(loop, b)));
+                 low::LStmt ifs;
+                 ifs.kind = low::LStmt::Kind::If;
+                 ifs.expr = low::and_(known, low::bin(low::BinOp::Gt, flag_perm(c.recv, c.type), low::no_perm()));
+@@ -5598,9 +5847,7 @@ private:
+                     const std::string nm {"wea_" + std::to_string(i) + "_" + std::to_string(pi++) + "__" +
+                                           std::to_string(loop_number)};
+                     fn_.snapshots.push_back(low::LVar {nm, low::LType::Bool});
+-                    assign(entry, nm,
+-                           low::bool_lit(stores_type(&loop, *b.pt.pointee) || callee_takes_owner(loop, *b.site) ||
+-                                         !loop_may_fill(loop, b.pt)));
++                    assign(entry, nm, low::bool_lit(fill_flag_starts(loop, b)));
+                     const Type et {al.element};
+                     low::LStmt ifs;
+                     ifs.kind = low::LStmt::Kind::If;
+@@ -37968,6 +38215,20 @@ private:
+         }
+         return false;
+     }
++    // The variable or global under an address that is a chain of members and elements with no pointer value in it, or null.
++    static const Expr* object_root(const Expr* a)
++    {
++        while (a != nullptr && (a->kind == Expr::Kind::ReportAt || a->kind == Expr::Kind::MemberAddr ||
++                                a->kind == Expr::Kind::ElemAddr))
++        {
++            a = a->a;
++        }
++        return a != nullptr && (a->kind == Expr::Kind::AddrOf || a->kind == Expr::Kind::GlobalAddr) ? a : nullptr;
++    }
++    static bool names_an_object(const Expr* a)
++    {
++        return object_root(a) != nullptr;
++    }
+     // The owning address-taken local a site names by its value (`*&v`), or null.
+     static const Var* site_cell_var(const AtomSite& s)
+     {
+diff --git a/tests/memory/negative/owning_field_loop_copy_of_given_double_free.c b/tests/memory/negative/owning_field_loop_copy_of_given_double_free.c
+new file mode 100644
+index 0000000000..5de1a7a8d3
+--- /dev/null
++++ b/tests/memory/negative/owning_field_loop_copy_of_given_double_free.c
+@@ -0,0 +1,47 @@
++// expect: error invalid-free @ L44
++// mode: c23, c++20
++// twin: tests/memory/owning_field_loop_copy_of_given.c
++// Pins: 0087 item 3: what a fill flag starts with: the same program with the block freed twice after the loop
++// Expected from record 0087 item 3, before this file's first run on the build; not measured on the prototype
++#include <cerastes.h>
++#include <stdlib.h>
++
++struct buf {
++  int *data CERASTES_OWNING;
++  int n;
++};
++
++struct buf make(void)
++    CERASTES_ENSURES(r, r.data == NULL || cerastes_owns_block(r.data))
++{
++  struct buf t = { NULL, 0 };
++  t.data = (int *)malloc(sizeof(int));
++  if (t.data != NULL) {
++    *t.data = 1;
++  }
++  t.n = 1;
++  return t;
++}
++
++int f(void)
++{
++  struct buf s = { NULL, 0 };
++  int i = 0;
++  CERASTES_INVARIANT(0 <= i && i <= 3)
++  CERASTES_DECREASES(3 - i)
++  while (i < 3) {
++    free(s.data);
++    struct buf t = make();
++    s = t;
++    t.data = NULL;
++    i = i + 1;
++  }
++  int x = 0;
++  if (s.data != NULL) {
++    x = *s.data;
++  }
++  free(s.data);
++  free(s.data);  // <- here
++  s.data = NULL;
++  return x - x;
++}
+diff --git a/tests/memory/negative/owning_field_loop_flag_callee_fills_nothing.c b/tests/memory/negative/owning_field_loop_flag_callee_fills_nothing.c
+new file mode 100644
+index 0000000000..b88049ffdb
+--- /dev/null
++++ b/tests/memory/negative/owning_field_loop_flag_callee_fills_nothing.c
+@@ -0,0 +1,44 @@
++// expect: error uninitialized @ L36
++// mode: c23, c++20
++// twin: tests/memory/owning_field_loop_flag_callee_fills.c
++// Pins: 0087 item 3: a callee that owns a cell of the pointee's type through a pointer parameter counts beside a store by name (question 2301): the callee gives the block no value, so an iteration ends with an unfilled block
++// Expected from record 0087 item 3, before this file's first run on the build; the base gives the same (the flag is as today)
++#include <cerastes.h>
++#include <stdlib.h>
++
++struct buf {
++  int *data CERASTES_OWNING;
++  int n;
++};
++
++void fill(CERASTES_REF_TO_UNINIT int *p)
++    CERASTES_REQUIRES(cerastes_owns(*p))
++    CERASTES_ENSURES(cerastes_owns(*p))
++{
++  (void)p;
++}
++
++int f(void)
++{
++  struct buf s = { NULL, 0 };
++  int i = 0;
++  CERASTES_INVARIANT(0 <= i && i <= 3)
++  CERASTES_DECREASES(3 - i)
++  while (i < 3) {
++    if (s.data == NULL) {
++      s.data = (int *)malloc(sizeof(int));
++      if (s.data != NULL) {
++        fill(s.data);
++      }
++    }
++    s.n = i;
++    i = i + 1;
++  }  // <- here
++  int r = 0;
++  if (s.data != NULL) {
++    r = *s.data;
++  }
++  free(s.data);
++  s.data = NULL;
++  return r;
++}
+diff --git a/tests/memory/negative/owning_field_loop_flag_given_copy_stored.c b/tests/memory/negative/owning_field_loop_flag_given_copy_stored.c
+new file mode 100644
+index 0000000000..4537ecb548
+--- /dev/null
++++ b/tests/memory/negative/owning_field_loop_flag_given_copy_stored.c
+@@ -0,0 +1,50 @@
++// expect: error uninitialized @ L42
++// mode: c23, c++20
++// twin: tests/memory/owning_field_loop_flag_given_copy.c
++// Pins: 0087 item 3: a callee that gives a block of the site's pointer type whose cells have values counts beside a store by name (question 2301): `t = make(); s = t;`: the loop also stores a `malloc`ed block without a value and fails at the back edge
++// Expected from record 0087 item 3, before this file's first run on the build; the base gives the same (the flag is as today)
++#include <cerastes.h>
++#include <stdlib.h>
++
++struct buf {
++  int *data CERASTES_OWNING;
++  int n;
++};
++
++struct buf make(void)
++    CERASTES_ENSURES(r, r.data == NULL || cerastes_owns_block(r.data))
++{
++  struct buf t = { NULL, 0 };
++  t.data = (int *)malloc(sizeof(int));
++  if (t.data != NULL) {
++    *t.data = 1;
++  }
++  t.n = 1;
++  return t;
++}
++
++int f(void)
++{
++  struct buf s = { NULL, 0 };
++  int i = 0;
++  CERASTES_INVARIANT(0 <= i && i <= 3)
++  CERASTES_DECREASES(3 - i)
++  while (i < 3) {
++    free(s.data);
++    struct buf t = make();
++    s = t;
++    t.data = NULL;
++    if (i == 1) {
++      free(s.data);
++      s.data = (int *)malloc(sizeof(int));
++    }
++    i = i + 1;
++  }  // <- here
++  int x = 0;
++  if (s.data != NULL) {
++    x = *s.data;
++  }
++  free(s.data);
++  s.data = NULL;
++  return x - x;
++}
+diff --git a/tests/memory/negative/owning_field_loop_given_read_false_alarm.c b/tests/memory/negative/owning_field_loop_given_read_false_alarm.c
+new file mode 100644
+index 0000000000..248fa2db89
+--- /dev/null
++++ b/tests/memory/negative/owning_field_loop_given_read_false_alarm.c
+@@ -0,0 +1,44 @@
++// expect: error uninitialized @ L39
++// mode: c23, c++20
++// twin: tests/memory/owning_field_loop_flag_given_copy.c
++// Pins: 0087 "Not built" (a false alarm pinned, the program is correct; M8): a block given by `s = make();` in a loop is read after the loop: `uninitialized`, as before
++// Pre-registered from the base's own errors (6a648313a2, both modes; a pin records what the encoder reports)
++#include <cerastes.h>
++#include <stdlib.h>
++
++struct buf {
++  int *data CERASTES_OWNING;
++  int n;
++};
++
++struct buf make(void)
++    CERASTES_ENSURES(r, r.data == NULL || cerastes_owns_block(r.data))
++{
++  struct buf t = { NULL, 0 };
++  t.data = (int *)malloc(sizeof(int));
++  if (t.data != NULL) {
++    *t.data = 1;
++  }
++  t.n = 1;
++  return t;
++}
++
++int f(void)
++{
++  struct buf s = { NULL, 0 };
++  int i = 0;
++  CERASTES_INVARIANT(0 <= i && i <= 3)
++  CERASTES_DECREASES(3 - i)
++  while (i < 3) {
++    free(s.data);
++    s = make();
++    i = i + 1;
++  }
++  int x = 0;
++  if (s.data != NULL) {
++    x = *s.data;
++  }
++  free(s.data);
++  s.data = NULL;
++  return x - x;
++}
+diff --git a/tests/memory/negative/owning_field_loop_given_unread_read.c b/tests/memory/negative/owning_field_loop_given_unread_read.c
+new file mode 100644
+index 0000000000..d4519b69dc
+--- /dev/null
++++ b/tests/memory/negative/owning_field_loop_given_unread_read.c
+@@ -0,0 +1,46 @@
++// expect: error uninitialized @ L41
++// mode: c23, c++20
++// twin: tests/memory/owning_field_loop_given_unread.c
++// Pins: 0087 item 3: what a fill flag starts with: the same loop, and the `malloc`ed block is read after it with no value
++// Expected from record 0087 table T-O (a prototype, one run in C23), before this file's first run on the build
++#include <cerastes.h>
++#include <stdlib.h>
++
++struct buf {
++  int *data CERASTES_OWNING;
++  int n;
++};
++
++struct buf make(void)
++    CERASTES_ENSURES(r, r.data == NULL || cerastes_owns_block(r.data))
++{
++  struct buf t = { NULL, 0 };
++  t.data = (int *)malloc(sizeof(int));
++  if (t.data != NULL) {
++    *t.data = 1;
++  }
++  t.n = 1;
++  return t;
++}
++
++int f(void)
++{
++  struct buf s = { NULL, 0 };
++  int i = 0;
++  CERASTES_INVARIANT(0 <= i && i <= 3)
++  CERASTES_DECREASES(3 - i)
++  while (i < 3) {
++    free(s.data);
++    s = make();
++    free(s.data);
++    s.data = (int *)malloc(sizeof(int));
++    i = i + 1;
++  }
++  int x = 0;
++  if (s.data != NULL) {
++    x = *s.data;  // <- here
++  }
++  free(s.data);
++  s.data = NULL;
++  return x - x;
++}
+diff --git a/tests/memory/negative/owning_field_loop_moved_in_scratch_unfilled.c b/tests/memory/negative/owning_field_loop_moved_in_scratch_unfilled.c
+new file mode 100644
+index 0000000000..96a8d133de
+--- /dev/null
++++ b/tests/memory/negative/owning_field_loop_moved_in_scratch_unfilled.c
+@@ -0,0 +1,41 @@
++// expect: error uninitialized @ L31
++// mode: c23, c++20
++// twin: tests/memory/owning_field_loop_moved_in_scratch.c
++// Pins: 0087 item 3: the same loop, and the moved-in block has no value
++// Reasoned from `flags_kept_row` before this file's first run: the row stands at the loop body's closing brace
++#include <cerastes.h>
++#include <stdlib.h>
++
++struct buf {
++  int *data CERASTES_OWNING;
++  int n;
++};
++
++int f(void)
++{
++  struct buf s = { NULL, 0 };
++  struct buf t = { NULL, 0 };
++  t.data = (int *)malloc(sizeof(int));
++  int i = 0;
++  CERASTES_INVARIANT(0 <= i && i <= 3)
++  CERASTES_DECREASES(3 - i)
++  while (i < 3) {
++    int *x = (int *)malloc(sizeof(int));
++    free(x);
++    if (s.data == NULL) {
++      s = t;
++      s.n = i;
++      t.data = NULL;
++    }
++    i = i + 1;
++  }  // <- here
++  int r = 0;
++  if (s.data != NULL) {
++    r = *s.data;
++  }
++  free(s.data);
++  s.data = NULL;
++  free(t.data);
++  t.data = NULL;
++  return r - r;
++}
+diff --git a/tests/memory/negative/owning_field_loop_moved_in_unfilled.c b/tests/memory/negative/owning_field_loop_moved_in_unfilled.c
+new file mode 100644
+index 0000000000..a1a3cdfb0a
+--- /dev/null
++++ b/tests/memory/negative/owning_field_loop_moved_in_unfilled.c
+@@ -0,0 +1,39 @@
++// expect: error uninitialized @ L29
++// mode: c23, c++20
++// twin: tests/memory/owning_field_loop_moved_in.c
++// Pins: 0087 item 3: the same move of a block that has no value
++// Reasoned from `flags_kept_row` before this file's first run: the row stands at the loop body's closing brace
++#include <cerastes.h>
++#include <stdlib.h>
++
++struct buf {
++  int *data CERASTES_OWNING;
++  int n;
++};
++
++int f(void)
++{
++  struct buf s = { NULL, 0 };
++  struct buf t = { NULL, 0 };
++  t.data = (int *)malloc(sizeof(int));
++  int i = 0;
++  CERASTES_INVARIANT(0 <= i && i <= 3)
++  CERASTES_DECREASES(3 - i)
++  while (i < 3) {
++    if (s.data == NULL) {
++      s = t;
++      s.n = i;
++      t.data = NULL;
++    }
++    i = i + 1;
++  }  // <- here
++  int r = 0;
++  if (s.data != NULL) {
++    r = *s.data;
++  }
++  free(s.data);
++  s.data = NULL;
++  free(t.data);
++  t.data = NULL;
++  return r - r;
++}
+diff --git a/tests/memory/negative/owning_field_loop_store_in_expr_elsewhere.c b/tests/memory/negative/owning_field_loop_store_in_expr_elsewhere.c
+new file mode 100644
+index 0000000000..06a3d8745c
+--- /dev/null
++++ b/tests/memory/negative/owning_field_loop_store_in_expr_elsewhere.c
+@@ -0,0 +1,38 @@
++// expect: error uninitialized @ L30
++// mode: c23, c++20
++// twin: tests/memory/owning_field_loop_store_in_expr.c
++// Pins: 0087 item 3: the inner store goes through another pointer: the loop's new block has no value and is read after the loop
++// Reasoned from `flags_kept_row` before this file's first run: the row stands at the loop body's closing brace
++#include <cerastes.h>
++#include <stdlib.h>
++
++struct buf {
++  int *data CERASTES_OWNING;
++  int n;
++};
++
++int f(void)
++{
++  struct buf s = { NULL, 0 };
++  int y = 0;
++  int *w = &y;
++  int i = 0;
++  CERASTES_INVARIANT(0 <= i && i <= 3)
++  CERASTES_DECREASES(3 - i)
++  while (i < 3) {
++    if (s.data == NULL) {
++      s.data = (int *)malloc(sizeof(int));
++      if (s.data != NULL) {
++        s.n = *w = i;
++      }
++    }
++    i = i + 1;
++  }  // <- here
++  int r = 0;
++  if (s.data != NULL) {
++    r = *s.data;
++  }
++  free(s.data);
++  s.data = NULL;
++  return (r - r) + (*w - *w);
++}
+diff --git a/tests/memory/negative/owning_field_loop_struct_copy_int_false_alarm.c b/tests/memory/negative/owning_field_loop_struct_copy_int_false_alarm.c
+deleted file mode 100644
+index 985cd09cdb..0000000000
+--- a/tests/memory/negative/owning_field_loop_struct_copy_int_false_alarm.c
++++ /dev/null
+@@ -1,38 +0,0 @@
+-// expect: error uninitialized @ L34
+-// mode: c23, c++20
+-// twin: tests/memory/owning_field_loop_struct_copy.c
+-// Pins: 0055 item 7 and 0054 item 5's wef heuristic (a false alarm pinned, the program is correct; a question for the owner, M4.8): the same loop as owning_field_loop_struct_copy.c with an `int n` member in the structure: the copy `s = t;` also stores an int, so the older stores_type clause (a loop that stores values of the pointee type is held to initializing the objects it owns) makes wef true, and the loop's back-edge row reports that s.data may end an iteration with no value, though the program never reads the block. Pre-existing: the base reports the same error at the same line (checked on cerastes-base)
+-// Pre-registered from edg-backend report 4 (F/c/ss2.c, reformatted: uninitialized at the loop's closing brace on the base and on the build with 208-211, 213, in both modes; a pin records what the encoder reports)
+-#include <cerastes.h>
+-#include <stdlib.h>
+-
+-struct buf {
+-  int *data CERASTES_OWNING;
+-  int n;
+-};
+-
+-int tick(int i)
+-    CERASTES_REQUIRES(0 <= i && i < 10)
+-    CERASTES_ENSURES(r, r == i + 1)
+-{
+-  return i + 1;
+-}
+-
+-int f(void)
+-{
+-  struct buf s = { NULL, 0 };
+-  int i = 0;
+-  CERASTES_INVARIANT(0 <= i && i <= 3)
+-  CERASTES_DECREASES(3 - i)
+-  while (i < 3) {
+-    struct buf t = { NULL, 0 };
+-    t.data = (int *)malloc(sizeof(int));
+-    free(s.data);
+-    s = t;
+-    t.data = NULL;
+-    i = tick(i);
+-  }
+-  free(s.data);
+-  s.data = NULL;
+-  return 0;
+-}
+diff --git a/tests/memory/negative/owning_field_loop_struct_copy_int_read.c b/tests/memory/negative/owning_field_loop_struct_copy_int_read.c
+new file mode 100644
+index 0000000000..7adddbd5d4
+--- /dev/null
++++ b/tests/memory/negative/owning_field_loop_struct_copy_int_read.c
+@@ -0,0 +1,42 @@
++// expect: error uninitialized @ L37
++// mode: c23, c++20
++// twin: tests/memory/owning_field_loop_struct_copy_int.c
++// Pins: 0087 item 3: what a fill flag starts with: the same loop, and the block, never written, is read after it
++// Expected from record 0087 item 3, before this file's first run on the build; not measured on the prototype
++#include <cerastes.h>
++#include <stdlib.h>
++
++struct buf {
++  int *data CERASTES_OWNING;
++  int n;
++};
++
++int tick(int i)
++    CERASTES_REQUIRES(0 <= i && i < 10)
++    CERASTES_ENSURES(r, r == i + 1)
++{
++  return i + 1;
++}
++
++int f(void)
++{
++  struct buf s = { NULL, 0 };
++  int i = 0;
++  CERASTES_INVARIANT(0 <= i && i <= 3)
++  CERASTES_DECREASES(3 - i)
++  while (i < 3) {
++    struct buf t = { NULL, 0 };
++    t.data = (int *)malloc(sizeof(int));
++    free(s.data);
++    s = t;
++    t.data = NULL;
++    i = tick(i);
++  }
++  int x = 0;
++  if (s.data != NULL) {
++    x = *s.data;  // <- here
++  }
++  free(s.data);
++  s.data = NULL;
++  return x - x;
++}
+diff --git a/tests/memory/negative/owning_field_loop_struct_copy_unwritten.c b/tests/memory/negative/owning_field_loop_struct_copy_unwritten.c
+index 81b5c65cc0..bc89f1e4c5 100644
+--- a/tests/memory/negative/owning_field_loop_struct_copy_unwritten.c
++++ b/tests/memory/negative/owning_field_loop_struct_copy_unwritten.c
+@@ -1,7 +1,7 @@
+ // expect: error uninitialized @ L36
+ // mode: c23, c++20
+ // twin: tests/memory/owning_field_loop_struct_copy.c
+-// Pins: 0056 item 2 (the structure-copy route): the same loop and, after it, a read of the leaf under a test: the copy stored an unwritten block into the leaf, the route (a store of the pointer leaf, which the copy expands to) is seen, so wef is false and the read is uninitialized; a scan that dropped the route would make wef true and move the error to the loop's back-edge row (at the loop's closing brace, as owning_field_loop_struct_copy_int_false_alarm.c reports)
++// Pins: 0056 item 2 (the structure-copy route): the same loop and, after it, a read of the leaf under a test: the copy stored an unwritten block into the leaf, the route (a store of the pointer leaf, which the copy expands to) is seen, so wef is false and the read is uninitialized; a scan that dropped the route would make wef true and move the error to the loop's back-edge row (at the loop's closing brace, the row of the former pin owning_field_loop_struct_copy_int_false_alarm.c, now the verified tests/memory/owning_field_loop_struct_copy_int.c)
+ // Pre-registered from the designed outcome (probe build/m4.5d2b2c/T9/ss6r.c on the build with 208-211, 213: uninitialized at the read `x = *s.data;`): uninitialized at the read, in both modes
+ #include <cerastes.h>
+ #include <stdlib.h>
+diff --git a/tests/memory/negative/owning_field_loop_swap_unfilled.c b/tests/memory/negative/owning_field_loop_swap_unfilled.c
+new file mode 100644
+index 0000000000..0b400056fd
+--- /dev/null
++++ b/tests/memory/negative/owning_field_loop_swap_unfilled.c
+@@ -0,0 +1,39 @@
++// expect: error uninitialized @ L29
++// mode: c23, c++20
++// twin: tests/memory/owning_field_loop_swap.c
++// Pins: 0087 item 3: the same swap, and the block swapped in has no value
++// Reasoned from `flags_kept_row` before this file's first run: the row stands at the loop body's closing brace
++#include <cerastes.h>
++#include <stdlib.h>
++
++struct buf {
++  int *data CERASTES_OWNING;
++  int n;
++};
++
++int f(void)
++{
++  struct buf s = { NULL, 0 };
++  struct buf t = { NULL, 0 };
++  t.data = (int *)malloc(sizeof(int));
++  int i = 0;
++  CERASTES_INVARIANT(0 <= i && i <= 3)
++  CERASTES_DECREASES(3 - i)
++  while (i < 3) {
++    struct buf u = s;
++    s = t;
++    t = u;
++    u.data = NULL;
++    s.n = i;
++    i = i + 1;
++  }  // <- here
++  int r = 0;
++  if (s.data != NULL) {
++    r = *s.data;
++  }
++  free(s.data);
++  s.data = NULL;
++  free(t.data);
++  t.data = NULL;
++  return r - r;
++}
+diff --git a/tests/memory/owning_field_loop_copy_of_given.c b/tests/memory/owning_field_loop_copy_of_given.c
+new file mode 100644
+index 0000000000..0a98cf6c9e
+--- /dev/null
++++ b/tests/memory/owning_field_loop_copy_of_given.c
+@@ -0,0 +1,46 @@
++// expect: verified
++// expect: native-ok
++// mode: c23, c++20
++// Pins: 0087 item 3: what a fill flag starts with: a store by name (`s = t;`) counts in a loop that calls a function giving a block whose cells have values (question 2301): the block is read after the loop
++// Expected from record 0087 table T-O (a prototype, one run in C23), before this file's first run on the build
++#include <cerastes.h>
++#include <stdlib.h>
++
++struct buf {
++  int *data CERASTES_OWNING;
++  int n;
++};
++
++struct buf make(void)
++    CERASTES_ENSURES(r, r.data == NULL || cerastes_owns_block(r.data))
++{
++  struct buf t = { NULL, 0 };
++  t.data = (int *)malloc(sizeof(int));
++  if (t.data != NULL) {
++    *t.data = 1;
++  }
++  t.n = 1;
++  return t;
++}
++
++int f(void)
++{
++  struct buf s = { NULL, 0 };
++  int i = 0;
++  CERASTES_INVARIANT(0 <= i && i <= 3)
++  CERASTES_DECREASES(3 - i)
++  while (i < 3) {
++    free(s.data);
++    struct buf t = make();
++    s = t;
++    t.data = NULL;
++    i = i + 1;
++  }
++  int x = 0;
++  if (s.data != NULL) {
++    x = *s.data;
++  }
++  free(s.data);
++  s.data = NULL;
++  return x - x;
++}
+diff --git a/tests/memory/owning_field_loop_flag_callee_fills.c b/tests/memory/owning_field_loop_flag_callee_fills.c
+new file mode 100644
+index 0000000000..379d94458a
+--- /dev/null
++++ b/tests/memory/owning_field_loop_flag_callee_fills.c
+@@ -0,0 +1,44 @@
++// expect: verified
++// expect: native-ok
++// mode: c23, c++20
++// Pins: 0087 item 3: a callee that owns a cell of the pointee's type through a pointer parameter counts beside a store by name (question 2301): the loop allocates a block and has a callee fill it, so the read after the loop stays proved
++// Expected from record 0087 item 3, before this file's first run on the build; the base gives the same (the flag is as today)
++#include <cerastes.h>
++#include <stdlib.h>
++
++struct buf {
++  int *data CERASTES_OWNING;
++  int n;
++};
++
++void fill(CERASTES_MUST_INIT int *p)
++    CERASTES_REQUIRES(cerastes_owns(*p))
++    CERASTES_ENSURES(cerastes_owns(*p))
++{
++  *p = 7;
++}
++
++int f(void)
++{
++  struct buf s = { NULL, 0 };
++  int i = 0;
++  CERASTES_INVARIANT(0 <= i && i <= 3)
++  CERASTES_DECREASES(3 - i)
++  while (i < 3) {
++    if (s.data == NULL) {
++      s.data = (int *)malloc(sizeof(int));
++      if (s.data != NULL) {
++        fill(s.data);
++      }
++    }
++    s.n = i;
++    i = i + 1;
++  }
++  int r = 0;
++  if (s.data != NULL) {
++    r = *s.data;
++  }
++  free(s.data);
++  s.data = NULL;
++  return r;
++}
+diff --git a/tests/memory/owning_field_loop_flag_given_copy.c b/tests/memory/owning_field_loop_flag_given_copy.c
+new file mode 100644
+index 0000000000..fc8151dcd2
+--- /dev/null
++++ b/tests/memory/owning_field_loop_flag_given_copy.c
+@@ -0,0 +1,46 @@
++// expect: verified
++// expect: native-ok
++// mode: c23, c++20
++// Pins: 0087 item 3: a callee that gives a block of the site's pointer type whose cells have values counts beside a store by name (question 2301): `t = make(); s = t;`: the read after the loop stays proved
++// Expected from record 0087 item 3, before this file's first run on the build; the base gives the same (the flag is as today)
++#include <cerastes.h>
++#include <stdlib.h>
++
++struct buf {
++  int *data CERASTES_OWNING;
++  int n;
++};
++
++struct buf make(void)
++    CERASTES_ENSURES(r, r.data == NULL || cerastes_owns_block(r.data))
++{
++  struct buf t = { NULL, 0 };
++  t.data = (int *)malloc(sizeof(int));
++  if (t.data != NULL) {
++    *t.data = 1;
++  }
++  t.n = 1;
++  return t;
++}
++
++int f(void)
++{
++  struct buf s = { NULL, 0 };
++  int i = 0;
++  CERASTES_INVARIANT(0 <= i && i <= 3)
++  CERASTES_DECREASES(3 - i)
++  while (i < 3) {
++    free(s.data);
++    struct buf t = make();
++    s = t;
++    t.data = NULL;
++    i = i + 1;
++  }
++  int x = 0;
++  if (s.data != NULL) {
++    x = *s.data;
++  }
++  free(s.data);
++  s.data = NULL;
++  return x - x;
++}
+diff --git a/tests/memory/owning_field_loop_given_unread.c b/tests/memory/owning_field_loop_given_unread.c
+new file mode 100644
+index 0000000000..53a4075e87
+--- /dev/null
++++ b/tests/memory/owning_field_loop_given_unread.c
+@@ -0,0 +1,42 @@
++// expect: verified
++// expect: native-ok
++// mode: c23, c++20
++// Pins: 0087 item 3: what a fill flag starts with: the loop takes a block from `make()`, frees it and stores a `malloc`ed one that it never reads: verifies, as before the rule
++// Expected from record 0087 table T-O (a prototype, one run in C23), before this file's first run on the build
++#include <cerastes.h>
++#include <stdlib.h>
++
++struct buf {
++  int *data CERASTES_OWNING;
++  int n;
++};
++
++struct buf make(void)
++    CERASTES_ENSURES(r, r.data == NULL || cerastes_owns_block(r.data))
++{
++  struct buf t = { NULL, 0 };
++  t.data = (int *)malloc(sizeof(int));
++  if (t.data != NULL) {
++    *t.data = 1;
++  }
++  t.n = 1;
++  return t;
++}
++
++int f(void)
++{
++  struct buf s = { NULL, 0 };
++  int i = 0;
++  CERASTES_INVARIANT(0 <= i && i <= 3)
++  CERASTES_DECREASES(3 - i)
++  while (i < 3) {
++    free(s.data);
++    s = make();
++    free(s.data);
++    s.data = (int *)malloc(sizeof(int));
++    i = i + 1;
++  }
++  free(s.data);
++  s.data = NULL;
++  return 0;
++}
+diff --git a/tests/memory/owning_field_loop_moved_in.c b/tests/memory/owning_field_loop_moved_in.c
+new file mode 100644
+index 0000000000..627a53696d
+--- /dev/null
++++ b/tests/memory/owning_field_loop_moved_in.c
+@@ -0,0 +1,42 @@
++// expect: verified
++// expect: native-ok
++// mode: c23, c++20
++// Pins: 0087 item 3: a filled block moved in from another structure (`s = t`) beside a store of an `int` member by name stays readable after the loop
++// The expected outcome is the base's (6a648313a2), which the repair of the loop's fill flag has to keep
++#include <cerastes.h>
++#include <stdlib.h>
++
++struct buf {
++  int *data CERASTES_OWNING;
++  int n;
++};
++
++int f(void)
++{
++  struct buf s = { NULL, 0 };
++  struct buf t = { NULL, 0 };
++  t.data = (int *)malloc(sizeof(int));
++  if (t.data != NULL) {
++    *t.data = 9;
++  }
++  int i = 0;
++  CERASTES_INVARIANT(0 <= i && i <= 3)
++  CERASTES_DECREASES(3 - i)
++  while (i < 3) {
++    if (s.data == NULL) {
++      s = t;
++      s.n = i;
++      t.data = NULL;
++    }
++    i = i + 1;
++  }
++  int r = 0;
++  if (s.data != NULL) {
++    r = *s.data;
++  }
++  free(s.data);
++  s.data = NULL;
++  free(t.data);
++  t.data = NULL;
++  return r - r;
++}
+diff --git a/tests/memory/owning_field_loop_moved_in_scratch.c b/tests/memory/owning_field_loop_moved_in_scratch.c
+new file mode 100644
+index 0000000000..24105b4464
+--- /dev/null
++++ b/tests/memory/owning_field_loop_moved_in_scratch.c
+@@ -0,0 +1,44 @@
++// expect: verified
++// expect: native-ok
++// mode: c23, c++20
++// Pins: 0087 item 3: the moved-in filled block stays readable where the loop also allocates and frees a block of the same type
++// The expected outcome is the base's (6a648313a2), which the repair of the loop's fill flag has to keep
++#include <cerastes.h>
++#include <stdlib.h>
++
++struct buf {
++  int *data CERASTES_OWNING;
++  int n;
++};
++
++int f(void)
++{
++  struct buf s = { NULL, 0 };
++  struct buf t = { NULL, 0 };
++  t.data = (int *)malloc(sizeof(int));
++  if (t.data != NULL) {
++    *t.data = 9;
++  }
++  int i = 0;
++  CERASTES_INVARIANT(0 <= i && i <= 3)
++  CERASTES_DECREASES(3 - i)
++  while (i < 3) {
++    int *x = (int *)malloc(sizeof(int));
++    free(x);
++    if (s.data == NULL) {
++      s = t;
++      s.n = i;
++      t.data = NULL;
++    }
++    i = i + 1;
++  }
++  int r = 0;
++  if (s.data != NULL) {
++    r = *s.data;
++  }
++  free(s.data);
++  s.data = NULL;
++  free(t.data);
++  t.data = NULL;
++  return r - r;
++}
+diff --git a/tests/memory/owning_field_loop_store_in_expr.c b/tests/memory/owning_field_loop_store_in_expr.c
+new file mode 100644
+index 0000000000..79de262fdf
+--- /dev/null
++++ b/tests/memory/owning_field_loop_store_in_expr.c
+@@ -0,0 +1,38 @@
++// expect: verified
++// expect: native-ok
++// mode: c23, c++20
++// Pins: 0087 item 3: a store through the pointer inside an expression (`s.n = *s.data = i`) counts, though the statement itself stores by name
++// The expected outcome is the base's (6a648313a2), which the repair of the loop's fill flag has to keep
++#include <cerastes.h>
++#include <stdlib.h>
++
++struct buf {
++  int *data CERASTES_OWNING;
++  int n;
++};
++
++int f(void)
++{
++  struct buf s = { NULL, 0 };
++  int y = 0;
++  int *w = &y;
++  int i = 0;
++  CERASTES_INVARIANT(0 <= i && i <= 3)
++  CERASTES_DECREASES(3 - i)
++  while (i < 3) {
++    if (s.data == NULL) {
++      s.data = (int *)malloc(sizeof(int));
++      if (s.data != NULL) {
++        s.n = *s.data = i;
++      }
++    }
++    i = i + 1;
++  }
++  int r = 0;
++  if (s.data != NULL) {
++    r = *s.data;
++  }
++  free(s.data);
++  s.data = NULL;
++  return (r - r) + (*w - *w);
++}
+diff --git a/tests/memory/owning_field_loop_struct_copy_int.c b/tests/memory/owning_field_loop_struct_copy_int.c
+new file mode 100644
+index 0000000000..118cff90ae
+--- /dev/null
++++ b/tests/memory/owning_field_loop_struct_copy_int.c
+@@ -0,0 +1,38 @@
++// expect: verified
++// expect: native-ok
++// mode: c23, c++20
++// Pins: 0087 item 3: what a fill flag starts with: a copy into a named structure with an `int` member is no store into the heap block (was: a false alarm)
++// Expected from record 0087 table T-O (a prototype, one run in C23), before this file's first run on the build
++#include <cerastes.h>
++#include <stdlib.h>
++
++struct buf {
++  int *data CERASTES_OWNING;
++  int n;
++};
++
++int tick(int i)
++    CERASTES_REQUIRES(0 <= i && i < 10)
++    CERASTES_ENSURES(r, r == i + 1)
++{
++  return i + 1;
++}
++
++int f(void)
++{
++  struct buf s = { NULL, 0 };
++  int i = 0;
++  CERASTES_INVARIANT(0 <= i && i <= 3)
++  CERASTES_DECREASES(3 - i)
++  while (i < 3) {
++    struct buf t = { NULL, 0 };
++    t.data = (int *)malloc(sizeof(int));
++    free(s.data);
++    s = t;
++    t.data = NULL;
++    i = tick(i);
++  }
++  free(s.data);
++  s.data = NULL;
++  return 0;
++}
+diff --git a/tests/memory/owning_field_loop_swap.c b/tests/memory/owning_field_loop_swap.c
+new file mode 100644
+index 0000000000..741dbbe18e
+--- /dev/null
++++ b/tests/memory/owning_field_loop_swap.c
+@@ -0,0 +1,42 @@
++// expect: verified
++// expect: native-ok
++// mode: c23, c++20
++// Pins: 0087 item 3: two structures swapped in every iteration: the filled block stays readable after the loop
++// The expected outcome is the base's (6a648313a2), which the repair of the loop's fill flag has to keep
++#include <cerastes.h>
++#include <stdlib.h>
++
++struct buf {
++  int *data CERASTES_OWNING;
++  int n;
++};
++
++int f(void)
++{
++  struct buf s = { NULL, 0 };
++  struct buf t = { NULL, 0 };
++  t.data = (int *)malloc(sizeof(int));
++  if (t.data != NULL) {
++    *t.data = 9;
++  }
++  int i = 0;
++  CERASTES_INVARIANT(0 <= i && i <= 3)
++  CERASTES_DECREASES(3 - i)
++  while (i < 3) {
++    struct buf u = s;
++    s = t;
++    t = u;
++    u.data = NULL;
++    s.n = i;
++    i = i + 1;
++  }
++  int r = 0;
++  if (s.data != NULL) {
++    r = *s.data;
++  }
++  free(s.data);
++  s.data = NULL;
++  free(t.data);
++  t.data = NULL;
++  return r - r;
++}

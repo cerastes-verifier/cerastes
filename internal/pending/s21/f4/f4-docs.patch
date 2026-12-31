@@ -1,0 +1,64 @@
+diff --git a/doc/modules/ROOT/pages/memory.adoc b/doc/modules/ROOT/pages/memory.adoc
+index 4b528c8049..63deb6c458 100644
+--- a/doc/modules/ROOT/pages/memory.adoc
++++ b/doc/modules/ROOT/pages/memory.adoc
+@@ -4308,8 +4308,11 @@ These are rejected with a diagnostic, never approximated
+   and frees an owning member's block; and a loop over a chain of owning members that
+   also writes an unrelated variable whose address is taken, or whose middle owner it
+   frees and sets to null (`i == 0 || a.b == NULL` in its invariant does not help
+-  yet); and a loop that copies a whole structure holding an owning member beside an
+-  integer member, reported as `uninitialized` at the end of an iteration;
++  yet); and some loops that exchange the block of an owning member and read it only when
++  it was filled, reported as `uninitialized`: a loop that takes the structure from a
++  function (`s = make();`) and whose block is read after it, and a loop that copies a whole
++  structure holding an owning member beside an integer member and in the same loop hands
++  the structure to a callee or stores a block from before the loop;
+ * `cerastes::uninit` on anything but a local, and `cerastes::must_init` on
+   anything but a parameter (P4222 defines it for parameters only);
+ * the attributes of the P4417R0 and P4418R0 invalidation profile that are not
+diff --git a/internal/decisions/0087-loop-owners.md b/internal/decisions/0087-loop-owners.md
+index cb60726a35..84ca6a6864 100644
+--- a/internal/decisions/0087-loop-owners.md
++++ b/internal/decisions/0087-loop-owners.md
+@@ -71,21 +71,26 @@
+      This holds for **every** later site that reads through a site with places, a user's site too, not only for a
+      closure. What decides is that the site has places, not that it has entry ghosts.
+ 3. **What a fill flag starts with** (F4; amends 0055 item 7's heuristic and 0054 item 3).
+-   - Today a site's fill flag starts true when the loop stores **any** value of the pointee's type. Now such a store
+-     counts alone only if its address goes **through a pointer value**. A store whose address is a chain of members and
+-     elements over a named object is never a store into the site's heap block: a named object is not allocated by
+-     `malloc`.
+-   - A store by name still counts in a loop that also calls a function that can give the site's block a value
+-     (question 2301): one that gives a block of the site's pointer type whose cells have values (`t = make(); s = t;`),
+-     or one that owns a cell of the pointee's type through a pointer parameter (`s.data = malloc(..); fill(s.data);`).
+-     Without the second a program that verifies today would be `uninitialized` at its next read (measured).
+-   - The other reasons of record 0056 items 2 and 4 are unchanged. "Starts with" is the snapshot's value where the site
+-     is null or not held at the entry; elsewhere it is the cell's own flag. A flag that starts false today never starts
+-     true: the change only asks less of a loop, and what it can lose is the proof of a later read.
+-   - **Not taken:** the plan's wider text, "or calls a function that gives a block of that type". Measured, it turns a
+-     flag from false to true: a loop that takes a block from `make()`, frees it, stores a `malloc`ed one and never reads
+-     it verifies today and would be refused; and `calloc` is such a function, which changes three programs that must
+-     not change.
++   - Before this record a site's fill flag starts true when the loop stores any value of the pointee's type, hands the
++     block's owner to a callee, or cannot put a block without a value into the site. That stays, **except that the flag
++     starts false where every block the loop can put into the site comes without a value.** All of these must hold:
++     - the pointee is no structure and no array, and the loop calls a function that gives a block of the site's pointer
++       type without a value (`malloc`);
++     - no store of the pointee's type goes through a pointer value, in a statement or inside an expression; and no
++       callee gives a block with values, owns a cell of the type, or takes the block's owner;
++     - no pointer of the site's type, and no value that holds or leads to one, comes in from outside: none is stored
++       that was loaded from anywhere but a variable declared in the loop's body or an unfilled new block that a call
++       returned; no callee gets an argument through which one can be reached; and there is no `unfold` or give-back.
++   - "Starts with" is the snapshot's value where the site is null or not held at the entry; elsewhere it is the cell's
++     own flag. Against the lowering before, a flag only goes from true to false. A false start asks less of the entry
++     and of every iteration; what it can lose is the proof of a later read.
++   - **Two narrower tests were built and refused right programs that verified before** (question 2301 and
++     `auditor-report-9-f4.md`): "a store counts only through a pointer value" lost a filled block that the loop moves in
++     from another structure (`s = t;`, a swap) and a store inside an expression (`s.n = *s.data = i;`). The plan's wider
++     text, "or calls a function that gives a block of that type", turned flags from false to true and refused three
++     programs that must not change.
++   - **Limit:** a loop that meets the form above only in part keeps the false `uninitialized` of the lowering before: one
++     that also hands `&s` to a callee, stores an older pointer of the type, or whose block holds structures.
+ 4. **A written block site on an address-taken owner's field** (F5; amends 0054 item 6 and 0056 item 8).
+    - `owns_block(v->data)` in a loop invariant is admitted where `v` is an `owning` pointer local of the function (not
+      the copy of a parameter) whose address is taken, and `data` is an `owning` member of `v`'s own pointee. The checker

@@ -1673,6 +1673,8 @@ void define_quantifier_loops();
 #include "selftest_cases120.inc"
 #include "selftest_cases121.inc"
 #include "selftest_cases122.inc"
+#include "selftest_cases123.inc"
+#include "selftest_cases124.inc"
 
 namespace {
 
@@ -2269,6 +2271,11 @@ int main(int argc, char** argv)
     define_lend_cases();
     define_quantifier_position_cases();
     define_loop_below_cases();
+    define_loopshare_cases();
+    define_taken_owner_sites();
+    define_owner_field_site_rejections();
+    define_loopshare_heap_cases();
+    define_siteread_cases();
     int bad {0};
     for (const Case& c : lowering_cases())
     {

@@ -1,0 +1,2184 @@
+diff --git a/scripts/lint_mutate.py b/scripts/lint_mutate.py
+index a6b412d3d1..9a37965ab9 100644
+--- a/scripts/lint_mutate.py
++++ b/scripts/lint_mutate.py
+@@ -498,6 +498,19 @@ CLASSES = ("ro-cast-row-dropped", "ro-cast-row-weakened", "ro-cast-row-foreign",
+            "witness-comment-dropped", "loaded-restated", "witness-added-head", "witness-added-formal",
+            # record 0087 item 5 (M4.8, S21): the held groups' rows at a loop; no slice below names these, `GL_CLASSES` takes them by their prefix
+            "gl-row-dropped", "gl-row-doubled", "gl-rows-swapped", "gl-share", "gl-live-compared", "gl-live-elsewhere", "gl-entry-run-dropped", "gl-end-run-dropped", "gl-runs-dropped", "gl-run-early", "gl-run-planted", "gl-category",
++           # record 0087 items 2 and 3 (M4.8, S21): a loop's carried ghosts and its fill flags; `CG_CLASSES` and `FF_CLASSES` take them by their prefixes
++           "cg-entry-dropped", "cg-end-dropped", "cg-assigned-again", "cg-live-always", "cg-guard-dropped", "cg-end-stale", "cg-end-early", "cg-end-late", "cg-conjunct-dropped", "cg-conjunct-unguarded",
++           "cg-conjunct-assumed", "cg-read-pointer", "cg-read-member", "cg-entry-ghost", "cg-guard-everywhere",
++           "ff-start-dropped", "ff-start-doubled", "ff-start-in-body", "ff-take-early", "ff-take-other", "ff-invariant-dropped",
++           # record 0087 item 2 (M4.8, S21): the ghosts of a closure below a block that the loop may write; `HD_CLASSES` takes them by their prefixes
++           "hd-false", "hd-assign-dropped", "hd-assigned-again", "hd-in-body", "hd-no-null-test", "hd-no-token", "hd-cell-value", "hd-guard-true", "hd-entry-unnamed", "hd-clause-unnamed",
++           "hd-exemption-unnamed", "hd-exemption-wider", "hd-foreign-row", "hd-clauses-dropped", "hd-assumed",
++           "nu-assign-dropped", "nu-assigned-again", "nu-true", "nu-conjunct-dropped", "nu-conjunct-weaker", "nu-conjunct-assumed", "nu-read",
++           # record 0087 item 2 (M4.8, S21): the token clause that binds an exemption of a loop's back-edge leak row; `BX_CLASSES` takes them by their prefix
++           "bx-token-dropped", "bx-token-part", "bx-token-true", "bx-pointer-other", "bx-pointer-own", "bx-respelled",
++           # record 0087 item 2 (M4.8, S21): the block ghost of an owning local's member and the definedness flag in a row's guard; `ABL_CLASSES` takes them by their prefixes
++           "ab-ghost-other-member", "ab-ghost-other-local", "ab-guard-no-null", "ab-guard-no-held", "ab-guard-weaker", "ab-retake-dropped", "ab-tie-dropped", "ab-tie-weaker",
++           "hf-flag-other-member", "hf-flag-other-local", "hf-flag-value-cell", "hf-null-test-dropped", "hf-null-test-other", "hf-held-dropped", "hf-held-weaker",
+            # record 0082 item 11 (M4.5e3): a user quantifier's reads, triggers, ghosts and literals; no slice below names these, `FQ_CLASSES` takes them by their prefix
+            "fq-read-root", "fq-read-slot", "fq-read-member-index", "fq-read-leaf", "fq-read-crossed", "fq-read-field", "fq-free-receiver", "fq-wf-slot-root", "fq-ghost-suffix", "fq-ghost-root",
+            "fq-trigger-root", "fq-false-guard", "fq-false-prior", "fq-true-consequent", "fq-false-consequent", "fq-false-condition", "fq-cover-moved",
+@@ -679,6 +692,11 @@ CLASSES = ("ro-cast-row-dropped", "ro-cast-row-weakened", "ro-cast-row-foreign",
+            "lend-div-appended")
+ FQ_CLASSES = frozenset(c for c in CLASSES if c.startswith("fq-"))
+ GL_CLASSES = frozenset(c for c in CLASSES if c.startswith("gl-"))
++CG_CLASSES = frozenset(c for c in CLASSES if c.startswith("cg-"))
++FF_CLASSES = frozenset(c for c in CLASSES if c.startswith("ff-"))
++HD_CLASSES = frozenset(c for c in CLASSES if c.startswith(("hd-", "nu-")))
++BX_CLASSES = frozenset(c for c in CLASSES if c.startswith("bx-"))
++ABL_CLASSES = frozenset(c for c in CLASSES if c.startswith(("ab-", "hf-")))
+ OFFSET_CLASSES = frozenset(CLASSES[CLASSES.index("offset-dropped-hi"):CLASSES.index("call-row-offset-dropped-lo")])
+ CALL_CLASSES = frozenset(CLASSES[CLASSES.index("call-row-offset-dropped-lo"):CLASSES.index("loop-row-offset-dropped-lo")])
+ LOOP_CLASSES = frozenset(CLASSES[CLASSES.index("loop-row-offset-dropped-lo"):CLASSES.index("tie-true")])
+@@ -7886,6 +7904,414 @@ def gl_mutants(lines: list[str], meths: list[Method], classes: frozenset[str]) -
+     return out
+ 
+ 
++# record 0087 items 2 and 3: a carried ghost's assignment, and a fill flag's
++_CG_ASSIGN = re.compile(r"^(\s*)(lpb|lob)_([0-9]+__[0-9]+) := (.+)$")
++_FF_ASSIGN = re.compile(r"^(\s*)(we[af]_[0-9]+_[0-9]+__[0-9]+) := (.+)$")
++
++
++def _method_spans(lines: list[str], meths: list[Method]) -> list[tuple[int, int]]:
++    """(the first line, the last line) of every method, 1-based."""
++    starts = [m.line for m in meths] + [len(lines) + 1]
++    return [(a, b - 1) for a, b in zip(starts, starts[1:])]
++
++
++def cg_mutants(lines: list[str], meths: list[Method], classes: frozenset[str]) -> list[Mutant]:
++    """The `cg-` classes (record 0087 item 2), over every carried site of a method: a run of assignments dropped or made a third time, the flag true whatever the pointer or the guard, the body's end taking the entry's
++    pointer, taking its values before the site's rows or after a read under the flag, a conjunct dropped, without its guard, or assumed, another guard in every place that takes it, the read comparing the current pointer or another member, and an entry ghost beside."""
++    out: list[Mutant] = []
++
++    def add(cls: str, line: int, desc: str, **kw) -> None:
++        if cls in classes:
++            out.append(Mutant(cls, line, desc, **kw))
++
++    for first, last in _method_spans(lines, meths):
++        sites: dict[str, list[int]] = {}
++        for n in range(first, last + 1):
++            if m := _CG_ASSIGN.match(lines[n - 1]):
++                if m[2] == "lpb":
++                    sites.setdefault(m[3], []).append(n)
++        for t, at in sorted(sites.items()):
++            pg, og = f"lpb_{t}", f"lob_{t}"
++            pairs = [(n, m) for n in at if (m := _CG_ASSIGN.match(lines[n])) is not None and m[2] == "lob" and m[3] == t]
++            entry = [(n, m) for n, m in pairs if not re.fullmatch(r"t__[0-9]+", lines[n - 1].split(":= ", 1)[1])]
++            end = [(n, m) for n, m in pairs if re.fullmatch(r"t__[0-9]+", lines[n - 1].split(":= ", 1)[1])]
++            if len(entry) != 1 or len(end) != 1:
++                continue
++            (a, am), (z, zm) = entry[0], end[0]
++            indent, pointer = am[1], lines[a - 1].split(":= ", 1)[1]
++            taken = lines[z - 1].split(":= ", 1)[1]
++            for n, name in ((a, "the entry's"), (z, "the body's end")):
++                add("cg-entry-dropped" if n == a else "cg-end-dropped", n, f"{name} values of `{og}` dropped", drops={n, n + 1})
++                add("cg-entry-dropped" if n == a else "cg-end-dropped", n, f"{name} flag `{og}` dropped", drops={n + 1})
++            add("cg-assigned-again", a, f"`{og}` assigned a third time", double_after=a + 1)
++            for n, value, what in ((a, am[4], pointer), (z, zm[4], taken)):
++                null = re.search(r" != null\)?$", value)
++                if null and " && " in value:
++                    guard = value[: value.rindex(" && ")]
++                    add("cg-live-always", n, f"`{og}` true where the pointer is null", edits={n + 1: f"{indent if n == a else zm[1]}{og} := {guard}"})
++                    rest = value[value.rindex(" && ") + 4:]
++                    add("cg-guard-dropped", n, f"`{og}` true where the site's guard is false", edits={n + 1: f"{indent if n == a else zm[1]}{og} := {rest}"})
++            add("cg-end-stale", z, f"`{pg}` takes the entry's pointer at the body's end", edits={z: f"{zm[1]}{pg} := {pointer}"})
++            # before the site's rows: right after the locals that hold the pointer and the guard
++            locals_ = [n for n in range(z - 1, first, -1) if re.match(r"^\s*t__[0-9]+ := ", lines[n - 1]) and (lines[n - 1].split(":= ", 1)[0].strip() == taken or lines[n - 1].split(":= ", 1)[0].strip() in zm[4])]
++            if locals_:
++                after = max(locals_)
++                add("cg-end-early", z, "the body's end values taken before the site's rows", drops={z, z + 1}, inserts=[(after, lines[z - 1], z), (after, lines[z], z + 1)], carry=True)
++            read = next((n for n in range(z + 2, last + 1) if og in lines[n - 1] and re.match(r"^\s*(t__[0-9]+ := |if \(.*\) \{ \}$)", lines[n - 1])), 0)
++            if read:
++                add("cg-end-late", z, "the body's end values taken after a read under the flag", drops={z, z + 1}, inserts=[(read, lines[z - 1], z), (read, lines[z], z + 1)], carry=True)
++            # one wrong guard in all three places that take it: only the site's own `guard ==> pointer != null` still says what it is
++            live = next((n for n in range(first, last + 1) if lines[n - 1].lstrip().startswith(f"invariant {og} == ")), 0)
++            if live and " && " in am[4] and " && " in zm[4]:
++                add("cg-guard-everywhere", a, f"`{og}` takes the null test alone wherever it takes the guard",
++                    edits={a + 1: f"{indent}{og} := {am[4][am[4].rindex(' && ') + 4:]}", z + 1: f"{zm[1]}{og} := {zm[4][zm[4].rindex(' && ') + 4:]}",
++                           live: f"{lines[live - 1].split(' == ', 1)[0]} == {am[4][am[4].rindex(' && ') + 4:]}"})
++            conjuncts = [n for n in range(first, last + 1) if lines[n - 1].lstrip().startswith((f"invariant {og} == ", f"invariant {og} ==> "))]
++            for n in conjuncts:
++                add("cg-conjunct-dropped", n, f"a conjunct of `{og}` dropped", drops={n})
++                head = lines[n - 1].lstrip()
++                if head.startswith(f"invariant {og} == ") and " && " in am[4]:
++                    add("cg-conjunct-unguarded", n, "the liveness conjunct without the site's guard", edits={n: lines[n - 1].split(" == ", 1)[0] + " == (" + am[4][am[4].rindex(" && ") + 4:] + ")"})
++                add("cg-conjunct-assumed", n, f"a conjunct of `{og}` assumed", inserts=[(a + 1, indent + "inhale " + head[len("invariant "):], 0)])
++            reads = [n for n in range(first, last + 1) if f"member({pg}, " in lines[n - 1]]
++            for n in reads[:2] + reads[-1:]:
++                add("cg-read-pointer", n, "a read under the flag compares the current pointer", edits={n: lines[n - 1].replace(f"member({pg}, ", f"member({pointer}, ", 1)})
++                other = re.sub(rf"member\({pg}, ([0-9]+)\)", lambda m: f"member({pg}, {int(m[1]) + 1})", lines[n - 1], count=1)
++                add("cg-read-member", n, "a read under the flag compares another member of the block", edits={n: other})
++            decl = next((n for n in range(first, last + 1) if re.match(rf"^\s*var {og}: Bool$", lines[n - 1])), 0)
++            if decl:
++                add("cg-entry-ghost", decl, "an entry ghost beside the carried ones", inserts=[(decl, lines[decl - 1].replace(og, f"eob_{t}"), 0)])
++    return out
++
++
++_ABL_CELL = r"loc\(member\((?P<v>[\w$']+), (?P<k>[0-9]+)\), 0\)"
++_ABL_TAKE = re.compile(r"^(?P<ind>\s*)(?P<g>abp_[0-9]+__[0-9]+) := (?P<rhs>\(.*\? " + _ABL_CELL + r"\.v_ptr_(?P<x>[\w$']+) : null)$")
++_ABL_ROW = re.compile(r"^(?P<head>\s*(?:invariant |if \(!\())(?P<guard>.*?)(?P<tail> ==> \(forall k: Int :: .*)$")
++_ABL_FLAG = re.compile(_ABL_CELL + r"\.d_ptr_(?P<x>[\w$']+)")
++
++
++def abl_mutants(lines: list[str], meths: list[Method], classes: frozenset[str]) -> list[Mutant]:
++    """The `ab-` and `hf-` classes (record 0087 item 2): the block ghost `abp_` of an owning local's member taking another pointer, under a guard without its null test, without the flag of
++    the member held, or weaker than the tie's, not taken again, or tied by no invariant or under `false`; a row's definedness flag of another member or local or a value cell in its place, the
++    null test of its pointer gone or of another member, and the invariant that holds the cell gone or under a guard that is `false`."""
++    out: list[Mutant] = []
++
++    def add(cls: str, line: int, desc: str, **kw) -> None:
++        if cls in classes:
++            out.append(Mutant(cls, line, desc, **kw))
++
++    def cell(v: str, k: int) -> str:
++        return f"loc(member({v}, {k}), 0)"
++
++    def pointer(v: str, k: int, x: str) -> str:
++        c = cell(v, k)
++        return f"((({v} != null) && (({c} == {c}) && true)) ? {c}.v_ptr_{x} : null)"
++
++    for first, last in _method_spans(lines, meths):
++        span = range(first, last + 1)
++        refs = [m.group(1) for n in span if (m := re.match(r"^\s*var ([\w$']+): Ref$", lines[n - 1]))]
++        flagged: set[tuple[str, int, str]] = set()
++        for at in span:
++            m = _ABL_ROW.match(lines[at - 1])
++            if m is None:
++                continue
++            head, guard, tail = m.group("head"), m.group("guard"), m.group("tail")
++            for f in {f.groups() for f in _ABL_FLAG.finditer(guard)}:
++                v, k, x = f[0], int(f[1]), f[2]
++                flagged.add((v, k, x))
++                flag = f"{cell(v, k)}.d_ptr_{x}"
++                row = lambda g: {at: head + g + tail}  # noqa: E731
++                add("hf-flag-other-member", at, f"the flag of member {k + 1} of `{v}` for the flag of member {k}", edits=row(guard.replace(flag, f"{cell(v, k + 1)}.d_ptr_{x}")))
++                other = next((r for r in refs if r != v), None)
++                if other is not None:
++                    add("hf-flag-other-local", at, f"the flag of `{other}`'s member for the flag of `{v}`'s", edits=row(guard.replace(flag, f"{cell(other, k)}.d_ptr_{x}")))
++                add("hf-flag-value-cell", at, "a value cell in the flag's place", edits=row(guard.replace(flag, f"{cell(v, k)}.v_ptr_{x}")))
++                p = pointer(v, k, x)
++                add("hf-null-test-dropped", at, "the flag without a null test of its pointer", edits=row(guard.replace(f"(!({p} == null))", "true").replace(f"({p} != null)", "true")))
++                add("hf-null-test-other", at, "the flag beside the null test of another member's pointer", edits=row(guard.replace(p, pointer(v, k + 1, x))))
++        for v, k, x in sorted(flagged):
++            held = f"invariant ({v} != null) ==> (acc({cell(v, k)}.v_ptr_{x}) && acc({cell(v, k)}.d_ptr_{x}))"
++            for n in (n for n in span if lines[n - 1].strip() == held):
++                add("hf-held-dropped", n, "the loop holds the cell no more", drops={n})
++                add("hf-held-weaker", n, "the loop holds the cell under `false`", edits={n: lines[n - 1].replace(f"({v} != null) ==>", f"(({v} != null) && false) ==>", 1)})
++        for at in span:
++            m = _ABL_TAKE.match(lines[at - 1])
++            if m is None or not lines[at - 2].lstrip().startswith("if ("):
++                continue
++            ind, ghost, rhs, v, k, x = m.group("ind"), m.group("g"), m.group("rhs"), m.group("v"), int(m.group("k")), m.group("x")
++            cind = lines[at - 2][: len(lines[at - 2]) - len(lines[at - 2].lstrip())]
++            add("ab-ghost-other-member", at, f"`{ghost}` takes the pointer of member {k + 1}", edits={at: lines[at - 1].replace(cell(v, k), cell(v, k + 1))})
++            suffix = f" && (({rhs}) != null)) {{"
++            cond = lines[at - 2].strip()
++            if cond.startswith("if (") and cond.endswith(suffix):
++                taken_under = cond[len("if ("): -len(suffix)]
++                add("ab-guard-no-null", at, f"`{ghost}` taken before the loop without the null test", edits={at - 1: f"{cind}if ({taken_under}) {{"})
++                add("ab-guard-no-held", at, f"`{ghost}` taken before the loop under the null test alone", edits={at - 1: f"{cind}if (({rhs}) != null) {{"})
++            ties = [n for n in span if lines[n - 1].lstrip().startswith("invariant ") and lines[n - 1].rstrip().endswith(f" == {ghost})")]
++            for n in ties:
++                add("ab-tie-dropped", n, f"the invariant that ties `{ghost}` dropped", drops={n})
++                head, _sep, rest = lines[n - 1].partition(" ==> ")
++                add("ab-tie-weaker", n, f"the invariant that ties `{ghost}` under `false`", edits={n: head[: len(head) - len(head.lstrip())] + "invariant false ==> " + rest})
++            for n in span:
++                rm = re.match(rf"^\s*{ghost} := ([\w$']+)$", lines[n - 1])
++                if rm is None:
++                    continue
++                t = rm.group(1)
++                gm = re.match(rf"^(?P<ind>\s*)if \((?P<u>[\w$']+) && \({re.escape(t)} != null\)\) \{{$", lines[n - 2])
++                if gm is None:
++                    continue
++                u, rind = gm.group("u"), gm.group("ind")
++                add("ab-guard-no-null", n, f"`{ghost}` taken again without the null test", edits={n - 1: f"{rind}if ({u}) {{"})
++                add("ab-guard-no-held", n, f"`{ghost}` taken again under the null test alone", edits={n - 1: f"{rind}if ({t} != null) {{"})
++                other = next((r for r in refs if r not in (t, ghost)), None)
++                if other is not None:
++                    add("ab-ghost-other-local", n, f"`{ghost}` taken again from `{other}`", edits={n - 1: f"{rind}if ({u} && ({other} != null)) {{", n: lines[n - 1].replace(f":= {t}", f":= {other}")})
++                for a in (a for a in span if lines[a - 1].lstrip().startswith(f"{u} := ")):
++                    add("ab-guard-weaker", a, f"`{u}` is the null test of the pointer alone", edits={a: lines[a - 1].split(" := ", 1)[0] + f" := !(({rhs}) == null)"})
++                add("ab-retake-dropped", n, f"`{ghost}` not taken again at the end of the body", drops={n - 1, n, n + 1})
++    return out
++
++
++_HD_ASSIGN = re.compile(r"^(\s*)((hdb|nul)_[0-9]+__[0-9]+) := (.*)$")
++
++
++def hd_mutants(lines: list[str], meths: list[Method], classes: frozenset[str]) -> list[Mutant]:
++    """The `hd-` and `nu-` classes (record 0087 item 2), over every `hdb_` and `nul_` of a method: the assignment dropped, doubled, made a constant or made again in the loop's body; `hdb` without its null test,
++    its token or with a value of a cell; the guard it is taken with made `true`; a row of the site without the ghost (the entry's local, a clause, the leak row's exemption), the exemption under a wider guard, the
++    ghost on another row, the clauses that name it dropped, the ghost assumed; `nul`'s conjunct dropped, weakened, assumed or read."""
++    out: list[Mutant] = []
++
++    def add(cls: str, line: int, desc: str, **kw) -> None:
++        if cls in classes:
++            out.append(Mutant(cls, line, desc, **kw))
++
++    for first, last in _method_spans(lines, meths):
++        span = range(first, last + 1)
++        body = next((n for n in span if lines[n - 1].strip() == "{" and lines[n - 2].lstrip().startswith(("decreases", "invariant", "while"))
++                     and any(lines[k - 1].lstrip().startswith("while (") for k in range(first, n))), 0)
++        for at in span:
++            m = _HD_ASSIGN.match(lines[at - 1])
++            if m is None:
++                continue
++            indent, name, kind, rhs = m.groups()
++            if not body or at > body:
++                continue
++            pre = "hd" if kind == "hdb" else "nu"
++            word = re.compile(r"(?<![\w$'.])" + name + r"(?![\w$'])")
++            clauses = [n for n in span if lines[n - 1].lstrip().startswith("invariant ") and word.search(lines[n - 1])]
++            add(f"{pre}-assign-dropped", at, f"the assignment of `{name}` dropped", drops={at})
++            add(f"{pre}-assigned-again", at, f"`{name}` assigned twice", double_after=at)
++            if kind == "nul":
++                add("nu-true", at, f"`{name}` true whatever the site does", edits={at: f"{indent}{name} := true"})
++                for n in clauses:
++                    add("nu-conjunct-dropped", n, f"the conjunct of `{name}` dropped", drops={n})
++                    head = lines[n - 1][: len(lines[n - 1]) - len(lines[n - 1].lstrip())]
++                    add("nu-conjunct-weaker", n, f"the conjunct of `{name}` over the guard `false`", edits={n: f"{head}invariant {name} ==> (!(false && (null != null)))"})
++                    add("nu-conjunct-assumed", n, f"the conjunct of `{name}` assumed", inserts=[(at, indent + "inhale " + lines[n - 1].lstrip()[len("invariant "):], 0)])
++                add("nu-read", at, f"`{name}` read by a row", inserts=[(body, f"    if ({name}) {{ }}", 0)])
++                continue
++            add("hd-false", at, f"`{name}` the constant false over a block that is held", edits={at: f"{indent}{name} := false"})
++            add("hd-in-body", at, f"`{name}` assigned again in the loop's body", inserts=[(body, f"    {name} := false", 0)])
++            am = re.match(r"^\((t__[0-9]+) && \((t__[0-9]+) != null\)\) ==> (.*)$", rhs)
++            if am:
++                tg, tp, held = am.groups()
++                add("hd-no-null-test", at, f"`{name}` without the null test of its pointer", edits={at: f"{indent}{name} := {tg} ==> {held}"})
++                token = f"(perm(loc(block_of({tp}), (-1)).tok) == write)"
++                if token in held:
++                    add("hd-no-token", at, f"`{name}` asks for no token", edits={at: lines[at - 1].replace(token, "true", 1)})
++                add("hd-cell-value", at, f"`{name}` reads a value of a cell", edits={at: f"{indent}{name} := ({tg} && ({tp} != null)) ==> (({held}) && ({tp}.v_int == 0))"})
++                taken = next((n for n in range(at - 1, first, -1) if lines[n - 1].lstrip().startswith(f"{tg} := ")), 0)
++                if taken:
++                    add("hd-guard-true", taken, f"the guard that `{name}` is taken with is `true`", edits={taken: lines[taken - 1].split(" := ", 1)[0] + " := true"})
++            prefix = f"{name} && "
++            entry = [n for n in span if n < body and re.match(r"^\s*t__[0-9]+ := ", lines[n - 1]) and prefix in lines[n - 1]]
++            for n in entry[:2]:
++                add("hd-entry-unnamed", n, f"an entry row without `{name}`", edits={n: lines[n - 1].replace(prefix, "", 1)})
++            for n in [c for c in clauses if prefix in lines[c - 1]][:2] + [c for c in clauses if prefix in lines[c - 1]][-1:]:
++                add("hd-clause-unnamed", n, f"a clause without `{name}`", edits={n: lines[n - 1].replace(prefix, "", 1)})
++            exempt: list[int] = []
++            for n in span:
++                if "assert forperm" not in lines[n - 1]:
++                    continue
++                for t in re.findall(r"\((t__[0-9]+) && \(t == loc\(", lines[n - 1]):
++                    d = next((k for k in range(n - 1, first, -1) if lines[k - 1].lstrip().startswith(f"{t} := ")), 0)
++                    if d and prefix in lines[d - 1]:
++                        exempt.append(d)
++            for n in exempt[:2]:
++                left = lines[n - 1].split(" := ", 1)[0]
++                add("hd-exemption-unnamed", n, f"the leak row's exemption without `{name}`", edits={n: lines[n - 1].replace(prefix, "", 1)})
++                add("hd-exemption-wider", n, "the leak row exempts whatever the loop takes", edits={n: f"{left} := true"})
++                add("hd-exemption-wider", n, "the leak row exempts under the ghost alone", edits={n: f"{left} := {name} && true"})
++            other = next((n for n in span if lines[n - 1].lstrip().startswith("invariant ") and not word.search(lines[n - 1]) and " ==> " in lines[n - 1]), 0)
++            if other:
++                head = lines[other - 1][: len(lines[other - 1]) - len(lines[other - 1].lstrip())]
++                add("hd-foreign-row", other, f"`{name}` on a clause that is not its site's", edits={other: f"{head}invariant {name} ==> ({lines[other - 1].lstrip()[len('invariant '):]})"})
++            if clauses:
++                add("hd-clauses-dropped", min(clauses), f"the clauses that name `{name}` dropped", drops=set(clauses))
++                add("hd-assumed", clauses[0], f"`{name}` assumed", inserts=[(at, indent + f"inhale {name}", 0)])
++    return out
++
++
++_BX_TERM = "t == loc(block_of("
++_BX_HELD = "acc(loc(block_of("
++
++
++def _bx_closing(text: str, at: int) -> int:
++    """The index of the `)` that closes a group already open at `text[at]`."""
++    depth = 0
++    for i in range(at, len(text)):
++        if text[i] == "(":
++            depth += 1
++        elif text[i] == ")":
++            if depth == 0:
++                return i
++            depth -= 1
++    return -1
++
++
++def _bx_loops(lines: list[str], first: int, last: int) -> list[tuple[list[int], int, int]]:
++    """(the lines of the invariants, the line of the `{` of the body, the line of its `}`) of every loop of the method on lines `first` to `last`."""
++    out = []
++    for n in range(first, last + 1):
++        if not lines[n - 1].lstrip().startswith("while ("):
++            continue
++        k, clauses = n + 1, []
++        while k <= last and lines[k - 1].strip() != "{":
++            if lines[k - 1].lstrip().startswith("invariant "):
++                clauses.append(k)
++            k += 1
++        depth, end = 0, k
++        for end in range(k, last + 1):
++            code = lines[end - 1].strip()
++            depth -= code.startswith("}")
++            if depth == 0 and end > k:
++                break
++            depth += code.endswith("{") and not code.endswith("{ }")
++        out.append((clauses, k, end))
++    return out
++
++
++def bx_mutants(lines: list[str], meths: list[Method], classes: frozenset[str]) -> list[Mutant]:
++    """The `bx-` classes (record 0087 item 2), over every exemption of a loop's back-edge leak row that has no `kt_` amount: the clauses of the loop that hold its pointer's
++    token dropped, holding a part, or `true` in the token's place; the exemption's pointer replaced by another local or by an allocation of the loop's body; pointer and guard both written another way."""
++    out: list[Mutant] = []
++
++    def add(cls: str, line: int, desc: str, **kw) -> None:
++        if cls in classes:
++            out.append(Mutant(cls, line, desc, **kw))
++
++    def flat(text: str) -> str:
++        return re.sub(r"[\s()]", "", text)
++
++    for first, last in _method_spans(lines, meths):
++        loops = _bx_loops(lines, first, last)
++        for clauses, body, end in loops:
++            inner = [(b, e) for _c, b, e in loops if body < b and e < end]
++            for n in range(body + 1, end):
++                row = lines[n - 1]
++                if not row.lstrip().startswith("assert forperm t: Ref [t.tok] :: ") or any(b < n < e for b, e in inner):
++                    continue
++                for m in re.finditer(re.escape(_BX_TERM), row):
++                    close = _bx_closing(row, m.end())
++                    if close < 0:
++                        continue
++                    pointer = row[m.end():close]
++                    # the disjunct that the term stands in is the group around `(t == ...)`, or the whole body where none is
++                    start, depth, lo = row.index(":: ") + 3, 0, -1
++                    for i in range(m.start() - 2, start - 1, -1):
++                        if row[i] == ")":
++                            depth += 1
++                        elif row[i] == "(":
++                            if depth == 0:
++                                lo = i
++                                break
++                            depth -= 1
++                    lo, hi = (start, len(row)) if lo < 0 else (lo, _bx_closing(row, lo + 1) + 1)
++                    if hi <= lo or re.search(r"(?<![\w$'.])kt_[\w$']* > none", row[lo:hi]):
++                        continue
++                    value = pointer
++                    given = [lm.group(1) for k in range(first, last + 1) if (lm := re.match(rf"^\s*{re.escape(pointer)} := (.*)$", lines[k - 1]))]
++                    if len(given) == 1:
++                        value = given[0]
++                    spans: dict[int, list[tuple[int, int]]] = {}
++                    for k in clauses:
++                        for hm in re.finditer(re.escape(_BX_HELD), lines[k - 1]):
++                            shut = _bx_closing(lines[k - 1], hm.end())
++                            tm = re.match(r"\), \(-1\)\)\.tok\)", lines[k - 1][shut:]) if shut >= 0 else None
++                            if tm and flat(lines[k - 1][hm.end():shut]) == flat(value):
++                                spans.setdefault(k, []).append((hm.start(), shut + tm.end()))
++
++                    def edited(how) -> dict[int, str]:
++                        got = {}
++                        for k, ss in spans.items():
++                            text = lines[k - 1]
++                            for a, b in reversed(ss):
++                                text = text[:a] + how(text[a:b]) + text[b:]
++                            got[k] = text
++                        return got
++
++                    if spans:
++                        add("bx-token-dropped", min(spans), f"the clauses that hold the token of the exemption of row {n} dropped", drops=set(spans))
++                        add("bx-token-part", min(spans), f"the token of the exemption of row {n} held at a part", edits=edited(lambda a: a[:-1] + ", write / 2)"))
++                        add("bx-token-true", min(spans), f"`true` in the place of the token of the exemption of row {n}", edits=edited(lambda a: "true"))
++                    held = {flat(lines[k - 1][hm.end():_bx_closing(lines[k - 1], hm.end())]) for k in clauses for hm in re.finditer(re.escape(_BX_HELD), lines[k - 1])}
++                    other = next((vm.group(1) for k in range(first, last + 1) if (vm := re.match(r"^\s*var ([\w$']+): Ref$", lines[k - 1])) and flat(vm.group(1)) not in held
++                                  and vm.group(1) != pointer), "")
++                    if other:
++                        add("bx-pointer-other", n, f"the exemption of row {n} for the block of `{other}`", edits={n: row[:m.end()] + other + row[close:]})
++                    own = next((am.group(1) for k in range(body + 1, end) if (am := re.match(r"^\s*([\w$']+) := f_[\w$']*alloc[\w$']*\(", lines[k - 1]))), "")
++                    if own:
++                        add("bx-pointer-own", n, f"the exemption of row {n} for this iteration's `{own}`", edits={n: row[:m.end()] + own + row[close:]})
++                    # `G && (t == loc(block_of(P), (-1)))`, in parentheses or the whole body: the pointer and the guard both another way, equal in value
++                    wrapped = row[lo] == "(" and _bx_closing(row, lo + 1) == hi - 1
++                    inner = row[lo + 1:hi - 1] if wrapped else row[lo:hi]
++                    cut = inner.rfind(" && (t == loc(block_of(")
++                    if cut >= 0:
++                        text = f"!(!({inner[:cut]})) && (t == loc(block_of((true ? {value} : null)), (-1)))"
++                        add("bx-respelled", n, f"the pointer and the guard of the exemption of row {n} written another way",
++                            edits={n: row[:lo] + (f"({text})" if wrapped else text) + row[hi:]})
++    return out
++
++
++def ff_mutants(lines: list[str], meths: list[Method], classes: frozenset[str]) -> list[Mutant]:
++    """The `ff-` classes (record 0087 item 3), over every fill flag of a method: its start dropped, stated twice or moved into the loop's body, the flag it keeps taken before its start or another flag taken,
++    and the invariants that name it dropped."""
++    out: list[Mutant] = []
++
++    def add(cls: str, line: int, desc: str, **kw) -> None:
++        if cls in classes:
++            out.append(Mutant(cls, line, desc, **kw))
++
++    for first, last in _method_spans(lines, meths):
++        flags: dict[str, list[tuple[int, str]]] = {}
++        for n in range(first, last + 1):
++            if m := _FF_ASSIGN.match(lines[n - 1]):
++                flags.setdefault(m[2], []).append((n, m[3]))
++        for name, got in sorted(flags.items()):
++            starts = [n for n, v in got if v in ("true", "false")]
++            takes = [(n, v) for n, v in got if v not in ("true", "false")]
++            if len(starts) != 1:
++                continue
++            a = starts[0]
++            add("ff-start-dropped", a, f"the start of `{name}` dropped", drops={a})
++            add("ff-start-doubled", a, f"`{name}` starts twice", double_after=a)
++            body = next((n for n in range(a + 1, last + 1) if lines[n - 1].strip() == "{" and any(lines[k - 1].lstrip().startswith("while (") for k in range(a, n))), 0)
++            if body:
++                add("ff-start-in-body", a, f"the start of `{name}` in the loop's body", drops={a}, inserts=[(body, lines[a - 1], a)])
++            for n, v in takes:
++                add("ff-take-early", n, f"`{name}` takes its flag before its start", drops={n}, inserts=[(a - 1, lines[a - 1][:len(lines[a - 1]) - len(lines[a - 1].lstrip())] + lines[n - 1].strip(), n)])
++                if v.startswith("forall "):
++                    other = re.sub(r"\(k < ([0-9]+)\)", lambda m: f"(k < {int(m[1]) + 1})", v, count=1)
++                else:
++                    other = re.sub(r"\.d_([\w$']+)$", r".v_\1", v)
++                if other != v:
++                    add("ff-take-other", n, f"`{name}` takes a flag that its invariant does not keep", edits={n: lines[n - 1].replace(v, other)})
++            named = {n for n in range(first, last + 1) if lines[n - 1].lstrip().startswith("invariant ") and re.search(rf"(?<![\w$']){name}(?![\w$'])", lines[n - 1])}
++            if named:
++                add("ff-invariant-dropped", min(named), f"the invariants that name `{name}` dropped", drops=named)
++    return out
++
++
+ def generate(lines: list[str], classes: frozenset[str], scope: str, map_text: str | None = None) -> list[Mutant]:
+     """Every mutant of the requested classes of one file, in a deterministic order."""
+     meths = methods_of(lines)
+@@ -7937,6 +8363,16 @@ def generate(lines: list[str], classes: frozenset[str], scope: str, map_text: st
+         out += ro_gp_mutants(lines, meths, classes, scope)
+     if classes & GL_CLASSES and scope == "contracts":
+         out += gl_mutants(lines, meths, classes)
++    if classes & CG_CLASSES and scope == "contracts":
++        out += cg_mutants(lines, meths, classes)
++    if classes & FF_CLASSES and scope == "contracts":
++        out += ff_mutants(lines, meths, classes)
++    if classes & HD_CLASSES and scope == "contracts":
++        out += hd_mutants(lines, meths, classes)
++    if classes & BX_CLASSES and scope == "contracts":
++        out += bx_mutants(lines, meths, classes)
++    if classes & ABL_CLASSES and scope == "contracts":
++        out += abl_mutants(lines, meths, classes)
+     if "wf-own-tie" in classes and scope == "contracts":
+         out += wf_own_tie_mutants(lines, meths)
+     if classes & CM_CLASSES and scope == "contracts":
+diff --git a/scripts/lint_viper.py b/scripts/lint_viper.py
+index 07e78ca0d8..0abfcb2539 100644
+--- a/scripts/lint_viper.py
++++ b/scripts/lint_viper.py
+@@ -4229,6 +4229,90 @@ def _abp_tie_invariants(src: Source, d: Decl, name: str) -> set[str]:
+     return out
+ 
+ 
++# the pointer of a block site read through a member of an owning local, where the loop holds that member's cell whole (record 0087 item 2): `v != null && (C == C && true)`
++ABP_LOCAL_RE = re.compile(r"^(?P<v>[\w$']+)!=null&&(?P<c>loc\(member\((?P=v),\d+\),0\))==(?P=c)&&true\?(?P=c)\.(?P<f>v_ptr_[\w$']+):null$")
++
++
++def _abp_loop_ties(loop: tuple, name: str) -> set[tuple[str, str]]:
++    """(the squashed antecedent, the squashed `E`) of the invariants `G ==> E == <name>` of the loop `loop` (of `_loop_lines`)."""
++    out: set[tuple[str, str]] = set()
++    for _n, rest in loop[2]:
++        parts = norm_viper(rest).split("==>", 1)
++        if len(parts) == 2 and parts[1].endswith(f"=={name}") and len(parts[1]) > len(name) + 2:
++            out.add((parts[0], parts[1][:-(len(name) + 2)]))
++    return out
++
++
++def _abp_local_problem(name: str, lineno: int, rhs: str, cond: str, m: re.Match, loop: tuple | None, carried: bool,
++                       src: Source, d: Decl) -> str | None:
++    """What is wrong with `if (cond) { name := rhs }` for the `rhs` of `ABP_LOCAL_RE`, `loop` the loop that `name` is numbered for."""
++    if loop is None or lineno >= loop[0]:
++        return f"`{name}` takes an owning local's member before the loop that it is numbered for"
++    if (cond, rhs) not in _abp_loop_ties(loop, name) or not cond.endswith(f"&&{rhs}!=null"):
++        return (f"`{name}` takes an owning local's member under a guard that is not the one of its loop's invariant `G ==> <that pointer> == {name}`, "
++                "`.. && (<that pointer> != null)`")
++    held = f"{m.group('v')}!=null==>acc({m.group('c')}.{m.group('f')})&&"
++    if not any(norm_viper(rest).startswith(held) for _n, rest in loop[2]):
++        return f"`{name}` reads `{m.group('c')}.{m.group('f')}`, which its loop does not hold whole under `{m.group('v')} != null`"
++    # a site whose pointer the loop carries moves: the ghost is taken again at the end of the body
++    if carried and not any(n > loop[1] and re.fullmatch(IDENT, x) for n, x in _plain_assignments_at(src, d, name)):
++        return f"`{name}` is not taken again at the end of its loop's body, though the loop may write the site's pointer"
++    return None
++
++
++# the definedness flag of a pointer cell of an owning local's member, `loc(member(v, k), 0).d_ptr_X`, in a row's guard (record 0087 item 2)
++HELD_FLAG_RE = re.compile(r"^(?P<c>loc\(member\((?P<v>[\w$']+),\d+\),0\))\.d_(?P<p>ptr_[\w$']+)$")
++
++
++def _null_tested_load(conjunct: str) -> str | None:
++    """The squashed load `L` that the canonical null test `conjunct` tests (`_canonical_null_test`, of `L` or of `G ? L : null`), else None."""
++    if not _canonical_null_test(conjunct):
++        return None
++    c = _strip_wrap(conjunct.strip())
++    sides = _split_top(_strip_wrap(c[1:].strip()), "==") if c.startswith("!") else _split_top(c, "!=")
++    left = _strip_wrap(sides[0].strip())
++    cond = _split_conditional(left)
++    return _sq(_strip_wrap(cond[1]) if cond is not None else left)
++
++
++def held_flag_guard(src: Source, d: Decl, lineno: int, guard: str | None) -> bool:
++    """Whether the guard of the row at line `lineno` is `_guard_has_only_null_tests` but for definedness flags `C.d_ptr_X` (`HELD_FLAG_RE`, v a `Ref` local) of
++    which the same guard null-tests the pointer `C.v_ptr_X` and whose cell the row's loop holds, `invariant v != null ==> acc(C.v_ptr_X) && acc(C.d_ptr_X)`.
++    The row's loop is the one the row is a clause of, else the innermost one around it; a row outside every loop holds no flag.  A row that is no clause holds a flag only
++    under the guard of an invariant `G ==> ..` of that loop."""
++    if guard is None or ".d_ptr_" not in guard:
++        return False
++    try:
++        parts = _flatten_and(guard)
++    except ValueError:
++        return False
++    loops = _loop_lines(src, d)
++    loop = next((lp for lp in loops if any(n == lineno for n, _ in lp[2])), None)
++    clause = loop is not None
++    if loop is None:
++        start = _enclosing_loop_start(src, d, lineno)
++        loop = next((lp for lp in loops if lp[1] == start), None)
++    if loop is None:
++        return False
++    if not clause:
++        cache: dict = {}
++        own = _tree(guard, cache)
++        if own is None or not any(node is not None and node[0] == "implies" and _node_conjuncts(node[1]) == _node_conjuncts(own) for node in (_tree(r, cache) for _n, r in loop[2])):
++            return False
++    refs = method_locals(src, d, REF_LOCAL_RE)
++    clauses = {norm_viper(rest) for _n, rest in loop[2]}
++    tested = {_null_tested_load(c) for c in parts}
++
++    def held(c: str) -> bool:
++        m = HELD_FLAG_RE.match(_sq(_strip_wrap(c)))
++        if m is None or m.group("v") not in refs:
++            return False
++        cell, ptr = m.group("c"), m.group("p")
++        return f"{cell}.v_{ptr}" in tested and f"{m.group('v')}!=null==>acc({cell}.v_{ptr})&&acc({cell}.d_{ptr})" in clauses
++
++    return all(_heap_free(c) or _canonical_null_test(c) or held(c) for c in parts)
++
++
+ def lint_abp_ghosts(src: Source, decls: list[Decl], add: Callable[[int, str], None]) -> None:
+     gb_names = {m.group("name") for l in src.code if (m := GB_DECL_RE.match(l))}
+     for d in decls:
+@@ -4239,6 +4323,7 @@ def lint_abp_ghosts(src: Source, decls: list[Decl], add: Callable[[int, str], No
+         perms = perm_local_names(src, d)
+         pointers = refs | set(_formal_names(src, d))
+         formals = set(_formal_names(src, d))
++        loops = None
+         for n in range(d.body_line, d.end_line + 1):
+             m = ABP_ASSIGN_RE.match(src.code[n - 1])
+             if m is None:
+@@ -4248,6 +4333,10 @@ def lint_abp_ghosts(src: Source, decls: list[Decl], add: Callable[[int, str], No
+             nxt = src.code[n].strip() if n < len(src.code) else ""
+             im = re.match(r"^if\s*\((?P<c>.*)\)\s*\{$", prev)
+             cond = norm_viper(im.group("c")) if im is not None and nxt == "}" else None
++            if loops is None:
++                loops = _loop_lines(src, d)
++            tail = re.fullmatch(r"abp_(\d+__(\d+))", name)
++            loop = loops[int(tail.group(2))] if tail is not None and int(tail.group(2)) < len(loops) else None
+             if name not in refs:
+                 add(n, f"`{name}` is assigned but is no declared `Ref` local of the method")
+             elif cond is None:
+@@ -4261,6 +4350,10 @@ def lint_abp_ghosts(src: Source, decls: list[Decl], add: Callable[[int, str], No
+                            "of the method: the guard's amount and the pointer it guards are one cell's")
+                 elif rhs not in _abp_tie_invariants(src, d, name):
+                     add(n, f"`{name}` takes `{m.group('rhs')}` but no loop invariant `G ==> <that pointer> == {name}` of the method ties the ghost to it")
++            elif (lm_ := ABP_LOCAL_RE.match(rhs)) is not None and lm_.group("v") in refs:
++                why = _abp_local_problem(name, n, rhs, cond, lm_, loop, f"lpb_{tail.group(1)}" in refs if tail is not None else False, src, d)
++                if why is not None:
++                    add(n, why)
+             elif re.fullmatch(IDENT, rhs) and rhs in pointers:
+                 cm = re.fullmatch(rf"({IDENT})&&{re.escape(rhs)}!=null", cond)
+                 if cm is None or cm.group(1) not in bools:
+@@ -4275,6 +4368,10 @@ def lint_abp_ghosts(src: Source, decls: list[Decl], add: Callable[[int, str], No
+                     # loop's body (a copy of E taken before the loop holds the entry's pointer, not the pointer the body leaves)
+                     x_ok = (len(xs) == 1 and xs[0][1] in ties and start is not None and xs[0][0] > start) or (rhs in formals and rhs in ties)
+                     g_ok = len(gs) == 1 and gs[0][1] in {f"!{e}==null" for e in ties} and start is not None and gs[0][0] > start
++                    # or the guard is a conjunction, the very one the loop's tie invariant has before `E != null`; for an owning local's member it is that and nothing else
++                    whole = (len(xs) == 1 and len(gs) == 1 and loop is not None and start == loop[1] and gs[0][0] > start
++                             and (f"{gs[0][1]}&&{xs[0][1]}!=null", xs[0][1]) in _abp_loop_ties(loop, name))
++                    g_ok = whole if len(xs) == 1 and ABP_LOCAL_RE.match(xs[0][1]) else g_ok or whole
+                     if not ties:
+                         add(n, f"`{name}` is retaken from `{rhs}` but no loop invariant `G ==> <pointer> == {name}` of the method names the pointer it stands for")
+                     elif not x_ok:
+@@ -4282,7 +4379,590 @@ def lint_abp_ghosts(src: Source, decls: list[Decl], add: Callable[[int, str], No
+                     elif not g_ok:
+                         add(n, f"`{name}` is retaken under `{g}`, which is not the one local assigned `!(E == null)` for the pointer `E` of the invariant `G ==> E == {name}`")
+             else:
+-                add(n, f"`{name}` is assigned `{m.group('rhs')}`: a ghost block pointer is a held global's pointer or a pointer local that is not null")
++                add(n, f"`{name}` is assigned `{m.group('rhs')}`: a ghost block pointer is a held global's pointer, an owning local's member or a pointer local that is not null")
++
++
++# The ghosts that a loop carries for a block site whose pointer it may write (record 0087 item 2): `lpb_<n>__<L>` (`Ref`) and `lob_<n>__<L>` (`Bool`), L the loop's number
++# in the order of the `while`s.  The text the lowering writes, and nothing else may name them:
++#   before the loop   `lpb := P`, `lob := G && (P != null)` (or `lob := P != null` for a site with no guard), P the site's pointer and G its guard;
++#   at the body's end `t := P`, `u := G`, the site's rows on `t` under `u`, then `lpb := t`, `lob := u && (t != null)`;
++#   the invariant     `lob == (G && (P != null))` and `lob ==> P == lpb`, beside the site's own `G ==> P != null`;
++#   a cell of the block read elsewhere  `(lob && ((A == B) && true)) ? A.f : null`, B the cell's address with `lpb` for the block's pointer;
++#   the row of an invariant's read  `assert .. ((..) || (lob && ((A == B) && true)))`: the loop holds the cell.
++# A conjunct that is missing leaves the ghosts unconstrained at the loop's head (the head havocs them), and a read under them then guards rows that may be vacuous.
++CARRIED_GHOST_RE = re.compile(r"(?<![\w$'.])(?P<kind>lpb|lob)_(?P<t>\d+__\d+)(?![\w$'])")
++CARRIED_CELL_RE = r"(?:loc\(member\()*{pg}(?:,\d+\),\d+\))*"
++
++
++def _brace_chains(src: Source, d: Decl) -> dict[int, tuple[int, ...]]:
++    """For each line of the body of the method `d`, the lines of the `{` that are open around it, outermost first (the emitter ends a block's first line with `{` and closes it
++    with a line that begins with `}`; `{ }` on one line opens nothing)."""
++    stack: list[int] = []
++    out: dict[int, tuple[int, ...]] = {}
++    for n in range(max(d.body_line, 1), d.end_line + 1):
++        code = src.code[n - 1].strip()
++        if code.startswith("}") and stack:
++            stack.pop()
++        out[n] = tuple(stack)
++        if code.endswith("{") and not code.endswith("{ }"):
++            stack.append(n)
++    return out
++
++
++def _loop_lines(src: Source, d: Decl) -> list[tuple[int, int, list[tuple[int, str]]]]:
++    """(the line of `while`, the line of the `{` that opens the body, the invariant clauses as (line, text)) of each loop of the method `d`, in the order of the `while`s."""
++    out: list[tuple[int, int, list[tuple[int, str]]]] = []
++    for line, _inv, _body in while_loops(src, d):
++        clauses: list[tuple[int, str]] = []
++        n = line + 1
++        while n <= d.end_line and src.code[n - 1].strip() != "{":
++            if m := INV_LINE_RE.match(src.code[n - 1]):
++                clauses.append((n, m.group("rest").strip()))
++            n += 1
++        out.append((line, n, clauses))
++    return out
++
++
++def _carried_assignments(src: Source, d: Decl, name: str) -> list[tuple[int, str]]:
++    """(line, the rest of the line) of every `name := ...` in the method `d`, wherever it stands on its line: the emitter writes one statement a line, and a quantifier's
++    trigger set holds braces."""
++    out: list[tuple[int, str]] = []
++    pat = re.compile(r"(?<![\w$'.])" + re.escape(name) + r"\s*:=")
++    for n in range(d.body_line, d.end_line + 1):
++        for a in pat.finditer(src.code[n - 1]):
++            out.append((n, src.code[n - 1][a.end():].strip()))
++    return out
++
++
++def _top_equality(text: str) -> tuple[str, str] | None:
++    """The two sides of the one `==` of `text` that stands in no parenthesis, or None."""
++    depth, at = 0, []
++    for i, ch in enumerate(text):
++        depth += (ch == "(") - (ch == ")")
++        if depth == 0 and text.startswith("==", i) and not text.startswith("==>", i) and text[i - 1:i] not in ("!", "<", ">", "="):
++            at.append(i)
++    return None if len(at) != 1 else (text[:at[0]], text[at[0] + 2:])
++
++
++def _read_else(field: str) -> str:
++    """What a guarded read of the field `field` gives where its guard does not hold (lower.cpp `inv_dummy`): `null` for a pointer's value, `false` for a `bool`'s value and for
++    every definedness flag, `0` for any other value."""
++    if field.startswith("v_ptr_"):
++        return "null"
++    return "false" if field.startswith("d_") or field == "v_bool" else "0"
++
++
++def _carried_read(code: str, at: int, og: str, pg: str, ptr: str, held_text: str) -> tuple[int, int] | None:
++    """The span of the group that begins with `og` at `code[at]`, when it is the guard of a read of a cell of `pg`'s block, `(og && ((A == B) && true)) ? A.f : d`, with `d` what
++    `_read_else` gives for `f`, and `f` one of the fields that the loop's invariants (`held_text`, normalized) hold at `B` with `ptr`, the site's pointer, for `pg`, where they hold
++    any there (a read of a cell that no invariant holds needs a permission that Viper asks for); or the same group in a check row that asks whether the loop holds the cell an
++    invariant reads, as one of its disjuncts, `assert .. (.. || (og && ((A == B) && true)))`, or as its whole consequent, `assert G ==> (og && ((A == B) && true))`; else None."""
++    if code[at - 1:at] != "(":
++        return None
++    end = _group_end(code, at - 1)
++    if end < 0:
++        return None
++    text = norm_viper(code[at:end])
++    cell = CARRIED_CELL_RE.format(pg=re.escape(pg))
++    if not text.startswith(f"{og}&&") or not text.endswith("&&true"):
++        return None
++    sides = _top_equality(text[len(og) + 2:-len("&&true")])
++    if sides is None or re.fullmatch(cell, sides[1]) is None:
++        return None
++    a, b = sides
++    pre, _, suf = b.partition(pg)
++    if not (len(a) > len(pre) + len(suf) and a.startswith(pre) and a.endswith(suf)):
++        return None
++    before, after = code[:at - 1].rstrip(), code[end + 1:].lstrip()
++    held = code.lstrip().startswith("assert ") and (before.endswith("||") and after.startswith((")", "||")) or before.endswith("(") and after.startswith("||")
++                                                    or before.endswith("==>") and after == "")
++    if held:
++        return at - 1, end
++    if not after.startswith("?"):
++        return None
++    depth, colon, stop = 0, -1, len(after)
++    for i, ch in enumerate(after):
++        depth += (ch == "(") - (ch == ")")
++        if depth < 0 or (depth == 0 and ch == "," and colon >= 0):
++            stop = i
++            break
++        if depth == 0 and colon < 0 and after.startswith(" : ", i):
++            colon = i
++    if colon < 0:
++        return None
++    read = re.fullmatch(re.escape(a) + r"\.(?P<f>[\w$']+)", norm_viper(after[1:colon]))
++    if read is None or norm_viper(after[colon + 3:stop]) != _read_else(read.group("f")):
++        return None
++    fields = set(re.findall(r"acc\(" + re.escape(b.replace(pg, ptr)) + r"\.([\w$']+)[),]", held_text))
++    if fields and read.group("f") not in fields:
++        return None
++    return at - 1, end
++
++
++def lint_carried_places(src: Source, decls: list[Decl], add: Callable[[int, str], None]) -> None:
++    for d in decls:
++        if d.kind != "method" or not d.has_body:
++            continue
++        tails = sorted({m.group("t") for n in range(d.line, d.end_line + 1) for m in CARRIED_GHOST_RE.finditer(src.code[n - 1])})
++        if not tails:
++            continue
++        refs, bools = method_locals(src, d, REF_LOCAL_RE), method_locals(src, d, BOOL_LOCAL_RE)
++        loops = _loop_lines(src, d)
++        chains = _brace_chains(src, d)
++        for t in tails:
++            _lint_carried_site(src, d, t, refs, bools, loops, chains, add)
++
++
++def _lint_carried_site(src: Source, d: Decl, t: str, refs: set[str], bools: set[str], loops: list[tuple[int, int, list[tuple[int, str]]]],
++                       chains: dict[int, tuple[int, ...]], add: Callable[[int, str], None]) -> None:
++    pg, og = f"lpb_{t}", f"lob_{t}"
++    why = " (record 0087 item 2)"
++    if pg not in refs or og not in bools:
++        add(d.line, f"`{pg}` and `{og}` are not the declared `Ref` and `Bool` locals of one carried site" + why)
++        return
++    site, loop_no = t.split("__")
++    if int(loop_no) >= len(loops):
++        add(d.line, f"`{og}` names loop {loop_no}, which the method does not have" + why)
++        return
++    for other in re.finditer(rf"(?<![\w$'.])(?:(?:epb|eob)_{t}|vsb_{site}_\d+__{loop_no})(?![\w$'])",
++                             "\n".join(src.code[d.line - 1:d.end_line])):
++        add(d.line, f"the site of `{og}` has `{other.group()}` too: a carried site has no entry ghost and keeps no value" + why)
++    head, body, clauses = loops[int(loop_no)]
++    ps, os_ = _carried_assignments(src, d, pg), _carried_assignments(src, d, og)
++    in_body = lambda n: body in chains.get(n, ())  # noqa: E731
++    pout, oout = [a for a in ps if not in_body(a[0])], [a for a in os_ if not in_body(a[0])]
++    pin, oin = [a for a in ps if in_body(a[0])], [a for a in os_ if in_body(a[0])]
++    if not (len(pout) == len(oout) == len(pin) == len(oin) == 1):
++        add(d.line, f"`{pg}` and `{og}` are each assigned once before their loop and once at the end of its body, not {len(pout)}/{len(oout)} before and "
++                    f"{len(pin)}/{len(oin)} inside" + why)
++        return
++    (pl, p), (ol, on) = pout[0], oout[0]
++    if not (ol == pl + 1 and pl < head and chains[pl] == chains.get(head)):
++        add(pl, f"`{pg}` and `{og}` take their first values in one run directly in the block of their loop, before its `while`" + why)
++    npt = norm_viper(p)
++    non = norm_viper(on)
++    guard = None
++    if non != f"{npt}!=null":
++        if not non.endswith(f"&&{npt}!=null"):
++            add(ol, f"`{og}` begins as `{on}`, which is not the site's guard and `{p} != null`" + why)
++            return
++        guard = non[:-len(f"&&{npt}!=null")]
++    # the invariant: the two conjuncts, over the same pointer and guard, in this loop and in no other
++    live, tie = f"{og} == ({on})", f"{og} ==> (({p}) == {pg})"
++    for what, want in ((f"`{og} == (guard && pointer != null)`", live), (f"`{og} ==> pointer == {pg}`", tie)):
++        found = [n for n, rest in clauses if same_viper(rest, want)]
++        if len(found) != 1:
++            add(head, f"the loop of `{og}` states the invariant {what} {len(found)} times, over the pointer and the guard that the ghosts begin with: once" + why)
++    conjuncts = {n for n, rest in clauses if same_viper(rest, live) or same_viper(rest, tie)}
++    (bpl, bp), (bol, bon) = pin[0], oin[0]
++    if not (bol == bpl + 1 and chains[bpl] == chains[bol] and all(b == body or b not in chains[bpl] for _h, b, _c in loops if b > body)):
++        add(bpl, f"`{pg}` and `{og}` take the body's end values in one run of their own loop, not of an inner one" + why)
++    bm = re.fullmatch(rf"(?:(?P<g>{IDENT})&&)?(?P<p>{IDENT})!=null", norm_viper(bon))
++    if bm is None or norm_viper(bp) != bm.group("p") or (bm.group("g") is None) != (guard is None):
++        add(bol, f"`{pg}` and `{og}` take at the body's end `t` and `guard && (t != null)`, the locals that hold the site's pointer and guard" + why)
++        return
++    tp, tg = bm.group("p"), bm.group("g")
++    for name, want, what in ((tp, npt, "pointer"), (tg, guard, "guard")):
++        if name is None:
++            continue
++        got = _carried_assignments(src, d, name)
++        if len(got) != 1 or not in_body(got[0][0]) or got[0][0] >= bpl or norm_viper(got[0][1]) != want:
++            add(bpl, f"`{name}`, from which the ghosts take the site's {what} at the body's end, is not assigned once, in this body before them, from the "
++                     f"{what} that the ghosts begin with" + why)
++            return
++    # the site's own clause says what its guard is: the ghosts take that guard and not another, at both places and in the invariant
++    said = f"({p}) != null" if tg is None else f"({_carried_assignments(src, d, tg)[0][1]}) ==> (({p}) != null)"
++    if not any(same_viper(rest, said) for _n, rest in clauses):
++        add(head, f"the loop of `{og}` does not state `guard ==> pointer != null`, the site's own clause, for the guard and the pointer of its ghosts" + why)
++    rows = [n for n in range(body + 1, d.end_line + 1) if in_body(n) and src.code[n - 1].lstrip().startswith("if (!(")]
++    guarded = [n for n in rows if tg is not None and norm_viper(src.code[n - 1]).startswith(f"if(!{tg}==>")]
++    alive = f"perm(lvloc(block_of({tp})).lv)==write"
++    if any(n > bpl for n in guarded) or not any(n < bpl and alive in norm_viper(src.code[n - 1]) and is_ending_row(src, n) for n in rows):
++        add(bpl, f"`{pg}` and `{og}` take the body's end values after the site's rows on `{tp}`, the liveness row among them" + why)
++    taken = _carried_assignments(src, d, tp)[0][0]
++    for n in range(taken + 1, bpl):
++        if any(m.group("t") == t for m in CARRIED_GHOST_RE.finditer(src.code[n - 1])):
++            add(n, f"`{pg}` or `{og}` is read between the site's rows and the assignment that moves them to the body's end" + why)
++    fixed = {pl, ol, bpl, bol} | conjuncts
++    held_text = "\n".join(norm_viper(rest) for _n, rest in clauses)
++    for n in range(d.line, d.end_line + 1):
++        code = src.code[n - 1]
++        if n in fixed or not any(m.group("t") == t for m in CARRIED_GHOST_RE.finditer(code)):
++            continue
++        if re.match(rf"^\s*var\s+(?:{pg}|{og})\s*:", code):
++            continue
++        if re.match(r"^\s*(?:inhale|assume)\b", code):
++            add(n, f"`{og}` or `{pg}` in an `inhale` or `assume`: the carried ghosts are proved, never assumed" + why)
++            continue
++        spans = []
++        for m in re.finditer(r"(?<![\w$'.])" + re.escape(og) + r"(?![\w$'])", code):
++            span = _carried_read(code, m.start(), og, pg, npt, held_text)
++            if span is None:
++                add(n, f"`{og}` outside the guard of a read of a cell of `{pg}`'s block (`? A.f : d`, `f` a field the loop holds there, `d` its zero value)" + why)
++            else:
++                spans.append(span)
++        for m in re.finditer(r"(?<![\w$'.])" + re.escape(pg) + r"(?![\w$'])", code):
++            if not any(a < m.start() < b for a, b in spans):
++                add(n, f"`{pg}` outside the address that a read under `{og}` compares" + why)
++
++
++# The fill flags of a loop (record 0054 item 3, 0056 item 2, 0087 item 3): `wef_<i>_<j>__<L>` of a cell and `wea_<i>_<j>__<L>` of an array part.  Each starts `true` or `false`
++# directly before its loop, may take the flag it keeps once under one `if`, and is named by that loop's invariant only.  Which constant is right is the lowering's heuristic
++# over the C++ loop, which the text does not show; either way the flag only guards conjuncts that Silicon proves, so a wrong start loses a proof and makes none.
++FILL_FLAG_RE = re.compile(r"(?<![\w$'.])(?P<n>we[af]_\d+_\d+__(?P<l>\d+))(?![\w$'])")
++
++
++def lint_fill_flags(src: Source, decls: list[Decl], add: Callable[[int, str], None]) -> None:
++    for d in decls:
++        if d.kind != "method" or not d.has_body:
++            continue
++        flags: dict[str, int] = {}
++        for n in range(d.body_line, d.end_line + 1):
++            for m in FILL_FLAG_RE.finditer(src.code[n - 1]):
++                flags[m.group("n")] = int(m.group("l"))
++        if not flags:
++            continue
++        bools = method_locals(src, d, BOOL_LOCAL_RE)
++        loops = _loop_lines(src, d)
++        chains = _brace_chains(src, d)
++        for name, loop_no in sorted(flags.items()):
++            _lint_fill_flag(src, d, name, loop_no, bools, loops, chains, add)
++
++
++def _lint_fill_flag(src: Source, d: Decl, name: str, loop_no: int, bools: set[str], loops: list[tuple[int, int, list[tuple[int, str]]]],
++                    chains: dict[int, tuple[int, ...]], add: Callable[[int, str], None]) -> None:
++    why = " (record 0087 item 3)"
++    if name not in bools:
++        add(d.line, f"`{name}` is no declared `Bool` local" + why)
++        return
++    if loop_no >= len(loops):
++        add(d.line, f"`{name}` names loop {loop_no}, which the method does not have" + why)
++        return
++    head, _body, clauses = loops[loop_no]
++    got = _carried_assignments(src, d, name)
++    starts = [a for a in got if a[1] in ("true", "false")]
++    takes = [a for a in got if a[1] not in ("true", "false")]
++    if len(starts) != 1 or starts[0][0] >= head or chains[starts[0][0]] != chains.get(head):
++        add(d.line, f"`{name}` starts `true` or `false` exactly once, directly in the block of its loop and before its `while`" + why)
++        return
++    if len(takes) > 1:
++        add(takes[1][0], f"`{name}` takes a flag more than once" + why)
++    for n, _rhs in takes:
++        inner = chains[n]
++        if not (starts[0][0] < n < head and len(inner) == len(chains[head]) + 1 and inner[:-1] == chains[head]
++                and src.code[inner[-1] - 1].lstrip().startswith("if (") and inner[-1] > starts[0][0]):
++            add(n, f"`{name}` takes the flag it keeps under one `if` after its start and before its loop" + why)
++    named = [(n, rest) for n, rest in clauses if any(m.group("n") == name for m in FILL_FLAG_RE.finditer(rest))]
++    if not named:
++        add(head, f"no invariant of its loop names `{name}`" + why)
++    for n, rhs in takes[:1]:
++        if named and not any(norm_viper(rest).endswith(f"{name}==>{norm_viper(rhs)}") for _n, rest in named):
++            add(n, f"`{name}` takes a flag that its loop's invariant does not keep under it" + why)
++    for other, (_h, _b, cl) in enumerate(loops):
++        if other != loop_no:
++            for n, rest in cl:
++                if any(m.group("n") == name for m in FILL_FLAG_RE.finditer(rest)):
++                    add(n, f"`{name}` is named by the invariant of another loop" + why)
++
++
++# The ghosts of a closure below a block whose pointer the loop may write (record 0087 item 2): `hdb_<k>__<n>` (the loop takes the closure in only where the function holds it)
++# and `nul_<k>__<n>` (a site that did not stand at the entry does not stand at any head).  `hdb` narrows its site's guard, so what a ghost can do wrong is narrow one thing
++# that the loop takes and not the other: the leak row of the back edge would then exempt a block that no invariant carries.  So `hdb` stands wherever the guard it was
++# taken with stands, and only there and before the guards of the closures below.  Its value is whatever Silicon computes from permissions; a wrong value only changes what the loop asks for.
++CLOSURE_GHOST_RE = re.compile(r"(?<![\w$'.])(?P<kind>hdb|nul)_(?P<t>\d+__\d+)(?![\w$'])")
++
++
++def _stmt_expression(code: str) -> str:
++    """The expression a statement line of a method body states: the right side of an assignment, the condition of an `if`, the body of a `forperm`, the clause of the rest."""
++    c = code.strip()
++    if c.endswith("{ }"):
++        c = c[:-3].strip()
++    elif c.endswith("{"):
++        c = c[:-1].strip()
++    c = re.sub(r"^(?:invariant|assert|inhale|assume|exhale|if|elseif|while)\b\s*", "", c)
++    if c.startswith("forperm"):
++        return c.split("::", 1)[1].strip() if "::" in c else c
++    depth = 0
++    for i, ch in enumerate(c):
++        depth += (ch == "(") - (ch == ")")
++        if depth == 0 and c.startswith(":=", i):
++            return c[i + 2:].strip()
++    return c
++
++
++def _tree(text: str, cache: dict):
++    """The tree of `_CanonParser` for `text`, or None where it is not read."""
++    if text not in cache:
++        try:
++            p = _CanonParser(_canon_tokens(text))
++            e = p.expr()
++            cache[text] = e if p.i == len(p.t) else None
++        except (ValueError, RecursionError):
++            cache[text] = None
++    return cache[text]
++
++
++def _node_conjuncts(node) -> list:
++    return list(node[1:]) if node[0] == "and" else [node]
++
++
++def _children(node):
++    kind = node[0]
++    if kind in ("and", "or", "iff", "implies", "ite"):
++        return node[1:]
++    if kind == "call":
++        return node[2:]
++    if kind in ("rel", "add", "mul"):
++        return node[2:]
++    if kind == "unary":
++        return node[2:]
++    if kind == "field":
++        return node[1:2]
++    if kind == "quant":
++        return [t for ts in node[3] for t in ts] + [node[4]]
++    return ()
++
++
++def _guard_uses(node, ghost: tuple, guard: list, out: list) -> None:
++    """Into `out`, what is wrong with `node` about the ghost and the guard it was taken with.  The path to the closure is the guard without its last conjunct (the test of the
++    closure's pointer): its own guard holds it, and so does the guard of a closure below it, whose own tests of the pointers may read the blocks' cells another way.
++    `unnamed`: the path stands in a `&&` chain that does not name the ghost before it.  `alone`: the ghost stands anywhere but in a chain before the path."""
++    parts = _node_conjuncts(node)
++
++    def runs(want: list) -> list[int]:
++        return [i for i in range(len(parts) - len(want) + 1) if parts[i:i + len(want)] == want]
++
++    path = runs(guard[:-1] or guard)
++    named = [i for i, q in enumerate(parts) if q == ghost]
++    if path and not (named and named[0] < path[0]):
++        out.append("unnamed")
++    if named and not any(named[0] < i for i in path):
++        out.append("alone")
++    for q in parts:
++        if q == ghost:
++            continue
++        for c in _children(q):
++            _guard_uses(c, ghost, guard, out)
++
++
++def _cell_values_read(node, ptr: tuple, held: bool = False) -> bool:
++    """Whether `node` reads a field of a receiver that names `ptr` outside `perm(..)`."""
++    if node[0] == "field" and not held and _names(node[1], ptr):
++        return True
++    inside = held or (node[0] == "call" and node[1] == "perm")
++    return any(_cell_values_read(c, ptr, inside) for c in _children(node))
++
++
++def _names(node, atom: tuple) -> bool:
++    return node == atom or any(_names(c, atom) for c in _children(node))
++
++
++def lint_closure_ghosts(src: Source, decls: list[Decl], add: Callable[[int, str], None]) -> None:
++    for d in decls:
++        if d.kind != "method" or not d.has_body:
++            continue
++        found: dict[str, set[str]] = {}
++        for n in range(d.line, d.end_line + 1):
++            for m in CLOSURE_GHOST_RE.finditer(src.code[n - 1]):
++                found.setdefault(m.group("t"), set()).add(m.group("kind"))
++        if not found:
++            continue
++        bools = method_locals(src, d, BOOL_LOCAL_RE)
++        loops = _loop_lines(src, d)
++        chains = _brace_chains(src, d)
++        cache: dict = {}
++        for t, kinds in sorted(found.items()):
++            why = " (record 0087 item 2)"
++            names = [f"{k}_{t}" for k in sorted(kinds)]
++            if any(name not in bools for name in names):
++                add(d.line, f"`{'`, `'.join(names)}`: each is a declared `Bool` local" + why)
++                continue
++            site, loop_no = (int(x) for x in t.split("__"))
++            if loop_no >= len(loops):
++                add(d.line, f"`{names[0]}` names loop {loop_no}, which the method does not have" + why)
++                continue
++            ghosts = {}
++            for kind in sorted(kinds):
++                name = f"{kind}_{t}"
++                got = _carried_assignments(src, d, name)
++                head = loops[loop_no][0]
++                if len(got) != 1 or got[0][0] >= head or chains[got[0][0]] != chains.get(head):
++                    add(d.line, f"`{name}` is assigned exactly once, directly in the block of its loop and before its `while`" + why)
++                    continue
++                ghosts[kind] = got[0]
++                for n in range(d.line, d.end_line + 1):
++                    if re.match(r"^\s*(?:inhale|assume)\b", src.code[n - 1]) and re.search(r"(?<![\w$'.])" + name + r"(?![\w$'])", src.code[n - 1]):
++                        add(n, f"`{name}` in an `inhale` or `assume`: the ghost is proved or computed, never assumed" + why)
++            first = min(a[0] for a in ghosts.values()) if ghosts else 0
++            if len(ghosts) == 2 and ghosts["nul"][0] >= ghosts["hdb"][0]:
++                add(first, f"`nul_{t}` is assigned before `hdb_{t}`" + why)
++            for n, rhs in [a for name in (f"lpb_{t}", f"lob_{t}") for a in _carried_assignments(src, d, name)][:1]:
++                if any(a[0] > n for a in ghosts.values()):
++                    add(first, f"the ghosts of site {site} are assigned before the site's `lpb_`/`lob_`" + why)
++            if "hdb" in ghosts:
++                _lint_hdb(src, d, t, ghosts["hdb"], loops[loop_no], cache, add)
++            if "nul" in ghosts:
++                _lint_nul(src, d, t, ghosts, loops[loop_no], cache, add)
++
++
++def _lint_hdb(src: Source, d: Decl, t: str, assigned: tuple[int, str], loop: tuple, cache: dict, add: Callable[[int, str], None]) -> None:
++    """The form of `hdb_<t>` and of every use of it."""
++    name, why = f"hdb_{t}", " (record 0087 item 2)"
++    at, rhs = assigned
++    ghost = ("atom", name)
++    head, _body, clauses = loop
++    form = f"`{name} := (t && (p != null)) ==> (..)` over the two temporaries assigned on the two lines before it: the pointer, then the guard" + why
++    tree = _tree(rhs, cache)
++    temps = [re.match(r"^\s*(?P<n>t__\d+)\s*:=\s*(?P<r>.*)$", src.code[at - 1 - k]) for k in (2, 1)]
++    if tree is None or tree[0] != "implies" or None in temps:
++        add(at, form)
++        return
++    ptr, grd = temps
++    tp, tg = ("atom", ptr.group("n")), ("atom", grd.group("n"))
++    if tree[1] != ("and", tg, ("rel", "!=", tp, ("atom", "null"))) or any(len(_carried_assignments(src, d, m.group("n"))) != 1 for m in temps):
++        add(at, form)
++        return
++    token = _tree(f"perm(loc(block_of({ptr.group('n')}), (-1)).tok) == write", cache)
++    if token not in _node_conjuncts(tree[2]):
++        add(at, f"`{name}` does not ask for the block's token, `perm(loc(block_of({ptr.group('n')}), (-1)).tok) == write`" + why)
++    if _cell_values_read(tree[2], tp):
++        add(at, f"`{name}` reads a value of a cell of the block: it reads permissions and pure facts" + why)
++    gtree = _tree(grd.group("r"), cache)
++    if gtree is None or gtree == ("atom", "true") or _names(gtree, ghost):
++        add(at - 1, f"`{grd.group('n')}`, the guard that `{name}` is taken with, is the site's guard without the ghost" + why)
++        return
++    guard = _node_conjuncts(gtree)
++    leaves = _and_leaves(grd.group("r"))
++    last = norm_viper(leaves[-2:][0])
++    pattern = re.compile(r"(?<![\w$'.])" + name + r"(?![\w$'])")
++    skip = {at - 1, at}
++    used = False
++    nul = f"nul_{t}"
++    for n in range(d.body_line, d.end_line + 1):
++        code = src.code[n - 1]
++        if n in skip or re.match(r"^\s*var\s", code) or re.match(rf"^\s*(?:invariant\s+{nul}\s*==>|{nul}\s*:=)", code):
++            continue
++        if pattern.search(code) is None and last not in norm_viper(code):
++            continue
++        node = _tree(_stmt_expression(code), cache)
++        if node is None:
++            add(n, f"a line that may hold the guard of `{name}` is not read" + why)
++            continue
++        wrong: list = []
++        _guard_uses(node, ghost, guard, wrong)
++        if "unnamed" in wrong:
++            add(n, f"the guard that `{name}` is taken with stands without `{name}` before it: the row asks or exempts more than the loop takes" + why)
++        if "alone" in wrong:
++            add(n, f"`{name}` outside a conjunction with the guard it was taken with: it would drop a row that is not its site's" + why)
++    used = any(pattern.search(rest) for _n, rest in clauses)
++    if not used:
++        add(head, f"no invariant of its loop names `{name}`" + why)
++
++
++def _lint_nul(src: Source, d: Decl, t: str, ghosts: dict, loop: tuple, cache: dict, add: Callable[[int, str], None]) -> None:
++    name, why = f"nul_{t}", " (record 0087 item 2)"
++    at, rhs = ghosts["nul"]
++    head, _body, clauses = loop
++    tree = _tree(rhs, cache)
++    stands = _node_conjuncts(tree[2]) if tree is not None and tree[0] == "unary" and tree[1] == "!" else []
++    if not stands or not (stands[-1][0] == "rel" and stands[-1][1] == "!=" and stands[-1][3] == ("atom", "null")):
++        add(at, f"`{name} := !(guard && (pointer != null))`" + why)
++        return
++    want = ("implies", ("atom", name), tree)
++    pattern = re.compile(r"(?<![\w$'.])" + name + r"(?![\w$'])")
++    named = [(i, n) for i, (n, rest) in enumerate(clauses) if pattern.search(rest)]
++    if len(named) != 1 or _tree(clauses[named[0][0]][1], cache) != want:
++        add(head, f"the loop of `{name}` states `{name} ==> !(guard && (pointer != null))`, over the texts of the assignment, exactly once" + why)
++        return
++    # the site's own clause is the next: it says what the site's guard and pointer are
++    own = ("atom", f"hdb_{t}")
++    nxt = _tree(clauses[named[0][0] + 1][1], cache) if named[0][0] + 1 < len(clauses) else None
++    guard, pointer = stands[:-1], stands[-1]
++    if "hdb" in ghosts:
++        guard = [own, *guard]
++    said = pointer if not guard else ("implies", guard[0] if len(guard) == 1 else ("and", *guard), pointer)
++    if nxt != said:
++        add(named[0][1], f"the clause after `{name}`'s is the site's own, `guard ==> pointer != null`, over the same guard and pointer" + why)
++    for n in range(d.body_line, d.end_line + 1):
++        if n not in (at, named[0][1]) and pattern.search(src.code[n - 1]) and re.match(r"^\s*var\s", src.code[n - 1]) is None:
++            add(n, f"`{name}` stands in its assignment and its one invariant conjunct, nowhere else" + why)
++
++
++# A loop's back-edge leak row does not report the block it exempts.  A term of the `kt` family is bound to the loop's token invariant by `carried_binding_problem`; every other term is bound
++# here: an invariant of the row's own loop holds the token of that pointer at `write`, under the exemption's guard.  A term that no clause binds lets a block leak once per iteration unseen.
++TOKEN_SLOT_INDEX = ("unary", "-", ("atom", "1"))
++
++
++def _held_tokens(clauses: list[tuple[int, str]], cache: dict) -> dict:
++    """{the tree of `P`: the guards (as conjunct lists) of the clauses `G ==> .. && acc(loc(block_of(P), (-1)).tok) && ..` among `clauses`}, the token held at `write`."""
++    held: dict = {}
++    for _n, rest in clauses:
++        node = _tree(rest, cache)
++        if node is None:
++            continue
++        guard = [] if node[0] != "implies" else _node_conjuncts(node[1])
++        for c in _node_conjuncts(node if node[0] != "implies" else node[2]):
++            if not (c[0] == "call" and c[1] == "acc" and (len(c) == 3 or c[3:] == (("atom", "write"),)) and c[2][0] == "field" and c[2][2] == "tok"):
++                continue
++            slot = c[2][1]
++            if slot[0] == "call" and slot[1] == "loc" and len(slot) == 4 and slot[2][0] == "call" and slot[2][1] == "block_of" and slot[3] == TOKEN_SLOT_INDEX:
++                held.setdefault(slot[2][2], []).append(guard)
++    return held
++
++
++def lint_bound_exemptions(src: Source, decls: list[Decl], add: Callable[[int, str], None], loop_rows: frozenset[int]) -> None:
++    """Record 0087 item 2 (the audit of S21's lint): every exemption term of a back-edge `forperm` row that `carried_binding_problem` does not bind names a pointer whose token some
++    invariant of that loop holds at `write` under the term's other conjuncts.  A pointer or a conjunct that is a temporary `t__<n>` assigned once stands for what it was assigned."""
++    why = " (record 0087 item 2)"
++    for d in decls:
++        if d.kind != "method" or not d.has_body:
++            continue
++        rows = [(n, m.group("body")) for n in sorted(loop_rows) if d.body_line < n <= d.end_line and (m := FORPERM_LINE_RE.match(src.code[n - 1]))]
++        rows = [(n, body) for n, body in rows if _strip_wrap(body.strip()) != "false"]
++        if not rows:
++            continue
++        blocks = method_blocks(src, d)
++        loops = viper_loops(src, d, blank_ok=True)
++        cache: dict = {}
++        temps: dict[str, object] = {}
++
++        def resolve(node):
++            seen = 0
++            while node[0] == "atom" and node[1].startswith("t__") and seen < 8:
++                if node[1] not in temps:
++                    got = _carried_assignments(src, d, node[1])
++                    temps[node[1]] = _tree(got[0][1], cache) if len(got) == 1 else None
++                if temps[node[1]] is None:
++                    break
++                node, seen = temps[node[1]], seen + 1
++            return node
++
++        for n, body in rows:
++            own = next((lp for lp in loops if lp.open == blocks.get(n)), None)
++            held = _held_tokens([] if own is None else own.invariants, cache)
++            for disjunct in _flatten_or(_strip_wrap(body.strip())):
++                leaves = _and_leaves(disjunct)
++                terms = [c for c in leaves if (m := re.match(r"^t\s*==\s*(?P<loc>loc\(.*\))$", c, re.S)) and TOKEN_SLOT_RE.search(m.group("loc"))
++                         and _group_end(m.group("loc"), 3) == len(m.group("loc")) - 1]
++                pointer = None if len(terms) != 1 else token_term_pointer(re.match(r"^t\s*==\s*(?P<loc>loc\(.*\))$", terms[0], re.S).group("loc"))
++                # a disjunct without such a term is `forperm_exemption_problem`'s finding, the bound `kt` terms are `carried_binding_problem`'s
++                if pointer is None or (not has_offset_zero(leaves, pointer) and carried_term_family(leaves, terms[0], pointer) == "kt"):
++                    continue
++                trees = [_tree(c, cache) for c in [pointer, *(leaf for leaf in leaves if leaf != terms[0])]]
++                if None in trees:
++                    add(n, f"an exemption of the leak row of a loop, that of `{_nospace(pointer)}`, is not read" + why)
++                    continue
++                guards = held.get(resolve(trees[0]))
++                rest = [c for leaf in trees[1:] for c in _node_conjuncts(resolve(leaf))]
++                if guards is None:
++                    add(n, f"the leak row of a loop exempts the block of `{_nospace(pointer)}`, but no invariant of that loop holds its token at `write` "
++                           f"(`acc(loc(block_of(..), (-1)).tok)` of that pointer): the loop does not carry the block, so a leak per iteration would go unseen" + why)
++                elif rest not in guards:
++                    if all(any(c[0] == "atom" and c[1].startswith("hdb_") for c in g) for g in guards):
++                        add(n, "the leak row exempts a block under another guard than the clause that carries it under a `hdb_` ghost" + why)
++                    else:
++                        add(n, f"the leak row of a loop exempts the block of `{_nospace(pointer)}` under a guard under which no invariant of that loop holds its token: "
++                               "the loop may not carry the block there, so a leak per iteration would go unseen" + why)
+ 
+ 
+ def lint_carrier_clauses(src: Source, decls: list[Decl], add: Callable[[int, str], None]) -> None:
+@@ -16811,7 +17491,7 @@ def lint_offset_loops(src: Source, decls: list[Decl], add: Callable[[int, str],
+ 
+ 
+ def range_atom_row_problem(kw: str, guard: str | None, q, perm_formals: set[str],
+-                           bound: Callable[[str], tuple[set[int], str] | None] | None = None) -> str | None:
++                           bound: Callable[[str], tuple[set[int], str] | None] | None = None, held_flags: bool = False) -> str | None:
+     """Decision 0060 item 16: why the quantified `requires`, `ensures` or pure `assert` row `q` (under `guard`) is not one of the rows
+     of a range atom, or None.  The rows (X a variable, F = `loc(block_of(X), k)`, the range `offset_of(X) <= k && k <
+     offset_of(X) + n`): `acc(F.f[, a])` with `a` a `Perm` formal of the method (a `requires` or `ensures`; the marked `assert` rows are
+@@ -16826,7 +17506,7 @@ def range_atom_row_problem(kw: str, guard: str | None, q, perm_formals: set[str]
+         # a guard of an `assert` row may hold, besides heap-free conjuncts, only the CANONICAL null test of a canonical load (the loaded pointer an owner
+         # site's closure tests against null, as a cell atom's guard may: record 0045 item 3, decision 0064 item 15; audit round D1, finding 4): any other
+         # use of a pointer read (inside `offset_of`, `block_of`, a comparison with anything but null, arithmetic), a scalar value or a flag stays refused
+-        if kw == "assert" and not _heap_free(guard) and not _guard_has_only_null_tests(guard):
++        if kw == "assert" and not _heap_free(guard) and not _guard_has_only_null_tests(guard) and not held_flags:
+             return "the guard of an `assert` row reads the heap"
+         if not guard.strip():
+             return "an empty guard"
+@@ -22496,7 +23176,7 @@ def method_all_len_facts(src: Source, d: Decl) -> dict[str, set[int]]:
+ 
+ 
+ def wea_snapshots(src: Source, d: Decl) -> tuple[dict[str, tuple[str, int]], list[tuple[int, str]]]:
+-    """Decision 0064 item 15 (Part D, a written site's or an owner's array part in a loop): the `wea_<...>` Bool locals of `d` are assigned `true` and, once,
++    """Decision 0064 item 15 (Part D, a written site's or an owner's array part in a loop): the `wea_<...>` Bool locals of `d` are assigned `true` or `false` and, once,
+     `forall k :: { loc(B, k) } 0 <= k && k < N ==> loc(B, k).d_t` (the flags of the part's block B at the loop's entry): ({name: (B, N)}, problems as
+     (line, text)).  A `wea_` local that is not a declared Bool, is assigned anything else, or has no or several flag assignments is a problem."""
+     info: dict[str, tuple[str, int]] = {}
+@@ -22511,7 +23191,7 @@ def wea_snapshots(src: Source, d: Decl) -> tuple[dict[str, tuple[str, int]], lis
+         name, rhs = m.group("n"), m.group("f")
+         if name not in bools:
+             problems.append((n, f"`{name}` is assigned but is no declared `Bool` local"))
+-        elif rhs.strip() == "true":
++        elif rhs.strip() in ("true", "false"):
+             continue
+         elif FORALL_RE.match(rhs):
+             q = parse_block_row(rhs)
+@@ -22523,7 +23203,7 @@ def wea_snapshots(src: Source, d: Decl) -> tuple[dict[str, tuple[str, int]], lis
+             else:
+                 info[name] = (q["b"], int(q["hi"]))
+         else:
+-            problems.append((n, f"a `wea_` snapshot is `true` or a quantifier over the flags of one block part, not `{rhs}`"))
++            problems.append((n, f"a `wea_` snapshot is `true`, `false` or a quantifier over the flags of one block part, not `{rhs}`"))
+     return info, problems
+ 
+ 
+@@ -22562,13 +23242,13 @@ CARRIER_HEAP_READ_RE = re.compile(r"\.v_ptr_")
+ 
+ 
+ def carrier_row_problem(kw: str, guard: str | None, q: dict[str, str], gbs: set[str], arrays: dict[str, int], roots: set[str],
+-                        lens: dict[str, set[int]], info: dict[str, tuple[str, int]]) -> str | None:
++                        lens: dict[str, set[int]], info: dict[str, tuple[str, int]], held_flags: bool = False) -> str | None:
+     """Decision 0064 item 15 (Part D): an `invariant` of a written site's or an owner's array part in a loop, `G ==> forall k :: { loc(member(X, j), k) } 0 <= k &&
+     k < N ==> C`, X a variable (the site's pointer, the owner's variable, a ghost pointer `abp_...`): a row `block_row_problem` accepts at FULL permission
+     (`acc(F.v_t)`, `acc(F.d_t)`, no amount), the flag, the type's range under the flag, over the block `member(X, j)` with the count N some `len(member(X, j)) ==
+     N` of the method states; the guard reads the heap only by a canonical null test of a canonical load, and a `wea_` name in it is the flag snapshot of this
+-    very block."""
+-    if guard is not None and not _heap_free(guard) and not _guard_has_only_null_tests(guard):
++    very block.  `held_flags` is `held_flag_guard`'s answer for the row."""
++    if guard is not None and not _heap_free(guard) and not _guard_has_only_null_tests(guard) and not held_flags:
+         return "the guard of a carrier row reads the heap other than by a canonical null test of a canonical load"
+     if CARRIER_HEAP_READ_RE.search(q["b"]):
+         return ("the block of a carrier row (an invariant, a marked or an ending row, the values kept) is `member(X, j)` with X a variable: a block reached "
+@@ -23937,7 +24617,7 @@ def lint_quantified_rows(src: Source, decls: list[Decl], entries: list[MapEntry]
+             md0 = method_of[lineno]
+             if md0.line not in bound_ctx:
+                 bound_ctx[md0.line] = bound_locals(src, md0, decls, gb_names, array_counts, struct_counts)
+-            why = range_atom_row_problem(kind, guard, q, perm_formals(lineno), bound_ctx[md0.line].get) or ""
++            why = range_atom_row_problem(kind, guard, q, perm_formals(lineno), bound_ctx[md0.line].get, held_flag_guard(src, md0, lineno, guard)) or ""
+             if not why and kind in ("requires", "ensures"):
+                 if md0.line not in offset_ctx:
+                     offset_ctx[md0.line] = _offset_row_facts(src, md0)
+@@ -23986,7 +24666,8 @@ def lint_quantified_rows(src: Source, decls: list[Decl], entries: list[MapEntry]
+             roots_c, lens_c = carrier_ctx_of(cmd)
+             kept_w = written_part_kept(cq) if cq["b"].startswith("member(") else None
+             if kept_w is None:
+-                why = carrier_row_problem(kind, guard, cq, gb_names, array_counts, roots_c, lens_c, wea_info_at(lineno)[0]) or ""
++                why = carrier_row_problem(kind, guard, cq, gb_names, array_counts, roots_c, lens_c, wea_info_at(lineno)[0],
++                                          held_flag_guard(src, cmd, lineno, guard)) or ""
+             else:
+                 # decision 0064 item 15, step B: the values of a written part kept (`F.v_t == old[L](F.v_t)`)
+                 if cmd.line not in wp_ctx:
+@@ -36753,6 +37434,8 @@ def _lint_vpr_once(text: str, map_text: str | None, name: str = "<vpr>",
+     lint_owner_loop_ghosts(src, decls, add)
+     lint_loop_entry_ghosts(src, decls, add)
+     lint_abp_ghosts(src, decls, add)
++    lint_carried_places(src, decls, add)
++    lint_fill_flags(src, decls, add)
+     lint_carrier_clauses(src, decls, add)
+     lint_owning_global_tags(src, decls, add)
+     lint_ghost_refs(src, decls, add)
+@@ -36772,6 +37455,8 @@ def _lint_vpr_once(text: str, map_text: str | None, name: str = "<vpr>",
+     lint_place_rows(src, decls, entries_for_predicates, add)
+     forperm_lines = lint_heap_token(src, decls, add, loop_rows, predicate_lines)
+     lint_carried_exemptions(src, decls, add, loop_rows)
++    lint_closure_ghosts(src, decls, add)
++    lint_bound_exemptions(src, decls, add, loop_rows)
+     lint_leak_row_placement(src, decls, add, loop_rows, entries_for_predicates)
+     lint_leak_row_presence(src, decls, entries_for_predicates, add)
+     lint_loop_row_presence(src, decls, entries_for_predicates, add)
+diff --git a/scripts/test_lint_mutate.py b/scripts/test_lint_mutate.py
+index 6d9be17c8b..dda513a62a 100644
+--- a/scripts/test_lint_mutate.py
++++ b/scripts/test_lint_mutate.py
+@@ -3812,5 +3812,162 @@ class GroupLoopRowClassTests(unittest.TestCase):
+         self.assertEqual(lm.generate(tl.HELD_LOOP_VPR.split("\n"), lm.GL_CLASSES, "trusted"), [])
+ 
+ 
++class CarriedGhostClassTests(unittest.TestCase):
++    """Record 0087 items 2 and 3 (M4.8, S21): the `cg-` classes over a loop's carried ghosts and the `ff-` classes over its fill flags, on `test_lint_viper.CARRIED_VPR` (a carried site with a guard, one flag of a
++    cell) and on `part_d/loop_owner_global.vpr` (emitted: the flag of an array part)."""
++
++    CG = {"cg-entry-dropped": 2, "cg-end-dropped": 2, "cg-assigned-again": 1, "cg-live-always": 2, "cg-guard-dropped": 2, "cg-end-stale": 1, "cg-end-early": 1, "cg-end-late": 1, "cg-conjunct-dropped": 2,
++          "cg-conjunct-unguarded": 1, "cg-conjunct-assumed": 2, "cg-read-pointer": 3, "cg-read-member": 3, "cg-entry-ghost": 1, "cg-guard-everywhere": 1}
++    FF = {"ff-start-dropped": 1, "ff-start-doubled": 1, "ff-start-in-body": 1, "ff-take-early": 1, "ff-take-other": 1, "ff-invariant-dropped": 1}
++
++    def test_the_classes(self):
++        self.assertEqual(sorted(lm.CG_CLASSES), sorted(self.CG))
++        self.assertEqual(sorted(lm.FF_CLASSES), sorted(self.FF))
++        for other in (lm.LEND_CLASSES, lm.HELD_CLASSES, lm.FQ_CLASSES, lm.RO_CLASSES, lm.LIT_CLASSES, lm.WINDOW_CLASSES, lm.OFFSET_CLASSES, lm.FNPTR_CLASSES, lm.GL_CLASSES):
++            self.assertFalse((lm.CG_CLASSES | lm.FF_CLASSES) & other)
++
++    def refused(self, text, mp, classes, want):
++        """Every mutant of `classes` over `text` is refused by a rule of record 0087, and their numbers are `want`."""
++        import lint_viper as lv
++
++        lines = text.split("\n")
++        self.assertEqual([p for p in lv.lint_vpr(text, mp, "t.vpr", "t.vpr.map") if "record 0087" in p], [])
++        made = lm.generate(lines, classes, "contracts", mp)
++        self.assertEqual({c: sum(1 for m in made if m.cls == c) for c in {m.cls for m in made}}, want)
++        for m in made:
++            with self.subTest(m.cls, line=m.line, desc=m.desc):
++                mutant, mapped = lm.apply(lines, mp, m)
++                self.assertNotEqual(mutant + str(mapped), text + mp, m.desc)
++                self.assertTrue([p for p in lv.lint_vpr(mutant, mapped, "t.vpr", "t.vpr.map") if "record 0087 item" in p], m.desc)
++
++    def test_every_class_has_mutants_and_the_lint_refuses_them(self):
++        import test_lint_viper as tl
++
++        self.refused(tl.CARRIED_VPR, tl.string_map(tl.CARRIED_VPR), lm.CG_CLASSES | lm.FF_CLASSES, {**self.CG, **self.FF})
++
++    def test_the_flags_of_array_parts_in_an_emitted_file(self):
++        import test_lint_viper as tl
++
++        part_d = tl.PartDHeapViewTests.PART_D
++        self.refused((part_d / "loop_owner_global.vpr").read_text(), (part_d / "loop_owner_global.vpr.map").read_text(), lm.FF_CLASSES, {c: 2 for c in self.FF})
++
++    def test_no_mutant_of_the_trusted_scope(self):
++        import test_lint_viper as tl
++
++        self.assertEqual(lm.generate(tl.CARRIED_VPR.split("\n"), lm.CG_CLASSES | lm.FF_CLASSES, "trusted"), [])
++
++
++class ClosureGhostClassTests(unittest.TestCase):
++    """Record 0087 item 2 (M4.8, S21): the `hd-` and `nu-` classes over the ghosts of a closure below a block that the loop may write, on `test_lint_viper.CLOSURE_VPR`."""
++
++    HD = {"hd-false": 1, "hd-assign-dropped": 1, "hd-assigned-again": 1, "hd-in-body": 1, "hd-no-null-test": 1, "hd-no-token": 1, "hd-cell-value": 1, "hd-guard-true": 1, "hd-entry-unnamed": 1,
++          "hd-clause-unnamed": 3, "hd-exemption-unnamed": 1, "hd-exemption-wider": 2, "hd-foreign-row": 1, "hd-clauses-dropped": 1, "hd-assumed": 1,
++          "nu-assign-dropped": 2, "nu-assigned-again": 2, "nu-true": 2, "nu-conjunct-dropped": 2, "nu-conjunct-weaker": 2, "nu-conjunct-assumed": 2, "nu-read": 2}
++
++    def test_the_classes(self):
++        self.assertEqual(sorted(lm.HD_CLASSES), sorted(self.HD))
++        for other in (lm.LEND_CLASSES, lm.HELD_CLASSES, lm.FQ_CLASSES, lm.RO_CLASSES, lm.LIT_CLASSES, lm.WINDOW_CLASSES, lm.OFFSET_CLASSES, lm.FNPTR_CLASSES, lm.GL_CLASSES, lm.CG_CLASSES, lm.FF_CLASSES,
++                      lm.CH_CLASSES):
++            self.assertFalse(lm.HD_CLASSES & other)
++
++    def test_every_class_has_mutants_and_the_lint_refuses_them(self):
++        import lint_viper as lv
++        import test_lint_viper as tl
++
++        text, mp = tl.CLOSURE_VPR, tl.closure_map(tl.CLOSURE_VPR)
++        lines = text.split("\n")
++        self.assertEqual([p for p in lv.lint_vpr(text, mp, "t.vpr", "t.vpr.map") if "record 0087" in p], [])
++        made = lm.generate(lines, lm.HD_CLASSES, "contracts", mp)
++        self.assertEqual({c: sum(1 for m in made if m.cls == c) for c in {m.cls for m in made}}, self.HD)
++        for m in made:
++            with self.subTest(m.cls, line=m.line, desc=m.desc):
++                mutant, mapped = lm.apply(lines, mp, m)
++                self.assertNotEqual(mutant + str(mapped), text + mp, m.desc)
++                self.assertTrue([p for p in lv.lint_vpr(mutant, mapped, "t.vpr", "t.vpr.map") if "record 0087 item 2" in p], m.desc)
++
++    def test_no_mutant_of_the_trusted_scope(self):
++        import test_lint_viper as tl
++
++        self.assertEqual(lm.generate(tl.CLOSURE_VPR.split("\n"), lm.HD_CLASSES, "trusted"), [])
++
++
++class OwningBlockGhostClassTests(unittest.TestCase):
++    """Record 0087 item 2 (M4.8, S21): the `ab-` and `hf-` classes over the block ghost of an owning local's member and the definedness flag of its cell, on `test_lint_viper.HELD_FLAG_VPR`."""
++
++    ABL = {"ab-ghost-other-member": 1, "ab-ghost-other-local": 1, "ab-guard-no-null": 2, "ab-guard-no-held": 2, "ab-guard-weaker": 1, "ab-retake-dropped": 1, "ab-tie-dropped": 1, "ab-tie-weaker": 1,
++           "hf-flag-other-member": 3, "hf-flag-other-local": 3, "hf-flag-value-cell": 3, "hf-null-test-dropped": 3, "hf-null-test-other": 3, "hf-held-dropped": 1, "hf-held-weaker": 1}
++
++    def test_the_classes(self):
++        self.assertEqual(sorted(lm.ABL_CLASSES), sorted(self.ABL))
++        for name in dir(lm):
++            other = getattr(lm, name)
++            if name.endswith("_CLASSES") and name != "ABL_CLASSES" and isinstance(other, frozenset):
++                self.assertFalse(lm.ABL_CLASSES & other, name)
++
++    def test_every_class_has_mutants_and_the_lint_refuses_them(self):
++        import lint_viper as lv
++        import test_lint_viper as tl
++
++        text = tl.HELD_FLAG_VPR
++        mp = tl.string_map(text)
++        lines = text.split("\n")
++        ours = lambda out: [p for p in out if "abp_" in p or "reads the heap" in p]  # noqa: E731
++        self.assertEqual(ours(lv.lint_vpr(text, mp, "t.vpr", "t.vpr.map")), [])
++        made = lm.generate(lines, lm.ABL_CLASSES, "contracts", mp)
++        self.assertEqual({c: sum(1 for m in made if m.cls == c) for c in {m.cls for m in made}}, self.ABL)
++        for m in made:
++            with self.subTest(m.cls, line=m.line, desc=m.desc):
++                mutant, mapped = lm.apply(lines, mp, m)
++                self.assertNotEqual(mutant + str(mapped), text + mp, m.desc)
++                self.assertTrue(ours(lv.lint_vpr(mutant, mapped, "t.vpr", "t.vpr.map")), m.desc)
++
++    def test_no_mutant_of_the_trusted_scope(self):
++        import test_lint_viper as tl
++
++        self.assertEqual(lm.generate(tl.HELD_FLAG_VPR.split("\n"), lm.ABL_CLASSES, "trusted"), [])
++
++
++class BoundExemptionClassTests(unittest.TestCase):
++    """Record 0087 item 2 (M4.8, S21): the `bx-` classes over the exemptions of a loop's back-edge leak row and the token clauses that bind them, on `test_lint_viper.BOUND_VPR`."""
++
++    BX = {"bx-token-dropped": 1, "bx-token-part": 1, "bx-token-true": 1, "bx-pointer-other": 1, "bx-pointer-own": 1, "bx-respelled": 1}
++
++    def test_the_classes(self):
++        self.assertEqual(sorted(lm.BX_CLASSES), sorted(self.BX))
++        for name in dir(lm):
++            other = getattr(lm, name)
++            if name.endswith("_CLASSES") and name != "BX_CLASSES" and isinstance(other, frozenset):
++                self.assertFalse(lm.BX_CLASSES & other, name)
++
++    def test_every_class_has_mutants_and_the_new_rule_refuses_them(self):
++        import lint_viper as lv
++        import test_lint_viper as tl
++
++        text = tl.BOUND_VPR
++        mp = tl.closure_map(text)
++        lines = text.split("\n")
++        ours = lambda out: [p for p in out if "no invariant of that loop holds its token" in p or "under a guard under which no invariant of that loop holds its token" in p]  # noqa: E731
++        self.assertEqual(ours(lv.lint_vpr(text, mp, "t.vpr", "t.vpr.map")), [])
++        made = lm.generate(lines, lm.BX_CLASSES, "contracts", mp)
++        self.assertEqual({c: sum(1 for m in made if m.cls == c) for c in {m.cls for m in made}}, self.BX)
++        for m in made:
++            with self.subTest(m.cls, line=m.line, desc=m.desc):
++                mutant, mapped = lm.apply(lines, mp, m)
++                self.assertNotEqual(mutant + str(mapped), text + mp, m.desc)
++                self.assertTrue(ours(lv.lint_vpr(mutant, mapped, "t.vpr", "t.vpr.map")), m.desc)
++
++    def test_a_kt_term_is_left_alone(self):
++        import test_lint_viper as tl
++
++        kt = tl.BOUND_VPR.replace("(t__5 && (t == loc(block_of(t__4), (-1))))", "(((v_p != null) && (kt_h0__0 > none)) && (t == loc(block_of(v_p), (-1))))")
++        self.assertNotEqual(kt, tl.BOUND_VPR)
++        self.assertEqual(lm.generate(kt.split("\n"), lm.BX_CLASSES, "contracts"), [])
++
++    def test_no_mutant_of_the_trusted_scope(self):
++        import test_lint_viper as tl
++
++        self.assertEqual(lm.generate(tl.BOUND_VPR.split("\n"), lm.BX_CLASSES, "trusted"), [])
++
++
+ if __name__ == "__main__":
+     unittest.main()
+diff --git a/scripts/test_lint_viper.py b/scripts/test_lint_viper.py
+index da09e3b0c7..7fd5fccf7d 100644
+--- a/scripts/test_lint_viper.py
++++ b/scripts/test_lint_viper.py
+@@ -52733,5 +52733,717 @@ class HeldGroupLoopRowTests(unittest.TestCase):
+                 self.assertEqual(keeps(requires, ensures), want)
+ 
+ 
++# Record 0087 items 2 and 3 (M4.8, S21): a method with a block site whose pointer the loop may write (the ghosts `lpb_0__0` and `lob_0__0`, site guard `v_q != null`, pointer `v_p`) and one fill flag, in the text the
++# lowering writes (the site's rows cut down to the liveness row), and a second loop that carries nothing.
++CARRIED_READ = "(lob_0__0 && ((loc(member(v_p, 0), 0) == loc(member(lpb_0__0, 0), 0)) && true)) ? loc(member(v_p, 0), 0).v_ptr_int : null"
++CARRIED_VPR = f"""\
++field v_int: Int
++field d_int: Bool
++field v_ptr_int: Ref
++field lv: Bool
++
++method f_f__0(v_p: Ref, v_q: Ref, v_n: Int)
++  decreases
++{{
++  var v_i: Int
++  var lpb_0__0: Ref
++  var lob_0__0: Bool
++  var wef_0_0__0: Bool
++  var t__1: Ref
++  var t__2: Bool
++  var t__3: Ref
++  lpb_0__0 := v_p
++  lob_0__0 := (v_q != null) && (v_p != null)
++  wef_0_0__0 := true
++  if ((v_q != null) && (perm(loc(member(v_p, 0), 0).d_int) > none)) {{
++    wef_0_0__0 := loc(member(v_p, 0), 0).d_int
++  }}
++  v_i := 0
++  while (v_i < v_n)
++    invariant lob_0__0 == ((v_q != null) && (v_p != null))
++    invariant lob_0__0 ==> (v_p == lpb_0__0)
++    invariant (v_q != null) ==> (v_p != null)
++    invariant ((v_q != null) && (v_p != null)) ==> acc(lvloc(block_of(v_p)).lv)
++    invariant (((v_q != null) && (v_p != null)) && wef_0_0__0) ==> loc(member(v_p, 0), 0).d_int
++    decreases v_n - v_i
++  {{
++    t__3 := {CARRIED_READ}
++    v_i := v_i + 1
++    t__1 := v_p
++    t__2 := v_q != null
++    if (!(t__2 ==> (perm(lvloc(block_of(t__1)).lv) == write))) {{
++      assert false
++    }}
++    lpb_0__0 := t__1
++    lob_0__0 := t__2 && (t__1 != null)
++    t__3 := {CARRIED_READ}
++  }}
++  while (v_i < v_n)
++    invariant v_i <= v_n
++    decreases v_n - v_i
++  {{
++    v_i := v_i + 1
++  }}
++}}
++"""
++
++
++class CarriedGhostAndFillFlagTests(unittest.TestCase):
++    """Record 0087 items 2 and 3 (M4.8, S21): `lint_carried_places` (the ghosts `lpb_` and `lob_` of a block site whose pointer the loop may write: where they are assigned, the two conjuncts, the read that names them)
++    and `lint_fill_flags` (the flags `wef_` and `wea_`: a constant start before the loop, the flag taken once, the loop's invariant), over `CARRIED_VPR`."""
++
++    def problems(self, text):
++        return lv.lint_vpr(text, string_map(text), "t.vpr", "t.vpr.map")
++
++    def edit(self, old, new, nth=0, text=CARRIED_VPR):
++        parts = text.split(old)
++        self.assertGreater(len(parts), nth + 1, old)
++        return old.join(parts[:nth + 1]) + new + old.join(parts[nth + 1:])
++
++    def refused(self, cases):
++        for name, text, fragment in cases:
++            with self.subTest(case=name):
++                found = self.problems(text)
++                self.assertTrue(any(fragment in p for p in found), (fragment, [p[:300] for p in found]))
++
++    def test_the_text_the_lowering_writes_is_clean(self):
++        self.assertEqual(self.problems(CARRIED_VPR), [])
++        # a site with no guard: `lob` is the null test alone, and a fill flag may start `false`
++        unguarded = CARRIED_VPR.replace("(v_q != null) && (v_p != null)", "v_p != null").replace("t__2 && (t__1 != null)", "t__1 != null")
++        unguarded = unguarded.replace("    invariant (v_q != null) ==> (v_p != null)\n", "    invariant v_p != null\n").replace("    t__2 := v_q != null\n", "").replace("t__2 ==> (perm(lvloc(block_of(t__1)).lv) == write)", "perm(lvloc(block_of(t__1)).lv) == write")
++        self.assertEqual(self.problems(unguarded), [])
++        self.assertEqual(self.problems(self.edit("wef_0_0__0 := true", "wef_0_0__0 := false")), [])
++
++    def test_the_ghosts_are_assigned_before_the_loop_and_at_the_end_of_its_body_and_nowhere_else(self):
++        entry = "  lpb_0__0 := v_p\n  lob_0__0 := (v_q != null) && (v_p != null)\n"
++        end = "    lpb_0__0 := t__1\n    lob_0__0 := t__2 && (t__1 != null)\n"
++        count = "are each assigned once before their loop and once at the end of its body"
++        row = "    if (!(t__2 ==> (perm(lvloc(block_of(t__1)).lv) == write))) {\n      assert false\n    }\n"
++        self.refused((
++            ("no entry value of the pointer", self.edit("  lpb_0__0 := v_p\n", ""), count),
++            ("no entry value of the flag", self.edit("  lob_0__0 := (v_q != null) && (v_p != null)\n", ""), count),
++            ("no end values", self.edit(end, ""), count),
++            ("assigned a third time", self.edit("  v_i := 0\n", "  v_i := 0\n  lpb_0__0 := v_q\n"), count),
++            ("assigned in the other loop", self.edit("    v_i := v_i + 1\n  }\n}", "    v_i := v_i + 1\n    lob_0__0 := true\n  }\n}"), count),
++            ("the entry values apart", self.edit(entry, "  lob_0__0 := (v_q != null) && (v_p != null)\n  lpb_0__0 := v_p\n"), "take their first values in one run"),
++            ("the entry values under an `if`", self.edit(entry, "  if (v_i == 0) {\n  " + entry.replace("\n  l", "\n    l") + "  }\n"), "take their first values in one run"),
++            ("the end values apart", self.edit(end, "    lob_0__0 := t__2 && (t__1 != null)\n    lpb_0__0 := t__1\n"), "take the body's end values in one run"),
++            ("the end values before the rows", self.edit(row + end, end + row), "after the site's rows"),
++            ("no liveness row before them", self.edit(row, ""), "after the site's rows"),
++            ("the end values after the later read", self.edit(end + f"    t__3 := {CARRIED_READ}\n", f"    t__3 := {CARRIED_READ}\n" + end), "is read between the site's rows"),
++        ))
++
++    def test_the_ghosts_take_the_sites_pointer_and_guard(self):
++        begins = "which is not the site's guard and"
++        end = "take at the body's end `t` and `guard && (t != null)`"
++        temps = "is not assigned once, in this body before them, from the "
++        self.refused((
++            ("true whatever the pointer", self.edit("lob_0__0 := (v_q != null) && (v_p != null)", "lob_0__0 := v_q != null"), begins),
++            ("another pointer's test", self.edit("lob_0__0 := (v_q != null) && (v_p != null)", "lob_0__0 := (v_q != null) && (v_q != null)"), begins),
++            ("another pointer at entry", self.edit("lpb_0__0 := v_p", "lpb_0__0 := v_q"), begins),
++            ("the end without the null test", self.edit("lob_0__0 := t__2 && (t__1 != null)", "lob_0__0 := t__2"), end),
++            ("the end without the guard", self.edit("lob_0__0 := t__2 && (t__1 != null)", "lob_0__0 := t__1 != null"), end),
++            ("the end without the guard's local", self.edit("lpb_0__0 := t__1", "lpb_0__0 := v_p"), end),
++            ("the end from another pointer", self.edit("t__1 := v_p", "t__1 := v_q"), temps),
++            ("the end under another guard", self.edit("t__2 := v_q != null", "t__2 := true"), temps),
++            ("another guard in all three places", CARRIED_VPR.replace("lob_0__0 := (v_q != null) && (v_p != null)", "lob_0__0 := v_p != null").replace("lob_0__0 == ((v_q != null) && (v_p != null))", "lob_0__0 == (v_p != null)")
++             .replace("lob_0__0 := t__2 && (t__1 != null)", "lob_0__0 := t__1 != null"), "the site's own clause"),
++            ("the site's clause under another guard", self.edit("    invariant (v_q != null) ==> (v_p != null)\n", "    invariant v_p != null\n"), "the site's own clause"),
++            ("the guard taken twice", self.edit("    t__2 := v_q != null\n", "    t__2 := v_q != null\n    t__2 := true\n"), temps),
++        ))
++
++    def test_the_two_conjuncts_stand_in_their_loop_and_nothing_assumes_them(self):
++        live = "    invariant lob_0__0 == ((v_q != null) && (v_p != null))\n"
++        tie = "    invariant lob_0__0 ==> (v_p == lpb_0__0)\n"
++        is_live, is_tie = "states the invariant `lob_0__0 == (guard && pointer != null)` 0 times", "states the invariant `lob_0__0 ==> pointer == lpb_0__0` 0 times"
++        other = "    invariant v_i <= v_n\n"
++        self.refused((
++            ("no liveness conjunct", self.edit(live, ""), is_live),
++            ("no pointer conjunct", self.edit(tie, ""), is_tie),
++            ("the liveness conjunct without the guard", self.edit(live, "    invariant lob_0__0 == (v_p != null)\n"), is_live),
++            ("the liveness conjunct as an implication", self.edit(live, live.replace(" == (", " ==> (")), is_live),
++            ("the pointer conjunct of another pointer", self.edit(tie, "    invariant lob_0__0 ==> (v_q == lpb_0__0)\n"), is_tie),
++            ("the conjuncts in the other loop", self.edit(other, other + live + tie, text=self.edit(live + tie, "")), is_live),
++            ("the conjuncts in the other loop too", self.edit(other, other + live), "outside the guard of a read"),
++            ("assumed in the body", self.edit("    v_i := v_i + 1\n", "    v_i := v_i + 1\n    inhale lob_0__0 == (v_p != null)\n"), "never assumed"),
++        ))
++
++    def test_a_cell_read_under_the_flag_names_the_ghost_pointer(self):
++        outside, lone = "outside the guard of a read of a cell of `lpb_0__0`'s block", "outside the address that a read under `lob_0__0` compares"
++        self.refused((
++            ("the read compares the current pointer", self.edit(CARRIED_READ, CARRIED_READ.replace("member(lpb_0__0, 0)", "member(v_p, 0)")), outside),
++            ("another member of the ghost's block", self.edit(CARRIED_READ, CARRIED_READ.replace("member(lpb_0__0, 0)", "member(lpb_0__0, 1)")), outside),
++            ("another cell is read than compared", self.edit(CARRIED_READ, CARRIED_READ.replace("? loc(member(v_p, 0), 0)", "? loc(member(v_q, 0), 0)")), outside),
++            ("the flag as a condition of its own", self.edit("    v_i := v_i + 1\n", "    if (lob_0__0) { }\n    v_i := v_i + 1\n"), outside),
++            ("the ghost pointer read as a pointer", self.edit("    v_i := v_i + 1\n", "    t__3 := lpb_0__0\n    v_i := v_i + 1\n"), lone),
++        ))
++
++    def test_the_row_of_an_invariants_read_may_name_the_ghost_cell(self):
++        # the row that asks whether the loop holds a cell an invariant reads: the carried cell is one of its disjuncts
++        cell = "(lob_0__0 && ((loc(member(v_p, 0), 0) == loc(member(lpb_0__0, 0), 0)) && true))"
++        row = "    v_i := v_i + 1\n    assert (v_i > 0) ==> ((v_q == null) || " + cell + ")\n"
++        self.assertEqual(self.problems(self.edit("    v_i := v_i + 1\n", row)), [])
++        outside = "outside the guard of a read of a cell of `lpb_0__0`'s block"
++        self.refused((
++            ("negated", self.edit("    v_i := v_i + 1\n", row.replace("|| " + cell, "|| !" + cell)), outside),
++            ("a conjunct", self.edit("    v_i := v_i + 1\n", row.replace("|| " + cell, "&& " + cell)), outside),
++            ("another cell", self.edit("    v_i := v_i + 1\n", row.replace("member(lpb_0__0, 0)", "member(lpb_0__0, 1)")), outside),
++            ("not a check row", self.edit("    v_i := v_i + 1\n", row.replace("    assert ", "    inhale ")), "never assumed"),
++        ))
++
++    def test_a_carried_site_has_no_entry_ghost_and_its_locals_are_declared(self):
++        declared = "are not the declared `Ref` and `Bool` locals of one carried site"
++        self.refused((
++            ("an entry flag beside", self.edit("  var v_i: Int\n", "  var v_i: Int\n  var eob_0__0: Bool\n"), "has `eob_0__0` too"),
++            ("an entry pointer beside", self.edit("  var v_i: Int\n", "  var v_i: Int\n  var epb_0__0: Ref\n"), "has `epb_0__0` too"),
++            ("a value kept", self.edit("  var v_i: Int\n", "  var v_i: Int\n  var vsb_0_1__0: Int\n"), "has `vsb_0_1__0` too"),
++            ("a flag that is a Ref", self.edit("var lob_0__0: Bool", "var lob_0__0: Ref"), declared),
++            ("no pointer ghost", self.edit("  var lpb_0__0: Ref\n", ""), declared),
++            ("a loop that is not there", CARRIED_VPR.replace("lpb_0__0", "lpb_0__7").replace("lob_0__0", "lob_0__7"), "names loop 7, which the method does not have"),
++        ))
++
++    def test_the_flag_of_an_array_part_may_start_false(self):
++        text = (PartDHeapViewTests.PART_D / "loop_owner_global.vpr").read_text()
++        mp = (PartDHeapViewTests.PART_D / "loop_owner_global.vpr.map").read_text()
++        self.assertEqual(text.count("wea_0_0__0 := true\n"), 1)
++        self.assertEqual(lint_vpr_other(text.replace("wea_0_0__0 := true\n", "wea_0_0__0 := false\n"), mp, "t.vpr", "t.vpr.map"), [])
++        twice = text.replace("  wea_0_0__0 := true\n", "  wea_0_0__0 := true\n  wea_0_0__0 := false\n")
++        found = lint_vpr_other(twice, mp, "t.vpr", "t.vpr.map")
++        self.assertTrue(any("starts `true` or `false` exactly once" in p for p in found), [p[:300] for p in found])
++
++    def test_a_fill_flag_starts_with_a_constant_before_its_loop_and_takes_the_flag_its_invariant_keeps(self):
++        start = "  wef_0_0__0 := true\n"
++        take = "  if ((v_q != null) && (perm(loc(member(v_p, 0), 0).d_int) > none)) {\n    wef_0_0__0 := loc(member(v_p, 0), 0).d_int\n  }\n"
++        once = "starts `true` or `false` exactly once"
++        kept = "    invariant (((v_q != null) && (v_p != null)) && wef_0_0__0) ==> loc(member(v_p, 0), 0).d_int\n"
++        self.refused((
++            ("no start", self.edit(start, ""), once),
++            ("two starts", self.edit(start, start + "  wef_0_0__0 := false\n"), once),
++            ("the start after the loop's head", self.edit("    v_i := v_i + 1\n", "    wef_0_0__0 := false\n    v_i := v_i + 1\n", text=self.edit(start, "")), once),
++            ("the start under an `if`", self.edit(start, "  if (v_q != null) {\n    wef_0_0__0 := true\n  }\n"), once),
++            ("the flag taken with no `if`", self.edit(take, "  wef_0_0__0 := loc(member(v_p, 0), 0).d_int\n"), "under one `if` after its start"),
++            ("the flag taken before the start", self.edit(start + take, take + start), "under one `if` after its start"),
++            ("the flag taken in the body", self.edit("    v_i := v_i + 1\n", "    if (v_q != null) {\n      wef_0_0__0 := true && false\n    }\n    v_i := v_i + 1\n"), "under one `if` after its start"),
++            ("the flag taken twice", self.edit(take, take + take), "takes a flag more than once"),
++            ("another flag taken", self.edit("    wef_0_0__0 := loc(member(v_p, 0), 0).d_int", "    wef_0_0__0 := loc(member(v_p, 1), 0).d_int"), "does not keep under it"),
++            ("no invariant", self.edit(kept, ""), "no invariant of its loop names `wef_0_0__0`"),
++            ("an invariant of another loop", self.edit("    invariant v_i <= v_n\n", "    invariant v_i <= v_n\n    invariant wef_0_0__0 ==> true\n"), "is named by the invariant of another loop"),
++            ("a Ref", self.edit("var wef_0_0__0: Bool", "var wef_0_0__0: Ref"), "is no declared `Bool` local"),
++            ("a loop that is not there", CARRIED_VPR.replace("wef_0_0__0", "wef_0_0__9"), "names loop 9, which the method does not have"),
++        ))
++
++
++# A closure below a block that the loop may write (record 0087 item 2), in the shape `lower.cpp` writes: site 0 (the pointer `_P0` under `v_a != null`) stays null or is carried; site 1 below it (`_P1`
++# under `_G1`) is taken in only where the function holds it (`hdb_1__0`); the leak row of the back edge exempts site 1 under the guard of the clause that carries it.
++_P0 = "loc(member(v_a, 0), 0).v_ptr_int"
++_P1 = f"loc(member({_P0}, 1), 0).v_ptr_int"
++_G0 = "v_a != null"
++_PATH1 = f"(!({_P0} == null)) && loc(member({_P0}, 1), 0).d_ptr_int"
++_G1 = f"({_PATH1}) && (!({_P1} == null))"
++_STANDS0 = f"({_G0}) && ({_P0} != null)"
++_STANDS1 = f"({_G1}) && ({_P1} != null)"
++_ON1 = f"(hdb_1__0 && ({_G1})) && ({_P1} != null)"
++_HELD = "(perm(loc(block_of(t__1), (-1)).tok) == write) && (perm(t__1.v_int) == write)"
++CLOSURE_LEAK = "((t__5 && (t == loc(block_of(t__4), (-1)))) || false)"
++CLOSURE_VPR = f"""\
++field v_int: Int
++field d_int: Bool
++field v_ptr_int: Ref
++field d_ptr_int: Bool
++field tok: Bool
++
++method f_f__0(v_a: Ref, v_n: Int)
++  decreases
++{{
++  var v_i: Int
++  var hdb_1__0: Bool
++  var nul_0__0: Bool
++  var nul_1__0: Bool
++  var t__1: Ref
++  var t__2: Bool
++  var t__3: Bool
++  var t__4: Ref
++  var t__5: Bool
++  nul_0__0 := !({_STANDS0})
++  nul_1__0 := !({_STANDS1})
++  t__1 := {_P1}
++  t__2 := {_G1}
++  hdb_1__0 := (t__2 && (t__1 != null)) ==> ({_HELD})
++  t__3 := hdb_1__0 && ({_G1})
++  if (!(t__3 ==> (t__1 != null))) {{
++    assert false
++  }}
++  v_i := 0
++  while (v_i < v_n)
++    invariant nul_0__0 ==> (!({_STANDS0}))
++    invariant ({_G0}) ==> ({_P0} != null)
++    invariant nul_1__0 ==> (!({_STANDS1}))
++    invariant (hdb_1__0 && ({_G1})) ==> ({_P1} != null)
++    invariant ({_ON1}) ==> (acc(loc(block_of({_P1}), (-1)).tok, write) && loc(block_of({_P1}), (-1)).tok)
++    decreases v_n - v_i
++  {{
++    v_i := v_i + 1
++    t__4 := {_P1}
++    t__5 := {_ON1}
++    assert forperm t: Ref [t.tok] :: {CLOSURE_LEAK}
++  }}
++}}
++"""
++
++
++def closure_map(text):
++    """`string_map` with the leak row of the back edge under its own message."""
++    entries = []
++    for line in string_map(text).split("\n"):
++        f = line.split("\t")
++        if f[0].isdigit() and "forperm" in text.split("\n")[int(f[0]) - 1]:
++            f[2], f[6] = "leak", lv.LOOP_LEAK_ROW_MESSAGE
++        entries.append("\t".join(f))
++    return "\n".join(entries)
++
++
++class ClosureGhostTests(unittest.TestCase):
++    """Record 0087 item 2 (M4.8, S21): `lint_closure_ghosts`, the ghosts `hdb_` (a closure is carried only where the function holds it) and `nul_` (a site that stays null), over `CLOSURE_VPR`."""
++
++    def problems(self, text):
++        return [p for p in lv.lint_vpr(text, closure_map(text), "t.vpr", "t.vpr.map") if "record 0087 item 2" in p]
++
++    def edit(self, old, new, nth=0, text=CLOSURE_VPR):
++        parts = text.split(old)
++        self.assertGreater(len(parts), nth + 1, old)
++        return old.join(parts[:nth + 1]) + new + old.join(parts[nth + 1:])
++
++    def refused(self, cases):
++        for name, text, fragment in cases:
++            with self.subTest(case=name):
++                self.assertNotEqual(text, CLOSURE_VPR)
++                found = self.problems(text)
++                self.assertTrue(any(fragment in p for p in found), (fragment, [p[:300] for p in found]))
++
++    def test_the_text_the_lowering_writes_is_clean(self):
++        self.assertEqual(self.problems(CLOSURE_VPR), [])
++        # `&&` is associative: another grouping of the same chain is the same guard
++        self.assertEqual(self.problems(self.edit(f"t__5 := {_ON1}", f"t__5 := hdb_1__0 && (({_G1}) && ({_P1} != null))")), [])
++
++    def test_the_guard_stands_nowhere_without_the_ghost(self):
++        unnamed = "stands without `hdb_1__0` before it"
++        other = "under another guard than the clause that carries it"
++        clause = f"invariant (hdb_1__0 && ({_G1})) ==> ({_P1} != null)"
++        self.refused((
++            ("the exemption without the ghost", self.edit(f"t__5 := {_ON1}", f"t__5 := {_STANDS1}"), unnamed),
++            ("the exemption without the ghost, at the row", self.edit(f"t__5 := {_ON1}", f"t__5 := {_STANDS1}"), other),
++            ("the exemption under the outer guard", self.edit(f"t__5 := {_ON1}", f"t__5 := {_G0}"), other),
++            ("the exemption under the ghost and the outer guard", self.edit(f"t__5 := {_ON1}", f"t__5 := hdb_1__0 && ({_G0})"), other),
++            ("the exemption under nothing", self.edit(f"t__5 := {_ON1}", "t__5 := true"), other),
++            ("the exemption without the null test", self.edit(f"t__5 := {_ON1}", f"t__5 := hdb_1__0 && ({_G1})"), other),
++            ("the ghost after the guard", self.edit(f"t__5 := {_ON1}", f"t__5 := ({_STANDS1}) && hdb_1__0"), unnamed),
++            ("an entry row without the ghost", self.edit(f"t__3 := hdb_1__0 && ({_G1})", f"t__3 := {_G1}"), unnamed),
++            ("a clause without the ghost", self.edit(clause, f"invariant ({_G1}) ==> ({_P1} != null)"), unnamed),
++            ("a row under a negated guard", self.edit("    v_i := v_i + 1\n", f"    if (!({_STANDS1})) {{ }}\n    v_i := v_i + 1\n"), unnamed),
++        ))
++
++    def test_the_guards_of_a_closure_below_name_the_ghost_too(self):
++        # a closure below shares the path to this one (the guard without its pointer test) and may read the block's cell another way, `null` where the loop has no place for it
++        below = f"({_PATH1}) && (!(null == null))"
++        row = "    v_i := v_i + 1\n    if (hdb_1__0 && (" + below + ")) { }\n"
++        self.assertEqual(self.problems(self.edit("    v_i := v_i + 1\n", row)), [])
++        self.refused((
++            ("a row below without the ghost", self.edit("    v_i := v_i + 1\n", row.replace("hdb_1__0 && (" + below + ")", below)), "stands without `hdb_1__0` before it"),
++        ))
++
++    def test_the_ghost_narrows_no_other_row(self):
++        alone = "outside a conjunction with the guard it was taken with"
++        self.refused((
++            ("on the site above", self.edit(f"invariant ({_G0}) ==> ({_P0} != null)", f"invariant (hdb_1__0 && ({_G0})) ==> ({_P0} != null)"), alone),
++            ("as an antecedent of its own", self.edit("    v_i := v_i + 1\n", "    if (!(hdb_1__0 ==> (v_i == 0))) {\n      assert false\n    }\n    v_i := v_i + 1\n"), alone),
++            ("negated", self.edit("    v_i := v_i + 1\n", "    if (!hdb_1__0) { }\n    v_i := v_i + 1\n"), alone),
++        ))
++
++    def test_hdb_is_computed_once_before_its_loop(self):
++        once = "is assigned exactly once, directly in the block of its loop and before its `while`"
++        line = f"  hdb_1__0 := (t__2 && (t__1 != null)) ==> ({_HELD})\n"
++        form = "over the two temporaries"
++        self.refused((
++            ("never", self.edit(line, ""), once),
++            ("twice", self.edit(line, line + line), once),
++            ("again in the body", self.edit("    v_i := v_i + 1\n", "    hdb_1__0 := false\n    v_i := v_i + 1\n"), once),
++            ("after the loop", self.edit(line, "", text=self.edit("    assert forperm", line + "    assert forperm")), once),
++            ("under an `if`", self.edit(line, "  if (v_n > 0) {\n  " + line + "  }\n"), once),
++            ("the constant false", self.edit(line, "  hdb_1__0 := false\n"), form),
++            ("the constant true", self.edit(line, "  hdb_1__0 := true\n"), form),
++            ("no null test", self.edit("(t__2 && (t__1 != null)) ==>", "t__2 ==>"), form),
++            ("under another temporary", self.edit("(t__2 && (t__1 != null)) ==>", "(t__5 && (t__1 != null)) ==>"), form),
++            ("no token", self.edit(_HELD, "perm(t__1.v_int) == write"), "does not ask for the block's token"),
++            ("a value of a cell", self.edit(_HELD, f"({_HELD}) && (t__1.v_int == 0)"), "reads a value of a cell"),
++            ("the guard is `true`", self.edit(f"t__2 := {_G1}", "t__2 := true"), "is the site's guard without the ghost"),
++            ("the guard holds the ghost", self.edit(f"t__2 := {_G1}", f"t__2 := hdb_1__0 && ({_G1})"), "is the site's guard without the ghost"),
++            ("no invariant names it", "\n".join(x for x in CLOSURE_VPR.split("\n") if not ("invariant" in x and "hdb_1__0 &&" in x)), "no invariant of its loop names `hdb_1__0`"),
++            ("assumed", self.edit("    v_i := v_i + 1\n", f"    inhale hdb_1__0 && ({_G1})\n    v_i := v_i + 1\n"), "never assumed"),
++            ("a Ref", self.edit("var hdb_1__0: Bool", "var hdb_1__0: Ref"), "is a declared `Bool` local"),
++            ("a loop that is not there", CLOSURE_VPR.replace("hdb_1__0", "hdb_1__9"), "names loop 9, which the method does not have"),
++        ))
++
++    def test_nul_and_its_conjunct(self):
++        line = f"  nul_1__0 := !({_STANDS1})\n"
++        conjunct = f"    invariant nul_1__0 ==> (!({_STANDS1}))\n"
++        once = "is assigned exactly once, directly in the block of its loop and before its `while`"
++        states = "over the texts of the assignment, exactly once"
++        own = "is the site's own"
++        form = "`nul_1__0 := !(guard && (pointer != null))`"
++        self.refused((
++            ("never assigned", self.edit(line, ""), once),
++            ("assigned twice", self.edit(line, line + line), once),
++            ("assigned in the body", self.edit("    v_i := v_i + 1\n", "    nul_1__0 := true\n    v_i := v_i + 1\n"), once),
++            ("the constant true", self.edit(line, "  nul_1__0 := true\n"), form),
++            ("after hdb", self.edit(line, "", text=self.edit("  t__3 := hdb_1__0", line + "  t__3 := hdb_1__0")), "is assigned before"),
++            ("no conjunct", self.edit(conjunct, ""), states),
++            ("the conjunct twice", self.edit(conjunct, conjunct + conjunct), states),
++            ("another guard in the conjunct", self.edit(conjunct, conjunct.replace(_STANDS1, f"{_P1} != null")), states),
++            ("the conjunct unguarded", self.edit(conjunct, f"    invariant !({_STANDS1})\n"), states),
++            ("another guard in both places", CLOSURE_VPR.replace(f"nul_1__0 := !({_STANDS1})", f"nul_1__0 := !(({_G0}) && ({_P1} != null))")
++             .replace(f"nul_1__0 ==> (!({_STANDS1}))", f"nul_1__0 ==> (!(({_G0}) && ({_P1} != null)))"), own),
++            ("another site's clause follows", self.edit(f"invariant (hdb_1__0 && ({_G1})) ==> ({_P1} != null)", f"invariant (hdb_1__0 && ({_G1})) ==> ({_P0} != null)"), own),
++            ("read by a row", self.edit("    v_i := v_i + 1\n", "    if (nul_1__0) { }\n    v_i := v_i + 1\n"), "nowhere else"),
++            ("assumed", self.edit("    v_i := v_i + 1\n", f"    inhale nul_1__0 ==> (!({_STANDS1}))\n    v_i := v_i + 1\n"), "never assumed"),
++            ("a Ref", self.edit("var nul_1__0: Bool", "var nul_1__0: Ref"), "is a declared `Bool` local"),
++        ))
++
++
++# A block reached through a pointer member of an owning local, which a loop carries and may write (record 0087 item 2), in the shape `lower.cpp` writes: the block ghost `abp_0__0` is taken before the loop
++# and again at the end of the body; the carried array rows and the body's flag row stand under a guard with the definedness flag of the local's pointer cell.  `v_v__0.m1` and `v_w__1` are there so that a
++# flag of another member or local has a held cell to name.
++_HC0 = "loc(member(v_v__0, 0), 0)"
++_HC1 = "loc(member(v_v__0, 1), 0)"
++_HCW = "loc(member(v_w__1, 0), 0)"
++_HP = f"(((v_v__0 != null) && (({_HC0} == {_HC0}) && true)) ? {_HC0}.v_ptr_struct_0_s : null)"
++_HG = f"(((!(v_v__0 == null)) && {_HC0}.d_ptr_struct_0_s) && (!({_HP} == null)))"
++_HON = f"(({_HG}) && ({_HP} != null))"
++
++
++def _held_cell(v, c):
++    return f"({v} != null) ==> (acc({c}.v_ptr_struct_0_s) && acc({c}.d_ptr_struct_0_s))"
++
++
++HELD_FLAG_VPR = f"""\
++field v_int: Int
++field d_int: Bool
++field v_ptr_struct_0_s: Ref
++field d_ptr_struct_0_s: Bool
++field tok: Bool
++
++method f_f__0(v_n: Int)
++  decreases
++{{
++  var v_v__0: Ref
++  var v_w__1: Ref
++  var v_i: Int
++  var abp_0__0: Ref
++  var lpb_0__0: Ref
++  var lob_0__0: Bool
++  var t__1: Ref
++  var t__2: Bool
++  var t__3: Ref
++  if {_HON} {{
++    abp_0__0 := {_HP[1:-1]}
++  }}
++  lpb_0__0 := {_HP[1:-1]}
++  lob_0__0 := {_HON}
++  v_i := 0
++  while (v_i < v_n)
++    invariant {_held_cell("v_v__0", _HC0)}
++    invariant {_held_cell("v_v__0", _HC1)}
++    invariant {_held_cell("v_w__1", _HCW)}
++    invariant lob_0__0 == {_HON}
++    invariant lob_0__0 ==> ({_HP} == lpb_0__0)
++    invariant {_HON} ==> ({_HP} == abp_0__0)
++    invariant {_HON} ==> (len(member({_HP}, 2)) == 4)
++    invariant {_HON} ==> (forall k: Int :: {{ loc(member(abp_0__0, 2), k) }} ((0 <= k) && (k < 4)) ==> acc(loc(member(abp_0__0, 2), k).v_int))
++    invariant {_HON} ==> (forall k: Int :: {{ loc(member(abp_0__0, 2), k) }} ((0 <= k) && (k < 4)) ==> acc(loc(member(abp_0__0, 2), k).d_int))
++    decreases v_n - v_i
++  {{
++    v_i := v_i + 1
++    t__1 := {_HP[1:-1]}
++    t__2 := {_HG}
++    lpb_0__0 := t__1
++    lob_0__0 := t__2 && (t__1 != null)
++    if (t__2 && (t__1 != null)) {{
++      abp_0__0 := t__1
++    }}
++    if {_HON} {{
++      t__3 := loc(member(abp_0__0, 2), 0)
++    }}
++    if (!({_HON} ==> (forall k: Int :: {{ loc(block_of(t__3), k) }} ((offset_of(t__3) <= k) && (k < (offset_of(t__3) + 4))) ==> loc(block_of(t__3), k).d_int))) {{
++      assert false
++    }}
++  }}
++}}
++"""
++
++class OwningBlockGhostTests(unittest.TestCase):
++    """Record 0087 item 2 (M4.8, S21): the block ghost `abp_` of an owning local's member (`_abp_local_problem`, its retake in `lint_abp_ghosts`) and the definedness flag of that
++    member's cell in the guard of a carrier row and of a range-atom `assert` row (`held_flag_guard`), over `HELD_FLAG_VPR`.  The fixture is a miniature: the other rules' findings on it
++    are filtered out, and the three rules read none."""
++
++    FLAG = f"{_HC0}.d_ptr_struct_0_s"
++    TAKE = f"    abp_0__0 := {_HP[1:-1]}\n"
++    RETAKE = "    if (t__2 && (t__1 != null)) {\n      abp_0__0 := t__1\n    }\n"
++    ENTRY = f"\n  if {_HON} {{\n"
++    TIE = f"    invariant {_HON} ==> ({_HP} == abp_0__0)\n"
++    HELD = f"    invariant {_held_cell('v_v__0', _HC0)}\n"
++
++    def problems(self, text):
++        return [p for p in lv.lint_vpr(text, string_map(text), "t.vpr", "t.vpr.map") if "abp_" in p or "reads the heap" in p]
++
++    def edit(self, old, new, count=1, text=HELD_FLAG_VPR):
++        self.assertEqual(text.count(old), count, old)
++        return text.replace(old, new)
++
++    def refused(self, cases):
++        for label, bad, reason in cases:
++            with self.subTest(label):
++                probs = self.problems(bad)
++                self.assertTrue([p for p in probs if reason in p], (label, probs))
++
++    def rows(self, edit):
++        """The fixture with `edit` applied to the guard of each quantified row, and the lines of those rows."""
++        lines = HELD_FLAG_VPR.split("\n")
++        at = [i for i, line in enumerate(lines) if " ==> (forall k: Int ::" in line]
++        self.assertEqual(len(at), 3)
++        for i in at:
++            guard, sep, rest = lines[i].partition(" ==> (forall k: Int ::")
++            new = edit(guard)
++            self.assertNotEqual(new, guard)
++            lines[i] = new + sep + rest
++        return "\n".join(lines), [i + 1 for i in at]
++
++    def test_the_fixture_is_clean(self):
++        self.assertEqual(self.problems(HELD_FLAG_VPR), [])
++
++    def test_the_ghost_is_taken_before_the_loop_under_the_ties_own_guard(self):
++        other = self.TAKE.replace("member(v_v__0, 0)", "member(v_v__0, 1)")
++        stale = "under a guard that is not the one of its loop's invariant"
++        self.refused((
++            ("another member's pointer", self.edit(self.TAKE, other), stale),
++            ("without the null test", self.edit(self.ENTRY, f"\n  if {_HG} {{\n"), stale),
++            ("without the flag and the local's test", self.edit(self.ENTRY, f"\n  if ({_HP} != null) {{\n"), stale),
++            ("inside the body", self.edit("    v_i := v_i + 1\n", f"    v_i := v_i + 1\n  if {_HON} {{\n{self.TAKE}  }}\n"), "before the loop that it is numbered for"),
++            ("no invariant ties it", self.edit(self.TIE, ""), stale),
++            ("tied under `false`", self.edit(self.TIE, f"    invariant false ==> ({_HP} == abp_0__0)\n"), stale),
++            ("the cell is not held", self.edit(self.HELD, ""), "which its loop does not hold whole under `v_v__0 != null`"),
++            ("the cell is held under `false`", self.edit(self.HELD, self.HELD.replace("(v_v__0 != null) ==>", "((v_v__0 != null) && false) ==>")), "does not hold whole"),
++        ))
++
++    def test_the_ghost_is_taken_again_at_the_end_of_the_body(self):
++        older = self.edit(f"    t__2 := {_HG}\n", f"    t__2 := !({_HP} == null)\n")
++        weaker = "which is not the one local assigned"
++        # the body's end values and the retake inside a loop of their own, not the loop that the ghost is numbered for: the pointer alone, `!(E == null)`, does not do there either
++        nested = self.edit(f"    t__1 := {_HP[1:-1]}\n", f"    while (false)\n      invariant true\n    {{\n    t__1 := {_HP[1:-1]}\n", text=older)
++        nested = self.edit(self.RETAKE, f"{self.RETAKE}    }}\n", text=nested)
++        self.refused((
++            ("not taken again", self.edit(self.RETAKE, ""), "is not taken again at the end of its loop's body"),
++            ("under the pointer's null test alone", older, weaker),
++            ("under the pointer's null test alone, in a nested loop", nested, weaker),
++            ("without the null test", self.edit("if (t__2 && (t__1 != null)) {", "if (t__2) {"), "is retaken from `t__1` under a guard that is not `G && (t__1 != null)`"),
++            ("without the guard", self.edit("if (t__2 && (t__1 != null)) {", "if (t__1 != null) {"), "under a guard that is not `G && (t__1 != null)`"),
++            ("from another local", self.edit(self.RETAKE, self.RETAKE.replace("t__1", "t__3")), "which is not (assigned once from) the pointer"),
++        ))
++
++    def test_a_rows_guard_holds_the_flag_of_the_cell_that_it_null_tests_and_the_loop_holds(self):
++        p1 = _HP.replace("member(v_v__0, 0)", "member(v_v__0, 1)")
++        cases = [(label, *self.rows(edit)) for label, edit in (
++            ("the flag of another member", lambda g: g.replace(self.FLAG, f"{_HC1}.d_ptr_struct_0_s")),
++            ("the flag of another local", lambda g: g.replace(self.FLAG, f"{_HCW}.d_ptr_struct_0_s")),
++            ("a value cell in the flag's place", lambda g: g.replace(self.FLAG, f"{_HC0}.v_ptr_struct_0_s")),
++            ("the flag of a value cell", lambda g: g.replace(self.FLAG, f"{_HC0}.d_int")),
++            ("no null test of the pointer", lambda g: g.replace(f"(!({_HP} == null))", "true").replace(f"({_HP} != null)", "true")),
++            ("the null test of another member", lambda g: g.replace(_HP, p1)),
++            ("a value read beside the flag", lambda g: g.replace(self.FLAG, f"({self.FLAG} && ({_HCW}.v_int > 0))")),
++        )]
++        for label, edit in (("the cell is not held", ""), ("the cell is held under `false`", self.HELD.replace("(v_v__0 != null) ==>", "((v_v__0 != null) && false) ==>"))):
++            lines = [i for i, line in enumerate(HELD_FLAG_VPR.split("\n"), start=1) if " ==> (forall k: Int ::" in line]
++            cases.append((label, self.edit(self.HELD, edit), [n - (0 if edit else 1) for n in lines]))
++        for label, bad, lines in cases:
++            with self.subTest(label):
++                probs = self.problems(bad)
++                # the two carrier rows and the body's flag row, each on its own line
++                for n, row in zip(lines, ("carrier row", "carrier row", "`assert` row")):
++                    self.assertTrue([p for p in probs if f"t.vpr:{n}:" in p and "reads the heap" in p and row in p], (label, n, probs))
++
++    def test_a_row_outside_every_loop_holds_no_flag(self):
++        lines = HELD_FLAG_VPR.split("\n")
++        k = next(i for i, line in enumerate(lines) if line.lstrip().startswith("if (!("))
++        row = lines[k:k + 3]
++        del lines[k:k + 3]
++        end = max(i for i, line in enumerate(lines) if line == "}")
++        lines[end:end] = row
++        probs = self.problems("\n".join(lines))
++        self.assertTrue([p for p in probs if "the guard of an `assert` row reads the heap" in p], probs)
++
++    def test_only_a_locals_member_has_its_flag_admitted(self):
++        # the same texts with the structure's pointer a formal: the cell is null-tested and held, and no owning local's
++        formal = self.edit("  var v_v__0: Ref\n", "", text=self.edit("method f_f__0(v_n: Int)", "method f_f__0(v_n: Int, v_v__0: Ref)"))
++        probs = self.problems(formal)
++        self.assertEqual(sum("reads the heap" in p for p in probs), 3, probs)
++
++    def test_the_other_rows_take_no_flag(self):
++        # the leaf rows with a bound variable per index step, and the rows that no `held_flag_guard` answers for (a written part's)
++        cell = "loc(member(loc(block_of(t), i), 0), j)"
++        row = lv.parse_index_row(f"forall i: Int, j: Int :: {{ {cell} }} (((offset_of(t) <= i) && (i < (offset_of(t) + n))) && ((0 <= j) && (j < 3))) ==> {cell}.d_int")
++        tested = f"({_HP} != null)"
++        self.assertIsNone(lv.index_row_problem("assert", tested, True, row, frozenset(), None)[0])
++        self.assertEqual(lv.index_row_problem("assert", _HON, True, row, frozenset(), None)[0], "the guard of an `assert` row reads the heap")
++        self.assertFalse(lv._guard_has_only_null_tests(_HON))
++        block = lv.parse_block_row(f"forall k: Int :: {{ loc(member(abp_0__0, 2), k) }} ((0 <= k) && (k < 4)) ==> loc(member(abp_0__0, 2), k).d_int")
++        self.assertIn("reads the heap", lv.carrier_row_problem("invariant", _HON, block, set(), {}, {"abp_0__0"}, {"member(abp_0__0,2)": {4}}, {}))
++
++
++# Record 0087 item 2 (M4.8, S21, the audit of its lint): a loop that carries a block beside a pointer it does not, in the text the lowering writes, cut down to the leak row and the token clauses.
++_BOUND_TOK = "acc(loc(block_of(v_p), (-1)).tok)"
++BOUND_CLAUSE = f"    invariant ((v_q != null) && (v_p != null)) ==> {_BOUND_TOK}\n"
++BOUND_ROW = "assert forperm t: Ref [t.tok] :: ((t__5 && (t == loc(block_of(t__4), (-1)))) || false)"
++BOUND_VPR = f"""\
++field tok: Bool
++
++method f_f__0(v_p: Ref, v_q: Ref, v_n: Int)
++  decreases
++{{
++  var v_i: Int
++  var v_x: Ref
++  var t__4: Ref
++  var t__5: Bool
++  var t__18: Ref
++  v_i := 0
++  while (v_i < v_n)
++    invariant (v_q != null) ==> (v_p != null)
++{BOUND_CLAUSE}    decreases v_n - v_i
++  {{
++    v_i := v_i + 1
++    t__18 := f_malloc__3()
++    t__4 := v_p
++    t__5 := (v_q != null) && (v_p != null)
++    {BOUND_ROW}
++  }}
++}}
++"""
++
++
++class BoundExemptionTests(unittest.TestCase):
++    """Record 0087 items 2 and 3 (M4.8, S21): `lint_bound_exemptions` (every exemption of a loop's back-edge leak row is held by a clause of that loop), over `BOUND_VPR`; `held_flag_guard` for a row
++    that is no clause; the field and the "else" value of a carried read."""
++
++    def problems(self, text):
++        return [p for p in lv.lint_vpr(text, closure_map(text), "t.vpr", "t.vpr.map") if "record 0087 item 2" in p]
++
++    def edit(self, old, new, text=BOUND_VPR, count=1):
++        self.assertEqual(text.count(old), count, old)
++        return text.replace(old, new)
++
++    def refused(self, cases, clean=BOUND_VPR):
++        for name, text, fragment in cases:
++            with self.subTest(case=name):
++                self.assertNotEqual(text, clean)
++                found = self.problems(text)
++                self.assertTrue(any(fragment in p for p in found), (fragment, [p[:300] for p in found]))
++
++    def test_the_text_the_lowering_writes_is_clean(self):
++        self.assertEqual(self.problems(BOUND_VPR), [])
++        for name, text in (
++            ("`write` written out", self.edit(_BOUND_TOK, _BOUND_TOK[:-1] + ", write)")),
++            ("another clause of the pointer beside it", self.edit(BOUND_CLAUSE, f"    invariant (v_n > 0) ==> {_BOUND_TOK}\n{BOUND_CLAUSE}")),
++            ("no temporaries", self.edit(BOUND_ROW, "assert forperm t: Ref [t.tok] :: ((((v_q != null) && (v_p != null)) && (t == loc(block_of(v_p), (-1)))) || false)")),
++            ("nothing exempted", self.edit(BOUND_ROW, "assert forperm t: Ref [t.tok] :: false")),
++        ):
++            with self.subTest(name):
++                self.assertEqual(self.problems(text), [])
++
++    def test_the_pointer_of_an_exemption_is_held_by_a_clause_of_its_loop(self):
++        unheld = "no invariant of that loop holds its token at `write`"
++        clause = BOUND_CLAUSE.strip()
++        self.refused((
++            ("the clause dropped", self.edit(BOUND_CLAUSE, ""), unheld),
++            ("`true` in the token's place", self.edit(_BOUND_TOK, "true"), unheld),
++            ("a part of the token", self.edit(_BOUND_TOK, _BOUND_TOK[:-1] + ", write / 2)"), unheld),
++            ("another slot than the token's", self.edit(_BOUND_TOK, _BOUND_TOK.replace("(-1)", "0")), unheld),
++            ("the exemption's pointer another one", self.edit("t__4 := v_p", "t__4 := v_x"), unheld),
++            ("the exemption's pointer this iteration's allocation", self.edit("t__4 := v_p", "t__4 := t__18"), unheld),
++            ("in the row itself", self.edit("block_of(t__4)", "block_of(t__18)"), unheld),
++            ("a second assignment of the temporary", self.edit("    t__4 := v_p\n", "    t__4 := v_p\n    t__4 := t__18\n"), unheld),
++            ("a second exemption", self.edit(" || false)", " || ((t__18 != null) && (t == loc(block_of(t__18), (-1)))))"), unheld),
++            ("the pointer and the guard both another way", self.edit(BOUND_ROW, "assert forperm t: Ref [t.tok] :: (((v_x != null) && (t == loc(block_of(v_x), (-1)))) || false)"), unheld),
++            ("the clause in a loop around this one only", self.edit("    v_i := v_i + 1\n", f"    v_i := v_i + 1\n    while (false)\n      invariant true\n    {{\n    v_i := v_i + 1\n    {BOUND_ROW}\n    }}\n"),
++             unheld),
++            ("the clause conditional in its consequent", self.edit(clause, f"invariant ((v_q != null) && (v_p != null)) ==> ((v_n > 0) ==> {_BOUND_TOK})"), unheld),
++        ))
++
++    def test_the_guard_of_an_exemption_is_the_guard_of_the_clause(self):
++        other = "under a guard under which no invariant of that loop holds its token"
++        guard = "t__5 := (v_q != null) && (v_p != null)"
++        self.refused((
++            ("a weaker guard", self.edit(guard, "t__5 := v_p != null"), other),
++            ("a stronger guard", self.edit(guard, "t__5 := ((v_q != null) && (v_p != null)) && (v_n > 0)"), other),
++            ("no guard", self.edit(guard, "t__5 := true"), other),
++            ("the guard negated twice", self.edit(guard, "t__5 := !(!((v_q != null) && (v_p != null)))"), other),
++            ("the clause under another guard", self.edit("invariant ((v_q != null) && (v_p != null)) ==>", "invariant (v_p != null) ==>"), other),
++        ))
++
++    def test_the_kt_terms_are_the_binding_rules(self):
++        kt = "assert forperm t: Ref [t.tok] :: ((((v_x != null) && (kt_h0__0 > none)) && (t == loc(block_of(v_x), (-1)))) || false)"
++        self.assertEqual(self.problems(self.edit(BOUND_ROW, kt)), [])
++        found = lv.lint_vpr(self.edit(BOUND_ROW, kt), closure_map(self.edit(BOUND_ROW, kt)), "t.vpr", "t.vpr.map")
++        self.assertTrue([p for p in found if "record 0065 item 19b" in p], found)
++        # a `kt` term with `offset_of(P) == 0` is one that the binding rule passes over: it is bound here
++        passed_over = kt.replace("(v_x != null) && (kt_h0__0 > none)", "((v_x != null) && (kt_h0__0 > none)) && (offset_of(v_x) == 0)")
++        self.refused((("a `kt` term the binding rule passes over", self.edit(BOUND_ROW, passed_over), "no invariant of that loop holds its token"),))
++
++    def test_a_row_that_is_no_clause_holds_a_flag_only_under_an_invariants_guard(self):
++        def problems(text):
++            return [p for p in lv.lint_vpr(text, string_map(text), "t.vpr", "t.vpr.map") if "the guard of an `assert` row reads the heap" in p]
++
++        row = f"    if (!({_HON} ==> "
++        self.assertEqual(problems(HELD_FLAG_VPR), [])
++        self.assertEqual(len(problems(self.edit(row, f"    if (!((({_HON}) && (v_w__1 != null)) ==> ", text=HELD_FLAG_VPR))), 1)
++        # with a clause of the loop under that very guard the row holds its flag
++        both = self.edit("    decreases v_n - v_i\n", f"    invariant (({_HON}) && (v_w__1 != null)) ==> (v_v__0 != null)\n    decreases v_n - v_i\n", text=HELD_FLAG_VPR)
++        self.assertEqual(problems(self.edit(row, f"    if (!((({_HON}) && (v_w__1 != null)) ==> ", text=both)), [])
++
++    def test_a_carried_read_gives_the_zero_value_of_a_field_that_the_loop_holds(self):
++        refusal = "outside the guard of a read of a cell of"
++
++        def problems(text):
++            return [p for p in lv.lint_vpr(text, string_map(text), "t.vpr", "t.vpr.map") if refusal in p]
++
++        read = "? loc(member(v_p, 0), 0).v_ptr_int : null"
++        self.assertEqual(problems(CARRIED_VPR), [])
++        for field, zero in (("v_ptr_int", "null"), ("d_ptr_int", "false"), ("v_int", "0"), ("d_int", "false"), ("v_bool", "false")):
++            with self.subTest(field):
++                self.assertEqual(problems(self.edit(read, f"? loc(member(v_p, 0), 0).{field} : {zero}", text=CARRIED_VPR, count=2)), [])
++        for name, new in (("another pointer in the other arm", "? loc(member(v_p, 0), 0).v_ptr_int : v_q"), ("a flag that is `true` there", "? loc(member(v_p, 0), 0).d_ptr_int : true"),
++                          ("a flag that is `null` there", "? loc(member(v_p, 0), 0).d_ptr_int : null"), ("a number that is 1 there", "? loc(member(v_p, 0), 0).v_int : 1"),
++                          ("a `bool` that is 0 there", "? loc(member(v_p, 0), 0).v_bool : 0"), ("more than a field's value", "? loc(member(v_p, 0), 0).v_int + 1 : 0")):
++            with self.subTest(name):
++                self.assertEqual(len(problems(self.edit(read, new, text=CARRIED_VPR, count=2))), 2, name)
++        # where the loop holds a field at the address, the read is of one of those it holds
++        tie = "    invariant lob_0__0 ==> (v_p == lpb_0__0)\n"
++        held = self.edit(tie, tie + "    invariant (v_q != null) ==> acc(loc(member(v_p, 0), 0).v_ptr_int)\n", text=CARRIED_VPR)
++        self.assertEqual(problems(held), [])
++        self.assertEqual(len(problems(self.edit(read, "? loc(member(v_p, 0), 0).v_ptr_struct_0_s : null", text=held, count=2))), 2)
++
++    def test_the_check_row_of_a_carried_read_may_be_the_consequent(self):
++        def problems(text):
++            return [p for p in lv.lint_vpr(text, string_map(text), "t.vpr", "t.vpr.map") if "lob_0__0` outside" in p]
++
++        guard = CARRIED_READ.split(" ? ")[0]
++        step = "    v_i := v_i + 1\n    t__1 := v_p\n"
++
++        def with_line(line):
++            return self.edit(step, f"    {line}\n{step}", text=CARRIED_VPR)
++
++        self.assertEqual(problems(with_line(f"assert (v_i >= 0) ==> {guard}")), [])
++        for name, line in (("an assignment", f"t__3 := (v_i >= 0) ==> {guard}"), ("something follows", f"assert (v_i >= 0) ==> {guard} || true"),
++                           ("the antecedent", f"assert {guard} ==> (v_i >= 0)")):
++            with self.subTest(name):
++                self.assertEqual(len(problems(with_line(line))), 1, name)
++
++
+ if __name__ == "__main__":
+     unittest.main()

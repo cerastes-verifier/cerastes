@@ -1,0 +1,1307 @@
+diff --git a/src/viper/selftest.cpp b/src/viper/selftest.cpp
+index e17f5e456f..e75d7456a3 100644
+--- a/src/viper/selftest.cpp
++++ b/src/viper/selftest.cpp
+@@ -1667,6 +1667,8 @@ void define_quantifier_loops();
+ #include "selftest_cases115.inc"
+ #include "selftest_cases116.inc"
+ #include "selftest_cases117.inc"
++#include "selftest_cases123.inc"
++#include "selftest_cases124.inc"
+ 
+ namespace {
+ 
+@@ -2246,6 +2248,8 @@ int main(int argc, char** argv)
+     define_fqg_cases();
+     define_fqc_cases();
+     define_looplst_cases();
++    define_loop_owners();
++    define_loopshare_cases();
+     int bad {0};
+     for (const Case& c : lowering_cases())
+     {
+diff --git a/src/viper/selftest_cases123.inc b/src/viper/selftest_cases123.inc
+new file mode 100644
+index 0000000000..6853f5926a
+--- /dev/null
++++ b/src/viper/selftest_cases123.inc
+@@ -0,0 +1,373 @@
++// (included by selftest.cpp) Record 0087 items 1 to 3 (S21): which writes of a loop count as writes of a site's pointer, the places of a block under the ghosts the loop carries, and
++// what a fill flag starts with.  `lown_live_*` have a write of one route and so places under `lob_`/`lpb_` (the write stands in a branch that is never taken, so that each route is
++// alone); `lown_entry_*` have none and keep the places taken at the entry; `lown_flag_*` pin the start of the flag.
++namespace {
++
++// The statement of the loop's body that the route writes, or the exit the loop is left by.
++enum class Lown
++{
++    None,         // only `v->m = i`, a cell of another type: the places of `v->b` are the entry's
++    Store,        // `*pb = NULL` with `pb` a pointer to a local of the site's pointer type: a store through a pointer
++    Named,        // `t = NULL` with `t` an address-taken local of the site's pointer type
++    Array,        // `a[0] = NULL` with `a` a local array of the site's pointer type
++    Root,         // `v = NULL`: the local the path starts at, whose address is not taken
++    NotLast,      // `w = NULL` with `w` an address-taken local of the type of an earlier pointer of the path
++    Replace,      // `free(v->b->x); free(v->b); v->b = NULL;` for real: the site is off from then on
++    Break,        // Store, and the loop is left by `break`
++    Continue,     // Store, and an iteration ends by `continue`
++    DoLoop,       // Store, in a `do` loop
++    GotoOut,      // Store, and the loop is left by a `goto`
++    ReplaceTwice, // Replace with a second `free(v->b)` before the store: the row at that call
++    ReplaceLeak   // `v->b = NULL` alone: the block is dropped
++};
++
++struct LownTypes
++{
++    StructType* T {nullptr};
++    StructType* S {nullptr};
++};
++
++// `struct T { int *x (owning); int n; }`  `struct S { struct T *b (owning); int m; }`
++LownTypes lown_types(Kit& k)
++{
++    LownTypes t;
++    t.T = k.strukt("T", {{"x", k.ptr(k.i32)}, {"n", k.i32}});
++    t.T->members[0U].owning = true;
++    t.S = k.strukt("S", {{"b", k.ptr(k.st(t.T))}, {"m", k.i32}});
++    t.S->members[0U].owning = true;
++    return t;
++}
++
++// The assignments `<prefix><digits>__<digits> := ` in the emitted text.
++size_t lown_assignments(const std::string& vpr, const std::string& prefix)
++{
++    size_t n {0U};
++    for (size_t at {vpr.find(prefix)}; at != std::string::npos; at = vpr.find(prefix, at + 1U))
++    {
++        size_t q {at + prefix.size()};
++        while (q < vpr.size() && (std::isdigit(static_cast<unsigned char>(vpr[q])) != 0 || vpr[q] == '_'))
++        {
++            ++q;
++        }
++        if (vpr.compare(q, 4U, " := ") == 0)
++        {
++            ++n;
++        }
++    }
++    return n;
++}
++
++// Exactly two assignments of each carried ghost (the entry and the back edge), no ghost of the entry and no value clause; or, `live` false, the other way round.
++void lown_ghosts(Kit& k, bool live)
++{
++    k.text_checks.push_back(
++        [live](const std::string& vpr) -> std::string
++        {
++            const size_t lp {lown_assignments(vpr, "lpb_")};
++            const size_t lo {lown_assignments(vpr, "lob_")};
++            const size_t ep {lown_assignments(vpr, "epb_")};
++            const size_t eo {lown_assignments(vpr, "eob_")};
++            const bool value {vpr.find("vsb_") != std::string::npos};
++            if (live ? lp == 2U && lo == 2U && ep == 0U && eo == 0U && !value
++                     : lp == 0U && lo == 0U && ep == 1U && eo == 1U)
++            {
++                return std::string();
++            }
++            return "record 0087 item 2: lpb " + std::to_string(lp) + ", lob " + std::to_string(lo) + ", epb " +
++                   std::to_string(ep) + ", eob " + std::to_string(eo) + (value ? ", a value clause" : "");
++        });
++}
++
++// void f() { owning struct S *v = malloc(); if (v == NULL) return; v->b = NULL; v->m = 0;
++//            struct T *t = malloc(); if (t != NULL) { t->x = NULL; t->n = 0; v->b = t; }
++//            int i = 0; while (i < 3) { BODY; v->m = i; i++; } if (v->b != NULL) { free(v->b->x); free(v->b); } free(v); }
++void lown_program(Kit& k, Lown mode)
++{
++    const LownTypes ty {lown_types(k)};
++    const Type ps {k.ptr(k.st(ty.S))};
++    const Type pt {k.ptr(k.st(ty.T))};
++    Function* ms {heap_alloc_view(k, "malloc", k.st(ty.S), false)};
++    Function* mt {heap_alloc_view(k, "malloc", k.st(ty.T), false)};
++    Function* fs {heap_free_view(k, k.st(ty.S))};
++    Function* ft {heap_free_view(k, k.st(ty.T))};
++    Function* fi {heap_free_view(k, k.i32)};
++    Function* f {k.fn("f", k.vd)};
++    Var* v {k.local(f, "v", ps)};
++    v->owning = true;
++    Var* t {k.local(f, "t", pt)};
++    Var* i {k.local(f, "i", k.i32)};
++    const Expr* zero {k.num(k.i32, "0")};
++    auto notnull = [&](const Expr* p, const Type& of)
++    {
++        return k.ne(p, k.nul(of));
++    };
++    auto vb = [&]()
++    {
++        return k.leaf(k.pn(v), 0);
++    };
++    auto free_b = [&](std::vector<const Stmt*>& into)
++    {
++        into.push_back(k.es(k.call(fi, {k.leaf(vb(), 0)})));
++        into.push_back(k.es(k.call(ft, {vb()})));
++    };
++
++    std::vector<const Stmt*> top {
++        k.decl(v, k.call(ms, {})),
++        k.iff(k.eq(k.pn(v), k.nul(ps)), k.blk({k.ret(nullptr)})),
++        k.lstore(k.pn(v), 0, k.nul(pt)),
++        k.lstore(k.pn(v), 1, zero),
++        k.decl(t, k.call(mt, {})),
++        k.iff(notnull(k.pn(t), pt), k.blk({k.lstore(k.pn(t), 0, k.nul(k.ptr(k.i32))), k.lstore(k.pn(t), 1, zero),
++                                           k.lstore(k.pn(v), 0, k.pn(t))}))};
++    std::vector<const Stmt*> body;
++    std::vector<const Stmt*> dead;
++    SrcLoc where;
++    const bool stored {mode == Lown::Store || mode == Lown::Break || mode == Lown::Continue || mode == Lown::DoLoop ||
++                       mode == Lown::GotoOut};
++    if (stored)
++    {
++        Var* u {k.cell(f, "u", pt)};
++        Var* pb {k.local(f, "pb", k.ptr(pt))};
++        top.push_back(k.decl(u, k.nul(pt)));
++        top.push_back(k.decl(pb, k.addr(u)));
++        dead.push_back(k.store(k.pn(pb), k.nul(pt)));
++    }
++    else if (mode == Lown::Named || mode == Lown::NotLast)
++    {
++        const Type ct {mode == Lown::Named ? pt : ps};
++        Var* c {k.cell(f, "c", ct)};
++        top.push_back(k.decl(c, k.nul(ct)));
++        dead.push_back(k.asg(c, k.nul(ct)));
++    }
++    else if (mode == Lown::Array)
++    {
++        Var* a {f->new_local("a", k.prog.array_of(pt, 2U), k.at())};
++        f->mark_address_taken(a);
++        auto slot = [&](const char* at)
++        {
++            return k.b.elem_addr(k.addr(a), k.num(k.i32, at), k.at());
++        };
++        top.push_back(k.decl(a, nullptr));
++        top.push_back(k.store(slot("0"), k.nul(pt)));
++        top.push_back(k.store(slot("1"), k.nul(pt)));
++        dead.push_back(k.store(slot("0"), k.nul(pt)));
++    }
++    else if (mode == Lown::Root)
++    {
++        dead.push_back(k.asg(v, k.nul(ps)));
++    }
++    if (!dead.empty())
++    {
++        body.push_back(k.iff(k.eq(k.v(i), k.num(k.i32, "5")), k.blk(dead)));
++    }
++    if (mode == Lown::Replace || mode == Lown::ReplaceTwice || mode == Lown::ReplaceLeak)
++    {
++        std::vector<const Stmt*> in;
++        if (mode != Lown::ReplaceLeak)
++        {
++            free_b(in);
++        }
++        if (mode == Lown::ReplaceTwice)
++        {
++            const Expr* again {k.call(ft, {vb()})};
++            where = again->loc;
++            in.push_back(k.es(again));
++        }
++        in.push_back(k.lstore(k.pn(v), 0, k.nul(pt)));
++        body.push_back(k.iff(notnull(vb(), pt), k.blk(in)));
++    }
++    // the loop uses the block of `v` in every mode
++    body.push_back(k.lstore(k.pn(v), 1, k.v(i)));
++    const int id {7};
++    const int label {8};
++    if (mode == Lown::Break)
++    {
++        body.push_back(k.iff(k.eq(k.v(i), k.num(k.i32, "1")), k.blk({k.brk(id)})));
++    }
++    if (mode == Lown::GotoOut)
++    {
++        body.push_back(k.iff(k.eq(k.v(i), k.num(k.i32, "1")), k.blk({k.go(label)})));
++    }
++    body.push_back(k.asg(i, k.add(k.v(i), k.num(k.i32, "1"))));
++    if (mode == Lown::Continue)
++    {
++        body.push_back(k.iff(k.lt(k.v(i), k.num(k.i32, "2")), k.blk({k.cnt(id)})));
++    }
++    const Stmt* bs {k.blkc(body)};
++    if (mode == Lown::ReplaceLeak)
++    {
++        where = bs->end_loc;
++    }
++    const bool is_do {mode == Lown::DoLoop};
++    top.push_back(k.decl(i, zero));
++    std::vector<Clause> clauses {k.cl(k.range(k.v(i), k.i32, "0", is_do ? "2" : "3"))};
++    if (mode == Lown::Root)
++    {
++        // the loop assigns `v`, so it keeps what it says of it
++        clauses.push_back(k.cl(notnull(k.pn(v), ps)));
++    }
++    top.push_back(k.b.loop(k.lt(k.v(i), k.num(k.i32, "3")), std::move(clauses),
++                           {k.cl(k.sub(k.num(k.i32, "3"), k.v(i)))}, bs, nullptr,
++                           is_do ? LoopForm::DoWhile : LoopForm::While, id, k.at()));
++    if (mode == Lown::GotoOut)
++    {
++        top.push_back(k.lab(label));
++    }
++    std::vector<const Stmt*> end;
++    free_b(end);
++    top.push_back(k.iff(notnull(vb(), pt), k.blk(end)));
++    top.push_back(k.es(k.call(fs, {k.pn(v)})));
++    f->body = k.blkc(std::move(top));
++    k.done(f);
++    if (mode == Lown::ReplaceTwice)
++    {
++        // the first of the call's rows: the block may already be freed
++        k.fail_only("invalid-free", where, 5U, 0U);
++    }
++    if (mode == Lown::ReplaceLeak)
++    {
++        k.fail("leak", where);
++    }
++}
++
++// What the fill flag of an owned block starts with (record 0087 item 3): `struct buf { int *data (owning); int n; }`, a local `s`, and a loop
++// `while (i < 3) { if (s.data == NULL) { s.data = malloc(); [if (s.data != NULL) { CALL }] } s.n = i; i++; }`
++enum class Lflag
++{
++    ByName,       // only `s.n = i` stores an `int`, by name: false
++    Pointer,      // `*s.data = 1` stores an `int` through a pointer: true
++    CalleeOwns,   // `fill(s.data)` with `requires(owns(*p))`, `p` being `must_init`: true
++    CalleeGives,  // `touch(s.data)` with `requires(owns_block(p))`, the same in `ensures`, `p` being `must_init`: true
++    CalleeOwnsOff // `fill(s.data)` in a loop that stores no `int` at all: false
++};
++
++void lown_flag_program(Kit& k, Lflag mode)
++{
++    StructType* B {k.strukt("buf", {{"data", k.ptr(k.i32)}, {"n", k.i32}})};
++    B->members[0U].owning = true;
++    const Type pi {k.ptr(k.i32)};
++    Function* mi {heap_alloc_view(k, "malloc", k.i32, false)};
++    Function* fr {heap_free_view(k, k.i32)};
++    Function* g {nullptr};
++    if (mode == Lflag::CalleeOwns || mode == Lflag::CalleeOwnsOff || mode == Lflag::CalleeGives)
++    {
++        g = k.fn("g", k.vd, {{"p", pi}});
++        // `p` is `must_init`: the block the loop passes has no value yet
++        g->params[0U].init = InitMarker::MustInit;
++        auto atom = [&]()
++        {
++            return mode == Lflag::CalleeGives ? k.b.atom(AtomKind::OwnsBlock, k.b.text(k.F(g, 0), "p"), -1, k.at())
++                                              : k.b.atom(AtomKind::Owns, k.b.text(k.F(g, 0), "p"), 0, k.at());
++        };
++        k.req(g, atom());
++        k.ens(g, atom());
++        k.trusted(g);
++        k.done(g);
++    }
++    Function* f {k.fn("f", k.vd)};
++    Var* s {k.scell(f, "s", B)};
++    Var* i {k.local(f, "i", k.i32)};
++    auto data = [&]()
++    {
++        return k.leaf(k.addr(s), 0);
++    };
++    const Expr* zero {k.num(k.i32, "0")};
++    std::vector<const Stmt*> in {k.lstore(k.addr(s), 0, k.call(mi, {}))};
++    std::vector<const Stmt*> with;
++    if (mode == Lflag::Pointer)
++    {
++        with.push_back(k.store(data(), k.num(k.i32, "1")));
++    }
++    else if (g != nullptr)
++    {
++        with.push_back(k.es(k.call(g, {data()})));
++    }
++    if (!with.empty())
++    {
++        in.push_back(k.iff(k.ne(data(), k.nul(pi)), k.blk(with)));
++    }
++    std::vector<const Stmt*> body {k.iff(k.eq(data(), k.nul(pi)), k.blk(in))};
++    if (mode != Lflag::CalleeOwnsOff)
++    {
++        body.push_back(k.lstore(k.addr(s), 1, k.v(i)));
++    }
++    body.push_back(k.asg(i, k.add(k.v(i), k.num(k.i32, "1"))));
++    const Stmt* bs {k.blkc(body)};
++    f->body =
++        k.blkc({k.decl(s, nullptr), k.lstore(k.addr(s), 0, k.nul(pi)), k.lstore(k.addr(s), 1, zero), k.decl(i, zero),
++                k.whl(k.lt(k.v(i), k.num(k.i32, "3")), {k.cl(k.range(k.v(i), k.i32, "0", "3"))},
++                      {k.cl(k.sub(k.num(k.i32, "3"), k.v(i)))}, bs),
++                k.es(k.call(fr, {data()}))});
++    k.done(f);
++    const bool starts {mode == Lflag::Pointer || mode == Lflag::CalleeOwns || mode == Lflag::CalleeGives};
++    k.text_checks.push_back(
++        [starts](const std::string& vpr) -> std::string
++        {
++            const std::string want {std::string("wef_0_0__0 := ") + (starts ? "true" : "false")};
++            return vpr.find(want) != std::string::npos ? std::string() : "record 0087 item 3: `" + want + "` expected";
++        });
++}
++
++void define_loop_owners()
++{
++    struct Live
++    {
++        const char* name;
++        const char* doc;
++        Lown mode;
++        bool live;
++    };
++    const Live cases[] {
++        {"lown_entry_none", "the loop writes a cell of another type: the block's places are the entry's", Lown::None,
++         false},
++        {"lown_live_store", "a store through a pointer of the site's pointer type", Lown::Store, true},
++        {"lown_live_named", "an address-taken variable of the site's pointer type written by name", Lown::Named, true},
++        {"lown_live_array", "an element of a local array of the site's pointer type written by name", Lown::Array,
++         true},
++        {"lown_live_root", "the local the path starts at is assigned (its address is not taken)", Lown::Root, true},
++        {"lown_live_not_last", "a variable of the type of a pointer of the path that is not the last", Lown::NotLast,
++         true},
++        {"lown_live_replace", "the loop frees the middle block and stores NULL", Lown::Replace, true},
++        {"lown_live_break", "carried ghosts and a loop left by `break`", Lown::Break, true},
++        {"lown_live_continue", "carried ghosts and an iteration ended by `continue`", Lown::Continue, true},
++        {"lown_live_do", "carried ghosts in a `do` loop", Lown::DoLoop, true},
++        {"lown_live_goto", "carried ghosts and a loop left by a `goto`", Lown::GotoOut, true},
++        {"lown_live_double_free", "the block freed in an iteration and not forgotten: the next frees it again",
++         Lown::ReplaceTwice, true},
++        {"lown_live_leak", "the pointer of the block set to NULL and the block dropped", Lown::ReplaceLeak, true},
++    };
++    for (const Live& c : cases)
++    {
++        lc(c.name, c.doc,
++           [c](Kit& k)
++           {
++               lown_program(k, c.mode);
++               lown_ghosts(k, c.live);
++           });
++    }
++    struct Flag
++    {
++        const char* name;
++        const char* doc;
++        Lflag mode;
++    };
++    const Flag flags[] {
++        {"lown_flag_by_name", "a store of the pointee's type by name alone: the flag starts false", Lflag::ByName},
++        {"lown_flag_pointer", "a store of the pointee's type through a pointer: true", Lflag::Pointer},
++        {"lown_flag_callee_owns", "a store by name beside a callee that owns a cell of the pointee's type: true",
++         Lflag::CalleeOwns},
++        {"lown_flag_callee_gives", "a store by name beside a callee that gives a block whose cells have values: true",
++         Lflag::CalleeGives},
++        {"lown_flag_callee_alone", "the callee without any store of the pointee's type: false", Lflag::CalleeOwnsOff},
++    };
++    for (const Flag& c : flags)
++    {
++        lc(c.name, c.doc,
++           [c](Kit& k)
++           {
++               lown_flag_program(k, c.mode);
++           });
++    }
++}
++
++} // namespace
+diff --git a/src/viper/selftest_cases124.inc b/src/viper/selftest_cases124.inc
+new file mode 100644
+index 0000000000..b06d236e02
+--- /dev/null
++++ b/src/viper/selftest_cases124.inc
+@@ -0,0 +1,252 @@
++// (included by selftest.cpp) S21 session 1, record 0087 item 5: the group's share at a loop.  Cases `loopshare_*`: a function that holds a `const` array or a string literal has a loop that touches memory; where
++// a callee may have kept a share the group's rows are asserted before the loop and at the end of its body (`permission`), elsewhere not.  The programs that keep nothing verify and have no row.
++// `least_keep` and `least_fx` are selftest_cases108.inc's.
++namespace {
++
++// `int i = 0; while (i < 3) invariant(0 <= i && i <= 3) decreases(3 - i) { <round>; ++i; }`, appended to `st`; the loop's and its body's closing brace's positions
++struct ShareLoop
++{
++    SrcLoc loop;
++    SrcLoc end;
++};
++ShareLoop share_loop(Kit& k, Function* f, std::vector<const Stmt*>& st, std::vector<const Stmt*> round)
++{
++    Var* i {k.local(f, "i", k.i32)};
++    st.push_back(k.decl(i, k.num(k.i32, "0")));
++    round.push_back(k.incS(i));
++    const Stmt* body {k.blkc(std::move(round))};
++    const Stmt* loop {k.whl(k.lt(k.v(i), k.num(k.i32, "3")),
++                            {k.cl(k.land(k.le(k.num(k.i32, "0"), k.v(i)), k.le(k.v(i), k.num(k.i32, "3"))))},
++                            {k.cl(k.sub(k.num(k.i32, "3"), k.v(i)))}, body)};
++    st.push_back(loop);
++    return ShareLoop {loop->loc, body->end_loc};
++}
++
++// `static const int K[4] = {1, 2, 3, 4};`
++Global* share_array(Kit& k)
++{
++    Global* g {k.prog.add_global("K", k.prog.array_of(k.i32, 4U), k.at(), nullptr)};
++    for (const char* v : {"1", "2", "3", "4"})
++    {
++        GlobalLeaf l;
++        l.kind = GlobalInit::Value;
++        l.value = v;
++        l.init = k.num(k.i32, v);
++        g->elems.push_back(l);
++    }
++    g->rest = ArrayRest::Zero;
++    g->read_only = true;
++    return g;
++}
++
++// `void <name>(int *x) requires(A) [ensures(B)] {}`: the atoms' kinds; `after` is skipped when `none`.  `reads` in the `ensures` of an `owns` has an amount of its own
++Function* share_callee(Kit& k, const char* name, Type ptr, AtomKind before, const AtomKind* after)
++{
++    Function* f {k.fn(name, k.vd, {{"x", ptr}})};
++    k.req(f, k.b.atom(before, least_fx(k, f, 0), 0, k.at()));
++    if (after != nullptr)
++    {
++        const int amount {before == AtomKind::Owns && *after == AtomKind::Reads ? 1 : 0};
++        k.ens(f, k.b.atom(*after, least_fx(k, f, 0), amount, k.at()));
++    }
++    f->body = k.blk({});
++    k.done(f);
++    return f;
++}
++
++enum class ShareCall
++{
++    Reads,     // keeps a read share, returns the liveness (`least_keep`)
++    Live,      // `requires(live(x))` alone
++    ReadsBack, // gives its `reads` back
++    LiveBack,  // gives its `live` back
++    OwnsGone,  // consumes `owns`
++    OwnsReads  // returns `owns` as `reads`
++};
++Function* share_call(Kit& k, Type ptr, ShareCall c)
++{
++    const AtomKind reads {AtomKind::Reads};
++    const AtomKind live {AtomKind::Live};
++    switch (c)
++    {
++        case ShareCall::Reads:
++            return least_keep(k, ptr);
++        case ShareCall::Live:
++            return share_callee(k, "keep_live", ptr, live, nullptr);
++        case ShareCall::ReadsBack:
++            return share_callee(k, "look", ptr, reads, &reads);
++        case ShareCall::LiveBack:
++            return share_callee(k, "touch", ptr, live, &live);
++        case ShareCall::OwnsGone:
++            return share_callee(k, "eat", ptr, AtomKind::Owns, nullptr);
++        case ShareCall::OwnsReads:
++            return share_callee(k, "demote", ptr, AtomKind::Owns, &reads);
++    }
++    return nullptr;
++}
++
++// `void f([int *p requires(owns(*p))]) { callee(&K[1] or p); [loop] { [callee(&K[1]);] int x = K[i]; } }`.  A callee that takes `owns` is called on `p` (a `const` object gives no `owns`)
++struct ShareConst
++{
++    ShareCall call {ShareCall::Reads};
++    bool inside {false}; // the call stands in the loop's body
++};
++ShareLoop share_const(Kit& k, const ShareConst& s)
++{
++    Global* g {share_array(k)};
++    const Type ip {k.ptr(k.i32)};
++    Function* c {share_call(k, ip, s.call)};
++    const bool on_param {s.call == ShareCall::OwnsGone || s.call == ShareCall::OwnsReads};
++    Function* f {on_param ? k.fn("f", k.vd, {{"p", ip}}) : k.fn("f", k.vd)};
++    if (on_param)
++    {
++        k.req(f, k.b.atom(AtomKind::Owns, least_fx(k, f, 0), 0, k.at()));
++    }
++    const auto call = [&]
++    {
++        const Expr* arg {on_param ? k.pn(f->param_var(0))
++                                  : k.b.elem_addr(k.b.global_addr(g, k.at()), least_n(k, "1"), k.at())};
++        return k.es(k.call(c, {arg}));
++    };
++    std::vector<const Stmt*> st;
++    std::vector<const Stmt*> round;
++    if (s.inside)
++    {
++        round.push_back(call());
++    }
++    else
++    {
++        st.push_back(call());
++    }
++    Var* x {k.local(f, "x", k.i32)};
++    round.push_back(k.decl(x, k.deref(k.b.elem_addr(k.b.global_addr(g, k.at()), least_n(k, "0"), k.at()))));
++    const ShareLoop at {share_loop(k, f, st, std::move(round))};
++    f->body = k.blkc(std::move(st));
++    k.done(f);
++    return at;
++}
++
++// `void f() { const char *q = "abc"; callee(q); loop { char x = *q; } }`
++ShareLoop share_literal(Kit& k, ShareCall call)
++{
++    const Type ip {k.ptr(k.i8)};
++    Function* c {share_call(k, ip, call)};
++    Function* f {k.fn("f", k.vd)};
++    const Literal* lit {k.prog.add_literal({'a', 'b', 'c'}, k.i8, k.at())};
++    Var* q {k.local(f, "q", ip)};
++    std::vector<const Stmt*> st {k.decl(q, k.b.literal_addr(lit, k.at())), k.es(k.call(c, {k.pn(q)}))};
++    Var* x {k.local(f, "x", k.i8)};
++    const ShareLoop at {share_loop(k, f, st, {k.decl(x, k.deref(k.pn(q)))})};
++    f->body = k.blkc(std::move(st));
++    k.done(f);
++    return at;
++}
++
++// `void f() { const char *p = "abc"; const char *q = "xbc"; keep_live(p); loop { char x = *q; } }`: two groups, and a callee kept the liveness share of the first
++ShareLoop share_two_literals(Kit& k)
++{
++    const Type ip {k.ptr(k.i8)};
++    Function* c {share_call(k, ip, ShareCall::Live)};
++    Function* f {k.fn("f", k.vd)};
++    const Literal* kept {k.prog.add_literal({'a', 'b', 'c'}, k.i8, k.at())};
++    const Literal* read {k.prog.add_literal({'x', 'b', 'c'}, k.i8, k.at())};
++    Var* p {k.local(f, "p", ip)};
++    Var* q {k.local(f, "q", ip)};
++    std::vector<const Stmt*> st {k.decl(p, k.b.literal_addr(kept, k.at())), k.decl(q, k.b.literal_addr(read, k.at())),
++                                 k.es(k.call(c, {k.pn(p)}))};
++    Var* x {k.local(f, "x", k.i8)};
++    const ShareLoop at {share_loop(k, f, st, {k.decl(x, k.deref(k.pn(q)))})};
++    f->body = k.blkc(std::move(st));
++    k.done(f);
++    return at;
++}
++
++void define_loopshare_cases()
++{
++    // the three rows of a group at one place (value, flag, liveness), in that order
++    lc("loopshare_const_after_keep",
++       "a callee kept a read share of a slot of a `const` array: the loop's rows are asserted before it, and the value row fails",
++       [](Kit& k)
++       {
++           const ShareLoop at {share_const(k, {ShareCall::Reads})};
++           k.rows("permission", at.loop, 3U);
++           k.rows("permission", at.end, 3U);
++           k.fail_only("permission", at.loop, 3U, 0U);
++       });
++    lc("loopshare_const_after_live_keep",
++       "a callee kept the liveness share alone: the liveness row fails, the value and flag rows hold",
++       [](Kit& k)
++       {
++           const ShareLoop at {share_const(k, {ShareCall::Live})};
++           k.fail_only("permission", at.loop, 3U, 2U);
++       });
++    lc("loopshare_const_keep_inside",
++       "the keep stands in the loop's body: the rows before the loop hold, those at the body's closing brace fail",
++       [](Kit& k)
++       {
++           const ShareLoop at {share_const(k, {ShareCall::Reads, true})};
++           k.fail_only("permission", at.end, 3U, 0U);
++       });
++    lc("loopshare_const_reads_back", "the callee gives its `reads` back: no row at the loop",
++       [](Kit& k)
++       {
++           const ShareLoop at {share_const(k, {ShareCall::ReadsBack})};
++           k.rows("permission", at.loop, 0U);
++           k.rows("permission", at.end, 0U);
++       });
++    lc("loopshare_const_live_back", "the callee gives its `live` back: no row at the loop",
++       [](Kit& k)
++       {
++           const ShareLoop at {share_const(k, {ShareCall::LiveBack})};
++           k.rows("permission", at.loop, 0U);
++           k.rows("permission", at.end, 0U);
++       });
++    lc("loopshare_const_owns_gone", "an `owns` that does not come back is no keep: no row at the loop",
++       [](Kit& k)
++       {
++           const ShareLoop at {share_const(k, {ShareCall::OwnsGone})};
++           k.rows("permission", at.loop, 0U);
++           // the body's end has the two rows of the place `*p` of its own, and none of the group
++           k.rows("permission", at.end, 2U);
++       });
++    lc("loopshare_const_owns_as_read",
++       "an `owns` that comes back as `reads` is a keep: the rows stand, and hold for the array, which was not lent",
++       [](Kit& k)
++       {
++           const ShareLoop at {share_const(k, {ShareCall::OwnsReads})};
++           k.rows("permission", at.loop, 3U);
++           // the body's end has the two rows of the place `*p` of its own beside the group's three
++           k.rows("permission", at.end, 5U);
++       });
++    lc("loopshare_literal_after_keep",
++       "a callee kept a read share of a string literal: the rows before the loop, the value row fails",
++       [](Kit& k)
++       {
++           const ShareLoop at {share_literal(k, ShareCall::Reads)};
++           k.rows("permission", at.end, 3U);
++           k.fail_only("permission", at.loop, 3U, 0U);
++       });
++    lc("loopshare_literal_after_live_keep", "a callee kept the literal's liveness share alone: the liveness row fails",
++       [](Kit& k)
++       {
++           const ShareLoop at {share_literal(k, ShareCall::Live)};
++           k.fail_only("permission", at.loop, 3U, 2U);
++       });
++    lc("loopshare_two_literals_after_live_keep",
++       "two groups, the first one's liveness share kept: its liveness row fails alone, and the invariant's exhale reports nothing beside it",
++       [](Kit& k)
++       {
++           const ShareLoop at {share_two_literals(k)};
++           k.rows("permission", at.end, 6U);
++           k.fail_only("permission", at.loop, 6U, 2U);
++       });
++    lc("loopshare_literal_reads_back", "the callee gives its `reads` of the literal back: no row at the loop",
++       [](Kit& k)
++       {
++           const ShareLoop at {share_literal(k, ShareCall::ReadsBack)};
++           k.rows("permission", at.loop, 0U);
++           k.rows("permission", at.end, 0U);
++       });
++}
++
++} // namespace
+diff --git a/src/vir/lower.cpp b/src/vir/lower.cpp
+index 4e0ffa2fa9..6e1e13f836 100644
+--- a/src/vir/lower.cpp
++++ b/src/vir/lower.cpp
+@@ -3246,6 +3246,14 @@ private:
+         // entry, which the places name (`eog ==> on && p == epg` is invariant)
+         std::string epg;
+         std::string eog;
++        // record 0087 item 2: the ghosts of a site whose block cells are places although the loop may write its pointer: the pointer and the `on` that the loop carries (assigned at
++        // the entry and after the site's rows at the back edge; `lob == (g && p != null)` and `lob ==> p == lpb` are invariant).  The places name them; they keep no value
++        std::string lpb;
++        std::string lob;
++        bool has_places() const
++        {
++            return !epg.empty() || !lpb.empty();
++        }
+         // decision 0064 item 15 (Part D): a site read through loads whose block has array parts: the ghost pointer taken at the loop's entry that the quantified permissions of the parts
+         // name (a trigger needs a variable), kept equal to the site's pointer by `on ==> p == apg` (the loop does not write it: otherwise the site is an internal error)
+         std::string apg;
+@@ -5548,6 +5556,45 @@ private:
+         }
+         return false;
+     }
++    // Decision 0056 item 2 and record 0087 item 3: what the fill flag of a site starts with where the site is null or not held at the loop's entry.  A loop that stores into
++    // the objects it owns is held to initializing them (what begins as NULL or initialized ends so); one that does not asks nothing of an object that begins without a value.
++    // A store counts when its address goes through a pointer value: a named object is never the site's heap block.  A store by name counts too in a loop that calls a function
++    // that can give the site's block a value.  A loop that hands the block's owner to a callee, or that cannot put a block without a value into it, starts with true.
++    bool fill_flag_starts(const Stmt& loop, const WBlock& b)
++    {
++        const Type& pointee {*b.pt.pointee};
++        return stores_type(&loop, pointee, true) ||
++               (stores_type(&loop, pointee, false) && loop_calls_give_values(loop, b.pt)) ||
++               callee_takes_owner(loop, *b.site) || !loop_may_fill(loop, b.pt);
++    }
++    // Record 0087 item 3: whether the loop calls a function that can give the block of a site with pointer type `pt` a value: one that gives a block of that type whose cells
++    // have values, or one that owns a cell of the pointee's type through a pointer parameter.
++    bool loop_calls_give_values(const Stmt& loop, const Type& pt)
++    {
++        std::vector<const Function*> calls;
++        calls_in_stmt(&loop, calls, false);
++        for (const Function* c : calls)
++        {
++            for (const AtomSite& s : blocks_of(*c).sites)
++            {
++                if (s.in_ensures && s.atom != nullptr && s.atom->a != nullptr && s.atom->a->type == pt &&
++                    block_mode(*c, s) == BlockMode::Plain)
++                {
++                    return true;
++                }
++            }
++            for (const AtomSite& s : atoms_of(*c).sites)
++            {
++                const Expr* a {s.atom != nullptr ? s.atom->a : nullptr};
++                if (a != nullptr && (s.atom->atom == AtomKind::Owns || s.atom->atom == AtomKind::OwnsRange) &&
++                    !site_is_global(s) && a->type.pointee != nullptr && *a->type.pointee == *pt.pointee)
++                {
++                    return true;
++                }
++            }
++        }
++        return false;
++    }
+     struct FlagSnap
+     {
+         std::vector<std::pair<std::string, Cell>> flags;
+@@ -5574,11 +5621,7 @@ private:
+                 const std::string nm {"wef_" + std::to_string(i) + "_" + std::to_string(ci++) + "__" +
+                                       std::to_string(loop_number)};
+                 fn_.snapshots.push_back(low::LVar {nm, low::LType::Bool});
+-                // a loop that stores into the objects it owns is held to initializing them (what begins as NULL or initialized ends so); one that does not asks nothing
+-                // of an object that begins without a value
+-                assign(entry, nm,
+-                       low::bool_lit(stores_type(&loop, *b.pt.pointee) || callee_takes_owner(loop, *b.site) ||
+-                                     !loop_may_fill(loop, b.pt)));
++                assign(entry, nm, low::bool_lit(fill_flag_starts(loop, b)));
+                 low::LStmt ifs;
+                 ifs.kind = low::LStmt::Kind::If;
+                 ifs.expr = low::and_(known, low::bin(low::BinOp::Gt, flag_perm(c.recv, c.type), low::no_perm()));
+@@ -5598,9 +5641,7 @@ private:
+                     const std::string nm {"wea_" + std::to_string(i) + "_" + std::to_string(pi++) + "__" +
+                                           std::to_string(loop_number)};
+                     fn_.snapshots.push_back(low::LVar {nm, low::LType::Bool});
+-                    assign(entry, nm,
+-                           low::bool_lit(stores_type(&loop, *b.pt.pointee) || callee_takes_owner(loop, *b.site) ||
+-                                         !loop_may_fill(loop, b.pt)));
++                    assign(entry, nm, low::bool_lit(fill_flag_starts(loop, b)));
+                     const Type et {al.element};
+                     low::LStmt ifs;
+                     ifs.kind = low::LStmt::Kind::If;
+@@ -16707,6 +16748,86 @@ private:
+         }
+         return rows;
+     }
++    // Record 0087 item 5, "may have kept a share": a call in the body of `f` (the list of `keeping_calls`) of a function whose contract keeps a share (`keeps_share`) or a `live` atom of its
++    // `requires` that has no unguarded partner in the `ensures`.  A test of its own: the count of record 0081 is not touched
++    bool may_have_kept_share(const Function& f)
++    {
++        if (f.body == nullptr || f.fn_dispatch != nullptr)
++        {
++            return false;
++        }
++        std::vector<const Function*> callees;
++        vir::calls_in_stmt(f.body, callees, false, true);
++        return std::any_of(callees.begin(), callees.end(),
++                           [&](const Function* c)
++                           {
++                               return keeps_share(*c) || keeps_liveness(*c);
++                           });
++    }
++    // Whether the contract of `c` keeps a liveness share: a `live` atom of its `requires` has no unguarded partner in its `ensures` (the partner relation of `keeps_share`)
++    bool keeps_liveness(const Function& c)
++    {
++        if (c.pure)
++        {
++            return false;
++        }
++        const FnAtoms& fa {atoms_of(c)};
++        const size_t nreq {static_cast<size_t>(fa.nreq)};
++        for (size_t j {0U}; j < nreq; ++j)
++        {
++            if (fa.sites[j].atom->atom != AtomKind::Live)
++            {
++                continue;
++            }
++            bool returned {false};
++            for (size_t z {nreq}; z < fa.sites.size(); ++z)
++            {
++                returned = returned || (fa.sites[z].atom->amount == static_cast<int>(j) && fa.sites[z].guards.empty() &&
++                                        fa.sites[j].guards.empty());
++            }
++            if (!returned)
++            {
++                return true;
++            }
++        }
++        return false;
++    }
++    // The rows a loop of a holder that carries the groups asserts before Viper exhales its invariant, as `permission` (record 0087): a callee may have kept part of a group's share.  A `const`
++    // block: its value and flag permission rows and its liveness row; a literal: its value, flag and liveness rows; each the invariant's own text.  The liveness row is a permission assertion and
++    // not the comparison of `perm` that a `return` makes: Silicon goes on after a failed comparison with it as a fact, which with two groups only says that their blocks are one, so that the
++    // exhale of the invariant fails once more, as an internal check.
++    void held_group_loop_rows(const SrcLoc& at, std::vector<low::LStmt>& out)
++    {
++        const Function& f {*fn_.f};
++        const std::string tail {" that `" + f.c_name +
++                                "` holds, but a callee may have kept part of it (record 0075 item 9)"};
++        for (const int id : held_globals(f))
++        {
++            const Global& g {prog_.globals()[static_cast<size_t>(id)]};
++            const ReadOnlyGroup group {read_only_group(g)};
++            if (group.perms.empty())
++            {
++                internal_error(g.loc, "a read-only global's group has fewer than three rows (record 0075 item 11)");
++                return;
++            }
++            const std::string text {"the loop needs the share of " + read_only_noun(g) + tail};
++            for (const E& row : group.perms)
++            {
++                emit_marked_row(out, row, meta("permission", at, text));
++            }
++            // the block's one liveness row, the group's last
++            emit_marked_row(out, group.rows.back(), meta("permission", at, text));
++        }
++        for (const int id : held_literals(f))
++        {
++            const Literal& lit {literal_by_id(id)};
++            const std::vector<E> rows {literal_group_rows(lit)};
++            const std::string text {"the loop needs the share of the string literal " + literal_display(lit) + tail};
++            emit_marked_row(out, rows[0U], meta("permission", at, text));
++            emit_marked_row(out, rows[1U], meta("permission", at, text));
++            emit_marked_row(out, rows.back(), meta("permission", at, text));
++        }
++    }
+     // Record 0075 item 10 (b): whether the loop `s` of a holder carries the groups the function holds, in its invariants (`held_group_rows`): a loop that touches memory, or leaves the loop by a
+     // `return` or a jump out of it.  One decision for the group rows and for the place snapshots that subtract the groups' shares (record 0075 item 9, "Amended in session 7")
+     bool loop_carries_groups(const Stmt& s)
+@@ -36788,6 +36909,10 @@ private:
+         {
+             emit_assert(entry, f.cond, f.meta);
+         }
++        if (loop_carries_groups(s) && may_have_kept_share(*fn_.f))
++        {
++            held_group_loop_rows(loop_at, entry);
++        }
+         entry.insert(entry.begin(), lbstmts.begin(), lbstmts.end());
+         entry.insert(entry.begin(), hbstmts.begin(), hbstmts.end());
+         for (low::LStmt& st : entry)
+@@ -37138,6 +37263,10 @@ private:
+         {
+             emit_assert(w.then_body, f.cond, f.meta); // also when the loop has no place: the read is then unframed
+         }
++        if (loop_carries_groups(s) && may_have_kept_share(*fn_.f))
++        {
++            held_group_loop_rows(s.body != nullptr && s.body->end_loc.known() ? s.body->end_loc : loop_at, w.then_body);
++        }
+         out.push_back(std::move(w));
+         for (const low::LStmt& st : wsplits)
+         {
+@@ -37157,10 +37286,19 @@ private:
+         }
+         // A `break` may leave the loop without a permission the entry snapshots say the loop held (a callee kept the cell), so after a loop with a `break` the
+         // chains of the written sites' splits are read only where the current permission is there (a split is a no-op: leaving it out is sound).  The guards cost
+-        // Silicon a branch on each permission, so a loop without a `break` keeps the plain splits.
++        // Silicon a branch on each permission, so a loop without a `break` keeps the plain splits.  Record 0087 item 2: where a site has carried ghosts, every exit
++        // that skips the back edge (a `break`, a `goto` out of the loop, the exit of a `do` loop or of a loop tested at the top of its body) leaves with the head's
++        // state, so the splits are read-guarded after each of them.
++        const bool carried_ghosts {std::any_of(wbs.begin(), wbs.end(),
++                                               [](const WBlock& wb)
++                                               {
++                                                   return !wb.lpb.empty();
++                                               })};
++        const bool exit_guarded {breaks.count(s.jump_id) != 0U ||
++                                 (carried_ghosts && (is_do || top_test || leaves_by_goto(s)))};
+         for (const low::LStmt& st : bsplits_post)
+         {
+-            out.push_back(breaks.count(s.jump_id) != 0U ? read_guarded_split(st) : st);
++            out.push_back(exit_guarded ? read_guarded_split(st) : st);
+         }
+         for (low::LStmt& st : splits)
+         {
+@@ -37196,6 +37334,19 @@ private:
+         }
+     }
+     // `if (perm(r.f) > none && ... && split) { }`: a case split whose term reads the heap is evaluated only where every field it reads is held.
++    // Whether the loop is left by a `goto` to a label outside it.
++    static bool leaves_by_goto(const Stmt& loop)
++    {
++        bool has_return {false};
++        std::set<int> gotos;
++        std::set<int> labels;
++        exits_of(loop.body, has_return, gotos, labels);
++        return std::any_of(gotos.begin(), gotos.end(),
++                           [&](int g)
++                           {
++                               return labels.count(g) == 0U;
++                           });
++    }
+     low::LStmt read_guarded_split(const low::LStmt& st)
+     {
+         if (st.kind != low::LStmt::Kind::CaseSplit)
+@@ -37742,33 +37893,45 @@ private:
+         }
+         return false;
+     }
+-    // Whether a statement stores a value of type `t` through a pointer or by a cell write (the loop may initialize the objects it allocates).
+-    static bool stores_type(const Stmt* s, const Type& t)
++    // Whether a statement stores a value of type `t` by a cell write (the loop may initialize the objects it allocates); with `through_pointer`, only such a store whose
++    // address goes through a pointer value (record 0087 item 3).
++    static bool stores_type(const Stmt* s, const Type& t, bool through_pointer)
+     {
+         if (s == nullptr)
+         {
+             return false;
+         }
+-        if (s->kind == Stmt::Kind::Store && s->expr != nullptr && s->expr->type == t)
++        if (s->kind == Stmt::Kind::Store && s->expr != nullptr && s->expr->type == t &&
++            (!through_pointer || !names_an_object(s->addr)))
+         {
+             return true;
+         }
+         for (const Stmt* c : {s->then_body, s->else_body, s->body, s->step})
+         {
+-            if (stores_type(c, t))
++            if (stores_type(c, t, through_pointer))
+             {
+                 return true;
+             }
+         }
+         for (const Stmt* c : s->stmts)
+         {
+-            if (stores_type(c, t))
++            if (stores_type(c, t, through_pointer))
+             {
+                 return true;
+             }
+         }
+         return false;
+     }
++    // Whether an address is a chain of members and elements over a variable or a global, with no pointer value in it.
++    static bool names_an_object(const Expr* a)
++    {
++        while (a != nullptr && (a->kind == Expr::Kind::ReportAt || a->kind == Expr::Kind::MemberAddr ||
++                                a->kind == Expr::Kind::ElemAddr))
++        {
++            a = a->a;
++        }
++        return a != nullptr && (a->kind == Expr::Kind::AddrOf || a->kind == Expr::Kind::GlobalAddr);
++    }
+     // The owning address-taken local a site names by its value (`*&v`), or null.
+     static const Var* site_cell_var(const AtomSite& s)
+     {
+@@ -38577,19 +38740,26 @@ private:
+             {
+                 b.qb = b.p;
+             }
+-            if (!b.merged && b.pt.pointee != nullptr && b.pt.pointee->is_struct() &&
+-                b.pt.pointee->struct_type != nullptr && has_owning_leaf(*b.pt.pointee->struct_type) &&
+-                !site_pointer_written(b, writes))
+-            {
+-                // decision 0056 item 6: the cells of the block are places held whole where the site stood at the loop's entry (a pointer the loop does not write is the
+-                // same there: `eog ==> on && p == epg` is invariant); the ones the loop does not write keep their entry value, which a deeper site needs to know its
+-                // pointer is the one it began with
+-                b.epg = "epb_" + std::to_string(out.size()) + "__" + std::to_string(loop_number);
+-                b.eog = "eob_" + std::to_string(out.size()) + "__" + std::to_string(loop_number);
+-                fn_.snapshots.push_back(low::LVar {b.epg, low::LType::Ref});
+-                fn_.snapshots.push_back(low::LVar {b.eog, low::LType::Bool});
++            const bool placed {!b.merged && b.pt.pointee != nullptr && b.pt.pointee->is_struct() &&
++                               b.pt.pointee->struct_type != nullptr && has_owning_leaf(*b.pt.pointee->struct_type)};
++            const bool written {placed && site_pointer_written(b, writes, loop)};
++            // (record 0087 item 2: places under carried ghosts are for what reads them after the site; where nothing does, the site has none)
++            if (placed && (!written || block_cells_read(sites, site, loop, b)))
++            {
++                // decision 0056 item 6 and record 0087 item 2: the cells of the block are places held whole under a guard, `on` at the address `p`.  Where the loop may not write
++                // the site's pointer (record 0087 item 1) the two are the ghosts taken at the loop's entry (a pointer the loop does not write is the same there:
++                // `eog ==> on && p == epg` is invariant), and the cells the loop does not write keep their entry value, which a deeper site needs to know its pointer is the
++                // one it began with.  Where it may, they are the ghosts the loop carries, and the cells keep no value: the block at the end of an iteration need not be the
++                // block of the entry
++                const std::string tail {std::to_string(out.size()) + "__" + std::to_string(loop_number)};
++                std::string& pg {written ? b.lpb : b.epg};
++                std::string& og {written ? b.lob : b.eog};
++                pg = (written ? "lpb_" : "epb_") + tail;
++                og = (written ? "lob_" : "eob_") + tail;
++                fn_.snapshots.push_back(low::LVar {pg, low::LType::Ref});
++                fn_.snapshots.push_back(low::LVar {og, low::LType::Bool});
+                 size_t ci {0U};
+-                for (const Cell& c : block_cells(low::var(b.epg), b.pt, b.text, true))
++                for (const Cell& c : block_cells(low::var(pg), b.pt, b.text, true))
+                 {
+                     Place op;
+                     op.recv = c.recv;
+@@ -38597,11 +38767,12 @@ private:
+                     op.value = true;
+                     op.suffix = cell_suffix(c.type);
+                     op.label = c.text;
+-                    op.wg = low::var(b.eog);
++                    op.wg = low::var(og);
+                     chain_places.push_back(op);
+                     block_places.push_back(std::move(op));
+                     // a cell is written by a store by name or through a pointer of its type, or by a callee whose atoms reach cells of that type (the reach rules)
+-                    if (writes.fields.count(cell_suffix(c.type)) == 0U && !loop_calls_reach_cells_of(loop, c.type))
++                    if (!written && writes.fields.count(cell_suffix(c.type)) == 0U &&
++                        !loop_calls_reach_cells_of(loop, c.type))
+                     {
+                         const std::string nm {"vsb_" + std::to_string(out.size()) + "_" + std::to_string(ci) + "__" +
+                                               std::to_string(loop_number)};
+@@ -38613,7 +38784,8 @@ private:
+             }
+             if (b.loads && !b.merged && !block_arrays(b.p, b.pt, b.text).empty())
+             {
+-                b.apg_moves = site_pointer_written(b, writes);
++                // record 0087 item 1: the array parts keep the broad test; a pointer that item 1 counts and the broad one does not moves the ghost too
++                b.apg_moves = site_pointer_may_move(b, writes) || site_pointer_written(b, writes, loop);
+                 b.apg = "abp_" + std::to_string(out.size()) + "__" + std::to_string(loop_number);
+                 fn_.snapshots.push_back(low::LVar {b.apg, low::LType::Ref});
+             }
+@@ -38696,30 +38868,126 @@ private:
+         }
+         return r;
+     }
+-    // Whether site `j` is a closure site whose pointer is read through the block cells of an earlier site that is not merged with an owner (decision 0056 items 6 and 7).
++    // Whether something that comes after the site `from` reads a cell of a family of the block of `b`: the pointer or a guard of a later site, or an invariant, the measure
++    // or the condition of the loop.
++    bool block_cells_read(const std::vector<AtomSite>& sites, const AtomSite& from, const Stmt& loop, const WBlock& b)
++    {
++        std::set<std::string> families;
++        for (const Cell& c : block_cells(b.p, b.pt, b.text, true))
++        {
++            families.insert(cell_suffix(c.type));
++        }
++        for (const AtomSite* later {&from + 1}; later < sites.data() + sites.size(); ++later)
++        {
++            if (reads_family(later->atom->a, families) || std::any_of(later->guards.begin(), later->guards.end(),
++                                                                      [&](const AtomGuard& g)
++                                                                      {
++                                                                          return reads_family(g.cond, families);
++                                                                      }))
++            {
++                return true;
++            }
++        }
++        for (const std::vector<Clause>* clauses : {&loop.invariants, &loop.measure})
++        {
++            for (const Clause& c : *clauses)
++            {
++                if (reads_family(c.expr, families))
++                {
++                    return true;
++                }
++            }
++        }
++        return reads_family(loop.expr, families);
++    }
++    // Whether `e` reads a cell of one of the families `families`.
++    bool reads_family(const Expr* e, const std::set<std::string>& families)
++    {
++        if (e == nullptr)
++        {
++            return false;
++        }
++        if (e->kind == Expr::Kind::Deref)
++        {
++            if (e->type.is_struct() && e->type.struct_type != nullptr)
++            {
++                for (const StructLeaf& l : struct_object_leaves(*e->type.struct_type, "", false))
++                {
++                    if (!l.array && !l.type.is_struct() && families.count(cell_suffix(l.type)) != 0U)
++                    {
++                        return true;
++                    }
++                }
++            }
++            else if ((e->type.is_ptr() && !e->type.pointee->is_array()) || e->type.is_int() || e->type.is_bool())
++            {
++                if (families.count(cell_suffix(e->type)) != 0U)
++                {
++                    return true;
++                }
++            }
++        }
++        for (const Expr* x : {e->a, e->b, e->c})
++        {
++            if (reads_family(x, families))
++            {
++                return true;
++            }
++        }
++        return std::any_of(e->args.begin(), e->args.end(),
++                           [&](const Expr* x)
++                           {
++                               return reads_family(x, families);
++                           });
++    }
++    // Whether site `j` is read after an earlier site's rows (decision 0056 items 6 and 7, record 0087 item 2): its pointer goes through a load, and either it is a closure site
++    // behind a site whose block cells are places, or it is any other site that reads its pointer or its guard from a cell of such a block.
+     bool wblock_dependent(const std::vector<WBlock>& wbs, size_t j)
+     {
+         const WBlock& b {wbs[j]};
+-        if (!b.loads || b.merged || b.site == nullptr || synth_closure_atoms_.count(b.site->atom) == 0U)
++        if (!b.loads || b.merged || b.site == nullptr)
+         {
+             return false;
+         }
++        const bool closure {synth_closure_atoms_.count(b.site->atom) != 0U};
+         for (size_t k {0U}; k < j; ++k)
+         {
+-            if (!wbs[k].merged && !wbs[k].epg.empty())
++            const WBlock& through {wbs[k]};
++            // (behind entry ghosts a site that is no closure keeps its order, but for one read through an address-taken owner's own site: record 0087 item 4)
++            if (!through.merged && through.has_places() &&
++                (closure || ((!through.lpb.empty() || site_cell_var(*through.site) != nullptr) &&
++                             wblock_reads_through(b, through))))
+             {
+                 return true;
+             }
+         }
+         return false;
+     }
+-    // Whether the loop may write the pointer a site reads its block from (the site's own cell: a store of its pointer type, a cell by name, the global it is read from).
+-    bool site_pointer_written(const WBlock& b, const LoopWrites& w)
++    // Whether the pointer or the guard of `b` reads a cell of the block of `through`.
++    bool wblock_reads_through(const WBlock& b, const WBlock& through)
+     {
+-        if (w.fields.count(cell_suffix(b.pt)) != 0U || !w.cells.empty())
++        std::vector<E> reads;
++        for (const E& e : {b.p, b.g})
+         {
+-            return true;
++            if (e != nullptr)
++            {
++                field_reads(e, reads);
++            }
+         }
++        const std::vector<Cell> cells {block_cells(through.p, through.pt, through.text, true)};
++        return std::any_of(reads.begin(), reads.end(),
++                           [&](const E& r)
++                           {
++                               return std::any_of(cells.begin(), cells.end(),
++                                                  [&](const Cell& c)
++                                                  {
++                                                      return same_expr(r->a, c.recv);
++                                                  });
++                           });
++    }
++    // Whether the loop writes the global that a site's pointer is read from.
++    static bool site_global_written(const WBlock& b, const LoopWrites& w)
++    {
+         const Expr* root {b.site != nullptr && b.site->atom != nullptr ? place_root(b.site->atom->a, nullptr)
+                                                                        : nullptr};
+         if (root != nullptr && root->kind == Expr::Kind::GlobalAddr && root->global != nullptr)
+@@ -38739,6 +39007,105 @@ private:
+         }
+         return false;
+     }
++    // The broad test of a site's pointer (decision 0064 item 15, for the ghost of an array part): a store of the site's pointer type, any cell written by name, or the global
++    // it is read from.
++    bool site_pointer_may_move(const WBlock& b, const LoopWrites& w)
++    {
++        return w.fields.count(cell_suffix(b.pt)) != 0U || !w.cells.empty() || site_global_written(b, w);
++    }
++    // The pointers that the site expression `e` loads: the cell family of each (`suffixes`) and the locals it names (`locals`).
++    void site_path_pointers(const Expr* e, std::set<std::string>& suffixes, std::set<int>& locals)
++    {
++        if (e == nullptr)
++        {
++            return;
++        }
++        if (e->kind == Expr::Kind::Deref)
++        {
++            add_pointer_suffix(e->type, suffixes);
++        }
++        if (e->kind == Expr::Kind::Local && e->var != nullptr && e->var->type.is_ptr())
++        {
++            add_pointer_suffix(e->var->type, suffixes);
++            locals.insert(e->var->id);
++        }
++        for (const Expr* x : {e->a, e->b, e->c})
++        {
++            site_path_pointers(x, suffixes, locals);
++        }
++        for (const Expr* x : e->args)
++        {
++            site_path_pointers(x, suffixes, locals);
++        }
++    }
++    void add_pointer_suffix(const Type& t, std::set<std::string>& suffixes)
++    {
++        // (a pointer to an array has no cell family)
++        if (t.is_ptr() && !t.pointee->is_array())
++        {
++            suffixes.insert(cell_suffix(t));
++        }
++    }
++    // Whether a value of type `t` is, or holds as a leaf or an element, a pointer of one of the families `suffixes`.
++    bool holds_pointer_of(const Type& t, const std::set<std::string>& suffixes)
++    {
++        if (t.is_ptr())
++        {
++            return !t.pointee->is_array() && suffixes.count(cell_suffix(t)) != 0U;
++        }
++        if (t.is_array())
++        {
++            return holds_pointer_of(*t.element, suffixes);
++        }
++        if (t.is_struct() && t.struct_type != nullptr)
++        {
++            for (const StructLeaf& l : struct_object_leaves(*t.struct_type, "", false))
++            {
++                if (holds_pointer_of(l.array ? l.element : l.type, suffixes))
++                {
++                    return true;
++                }
++            }
++        }
++        return false;
++    }
++    // Record 0087 item 1: whether the loop may write a site's pointer.  It does when it stores through a pointer, or passes to a callee that owns it, a cell of the type of
++    // a pointer loaded on the site's path; writes by name an address-taken variable that is, or holds, a pointer of such a type; assigns a pointer local of the path; or writes
++    // the global the path starts at.  Every pointer of the path counts, not only the site's own.
++    bool site_pointer_written(const WBlock& b, const LoopWrites& w, const Stmt& loop)
++    {
++        std::set<std::string> suffixes {cell_suffix(b.pt)};
++        std::set<int> locals;
++        site_path_pointers(b.site != nullptr && b.site->atom != nullptr ? b.site->atom->a : nullptr, suffixes, locals);
++        for (const std::string& s : suffixes)
++        {
++            if (w.fields.count(s) != 0U)
++            {
++                return true;
++            }
++        }
++        for (const int id : w.cells)
++        {
++            if (holds_pointer_of(fn_.f->locals()[static_cast<size_t>(id)]->type, suffixes))
++            {
++                return true;
++            }
++        }
++        if (!locals.empty())
++        {
++            std::set<int> assigned;
++            std::set<int> declared;
++            scan_assigned(loop, assigned, declared);
++            for (const int id : locals)
++            {
++                if (assigned.count(id) != 0U)
++                {
++                    return true;
++                }
++            }
++        }
++        return site_global_written(b, w);
++    }
+     // The ghosts of the sites whose cells are places (item 6), taken at the entry in the sites' order: the pointer and the `on` of each site, then the values of the cells the
+     // loop keeps where the site stands.  Decision 0056 item 11: the values are read after the site's own entry rows (`wblock_ghost_values`).
+     void wblock_ghost_pointer(const WBlock& b, std::vector<low::LStmt>& out)
+@@ -38748,12 +39115,12 @@ private:
+             // under the site's own condition (the pointer is read there)
+             assign_guarded(out, wblock_on(b, {}), b.apg, b.p);
+         }
+-        if (b.epg.empty())
++        if (!b.has_places())
+         {
+             return;
+         }
+-        assign(out, b.epg, b.p);
+-        assign(out, b.eog, wblock_on(b, {}));
++        assign(out, b.epg.empty() ? b.lpb : b.epg, b.p);
++        assign(out, b.epg.empty() ? b.lob : b.eog, wblock_on(b, {}));
+     }
+     void wblock_ghost_values(const WBlock& b, std::vector<low::LStmt>& out)
+     {
+@@ -38871,6 +39238,13 @@ private:
+                 out.push_back(auto_invariant(
+                     low::implies(low::var(b.eog), low::and_(on, low::bin(BinOp::Eq, b.p, low::var(b.epg)))), loc));
+             }
++            if (!b.lpb.empty())
++            {
++                // record 0087 item 2: the carried ghosts are the site's guard and pointer at every head (the places of its cells name them)
++                out.push_back(auto_invariant(low::bin(BinOp::Eq, low::var(b.lob), on), loc));
++                out.push_back(
++                    auto_invariant(low::implies(low::var(b.lob), low::bin(BinOp::Eq, b.p, low::var(b.lpb))), loc));
++            }
+             out.push_back(
+                 auto_invariant(low::implies(on, low::and_(low::acc(tok_slot(b.p), "tok"),
+                                                           b.vlibc ? low::not_(tok_value(b.p)) : tok_value(b.p))),
+@@ -39118,6 +39492,12 @@ private:
+                                  " holding something other than what it began with"));
+                 }
+             }
++            if (back && !b.lpb.empty())
++            {
++                // record 0087 item 2: after the site's rows the carried ghosts take the guard and the pointer the next head begins with
++                assign(out, b.lpb, b.p);
++                assign(out, b.lob, wblock_on(b, {}));
++            }
+             if (back && b.apg_moves)
+             {
+                 // decision 0064 item 15 (Part D, a written pointer): the site's rows above checked the block at the pointer the body ends with; the ghost the quantified permissions name takes it
+@@ -39262,7 +39642,8 @@ private:
+             const bool dependent {wblock_dependent(wbs, j)};
+             for (size_t k {0U}; k < j; ++k)
+             {
+-                if (dependent && !wbs[k].merged && !wbs[k].epg.empty())
++                if (dependent && synth_closure_atoms_.count(b.site->atom) != 0U && !wbs[k].merged &&
++                    wbs[k].has_places())
+                 {
+                     continue; // (the closure is read through that site's cells, and its block is distinct from it by the pair rows: the splits cost Silicon a path each)
+                 }

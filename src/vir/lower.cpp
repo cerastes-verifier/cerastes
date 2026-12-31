@@ -3270,6 +3270,8 @@ private:
         bool loads {false};
         const Var* var {nullptr}; // the pointer variable the site names, when it names one
         bool merged {false};      // the variable is an owner the loop carries: the owner's carrier is the site's
+        // an address-taken owner's own site with a user's site written through the owner (record 0087 item 4): it has places, and no fill flag
+        bool written_through {false};
         bool unflagged {
             false}; // a synthetic site (an owner in memory the loop uses, decision 0054 items 5 and 6): its cells' flags are not required, `flags_kept` keeps them
         // final audit S1: a synthetic CLOSURE site (the pointer of an owning field the loop's owner reaches) stands where the cell it is read from has a value: `g` is
@@ -3290,6 +3292,14 @@ private:
         // entry, which the places name (`eog ==> on && p == epg` is invariant)
         std::string epg;
         std::string eog;
+        // record 0087 item 2: the ghosts of a `written_through` site whose pointer the loop may write: the pointer and the `on` that the loop carries, assigned at the entry
+        // and after the site's rows at the back edge (`lob == on && (lob ==> p == lpb)` is invariant).  The places name them; the cells keep no value
+        std::string lpb;
+        std::string lob;
+        bool has_places() const
+        {
+            return !epg.empty() || !lpb.empty();
+        }
         // decision 0064 item 15 (Part D): a site read through loads whose block has array parts: the ghost pointer taken at the loop's entry that the quantified permissions of the parts
         // name (a trigger needs a variable), kept equal to the site's pointer by `on ==> p == apg` (the loop does not write it: otherwise the site is an internal error)
         std::string apg;
@@ -5606,7 +5616,8 @@ private:
         for (size_t i {0U}; i < wbs.size(); ++i)
         {
             const WBlock& b {wbs[i]};
-            if (!b.unflagged)
+            // (record 0087 item 4: nor where a user's site is written through the owner: the loop may replace a `calloc`ed block by a `malloc`ed one)
+            if (!b.unflagged || b.written_through)
             {
                 continue;
             }
@@ -5692,7 +5703,7 @@ private:
         for (size_t i {0U}; i < wbs.size(); ++i)
         {
             const WBlock& b {wbs[i]};
-            if (!b.unflagged || k >= snaps.size())
+            if (!b.unflagged || b.written_through || k >= snaps.size())
             {
                 continue;
             }
@@ -7484,6 +7495,18 @@ private:
     std::vector<LbPlace> active_lbs_;
     std::vector<const WAtom*> active_w_; // the written atoms of the loops being lowered, outermost first
     std::vector<InvRead> inv_reads_;
+    // Record 0087 item 7: what a written atom's own pointer and guards read where its site is lowered, each with its framing over the places the site saw (`held`); the Atom nodes met while a
+    // user's invariant is lowered
+    struct SiteRead
+    {
+        const Expr* atom;
+        InvRead read;
+        E held;
+    };
+    std::vector<SiteRead> site_reads_;
+    std::set<const Expr*>
+        moved_before_; // the users' atoms an owner's own site was moved before (`order_read_through_sites`)
+    std::vector<const Expr*> inv_atoms_met_;
     std::string inv_what_ {"invariant"}; // "invariant" or "measure": the word of the messages
     // record 0070 items 10 and 12 (Part D): the predicate loop whose invariants or measure are being lowered (`instance_in_view` reads its instances), and the framing rows of the getter
     // applications met in them (`perm(P(a)) > none`, asserted at the loop's entry and back edge with the loop's other framings)
@@ -8229,7 +8252,10 @@ private:
     // The explicit framing condition of one read (decision 0038 item 6): `prior && guard ==> OR_i D_i`.
     E framing_condition(const InvRead& r, const E& prior)
     {
-        const E any {inv_framing_any(r)};
+        return framing_condition(r, prior, inv_framing_any(r));
+    }
+    E framing_condition(const InvRead& r, const E& prior, const E& any)
+    {
         if (!r.qvars.empty())
         {
             // record 0061 item 9: the read is under a binder; the prior and the quantifier's guard stand outside it
@@ -16882,6 +16908,197 @@ private:
         }
         return rows;
     }
+    // Record 0087 item 5, "may have kept a share": a call in the body of `f` (the list of `keeping_calls`) of a function whose contract keeps a share (`keeps_share`) or a `live` atom of its
+    // `requires` that has no unguarded partner in the `ensures`.  A test of its own: the count of record 0081 is not touched
+    bool may_have_kept_share(const Function& f)
+    {
+        if (f.body == nullptr || f.fn_dispatch != nullptr)
+        {
+            return false;
+        }
+        std::vector<const Function*> callees;
+        vir::calls_in_stmt(f.body, callees, false, true);
+        return std::any_of(callees.begin(), callees.end(),
+                           [&](const Function* c)
+                           {
+                               return keeps_share(*c) || keeps_liveness(*c);
+                           });
+    }
+    // Whether the contract of `c` keeps a liveness share: a `live` atom of its `requires` has no unguarded partner in its `ensures` (the partner relation of `keeps_share`)
+    bool keeps_liveness(const Function& c)
+    {
+        if (c.pure)
+        {
+            return false;
+        }
+        const FnAtoms& fa {atoms_of(c)};
+        const size_t nreq {static_cast<size_t>(fa.nreq)};
+        for (size_t j {0U}; j < nreq; ++j)
+        {
+            if (fa.sites[j].atom->atom != AtomKind::Live)
+            {
+                continue;
+            }
+            bool returned {false};
+            for (size_t z {nreq}; z < fa.sites.size(); ++z)
+            {
+                returned = returned || (fa.sites[z].atom->amount == static_cast<int>(j) && fa.sites[z].guards.empty() &&
+                                        fa.sites[j].guards.empty());
+            }
+            if (!returned)
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+    // The field of the one `acc` of a permission row of a group, under its quantifier and guard too
+    static std::string acc_field(const E& e)
+    {
+        if (!e)
+        {
+            return {};
+        }
+        if (e->kind == low::LExpr::Kind::Acc)
+        {
+            return e->text;
+        }
+        std::string found {acc_field(e->a)};
+        return found.empty() ? acc_field(e->b) : found;
+    }
+    // The rows a loop of a holder that carries the groups asserts before Viper exhales its invariant, as `permission` (record 0087): a callee may have kept part of a group's share.  A `const`
+    // block: its value and flag permission rows and its liveness row; a literal: its value, flag and liveness rows; each the invariant's own text.  The invariant exhales all groups together, and
+    // a literal's block may be an earlier group's (two equal literals, a literal compared with a `const` array), where each row alone holds and the invariant fails.  So after them, for each field
+    // that has two or more rows with a literal's among them (there is one liveness field for all blocks), one more row asks for all of the field's rows together.  Rows of `const` objects only are
+    // never joined: their block functions are `unique`.  The liveness row is a permission assertion and not the comparison of `perm` that a `return` makes: Silicon goes on after a failed comparison
+    // with it as a fact, which with two groups, one of them a literal, only says that their blocks are one, so that the exhale of the invariant fails once more, as an internal check.
+    // A joined row's message is for the whole row (`joined_group_text`): no one object among them is the one a callee was given.
+    void held_group_loop_rows(const SrcLoc& at, std::vector<low::LStmt>& out)
+    {
+        const Function& f {*fn_.f};
+        const std::string tail {" that `" + f.c_name +
+                                "` holds, but a callee may have kept part of it (record 0075 item 9)"};
+        // the rows of one field, in the order they stand
+        struct Field
+        {
+            std::string name;
+            E all;
+            size_t rows {0U};
+            // a literal's row is among them
+            bool literal {false};
+            // the objects of the rows, as a message calls them, each once, in order, with the number of blocks of that name
+            std::vector<std::pair<std::string, size_t>> objects;
+            // the block of the last row taken (a block has several rows of one field: the leaves of a `const` object)
+            int block {-1};
+        };
+        std::vector<Field> fields;
+        const auto row = [&](const E& e, const std::string& object, int block, bool literal)
+        {
+            emit_marked_row(out, e, meta("permission", at, "the loop needs the share of " + object + tail));
+            const std::string name {acc_field(e)};
+            auto it = std::find_if(fields.begin(), fields.end(),
+                                   [&](const Field& x)
+                                   {
+                                       return x.name == name;
+                                   });
+            if (it == fields.end())
+            {
+                fields.push_back(Field {name, E {}, 0U, false, {}, -1});
+                it = std::prev(fields.end());
+            }
+            it->all = low::and_(it->all, e);
+            ++it->rows;
+            it->literal = it->literal || literal;
+            if (it->block != block)
+            {
+                it->block = block;
+                auto known = std::find_if(it->objects.begin(), it->objects.end(),
+                                          [&](const std::pair<std::string, size_t>& o)
+                                          {
+                                              return o.first == object;
+                                          });
+                if (known == it->objects.end())
+                {
+                    it->objects.emplace_back(object, 1U);
+                }
+                else
+                {
+                    ++known->second;
+                }
+            }
+        };
+        // the blocks in the order of their rows, one number for each
+        int block {0};
+        for (const int id : held_globals(f))
+        {
+            const Global& g {prog_.globals()[static_cast<size_t>(id)]};
+            const ReadOnlyGroup group {read_only_group(g)};
+            if (group.perms.empty())
+            {
+                internal_error(g.loc, "a read-only global's group has fewer than three rows (record 0075 item 11)");
+                return;
+            }
+            const std::string object {read_only_noun(g)};
+            for (const E& perm : group.perms)
+            {
+                row(perm, object, block, false);
+            }
+            // the block's one liveness row, the group's last
+            row(group.rows.back(), object, block, false);
+            ++block;
+        }
+        for (const int id : held_literals(f))
+        {
+            const Literal& lit {literal_by_id(id)};
+            const std::vector<E> rows {literal_group_rows(lit)};
+            const std::string object {"the string literal " + literal_display(lit)};
+            row(rows[0U], object, block, true);
+            row(rows[1U], object, block, true);
+            row(rows.back(), object, block, true);
+            ++block;
+        }
+        for (const Field& x : fields)
+        {
+            if (x.rows > 1U && x.literal)
+            {
+                emit_marked_row(out, x.all, meta("permission", at, joined_group_text(x.objects, tail)));
+            }
+        }
+    }
+    // The message of a joined row of `held_group_loop_rows`.  Where all its objects have one name (equal literals), it is the plain row's, so that the two paths of a program report one line.
+    // Else it names them all, or the first three and the number of the others; "each" stands where a name is that of two or more blocks
+    static std::string joined_group_text(const std::vector<std::pair<std::string, size_t>>& objects,
+                                         const std::string& tail)
+    {
+        const std::string head {"the loop needs the share of "};
+        if (objects.size() == 1U)
+        {
+            return head + objects.front().first + tail;
+        }
+        // at most four names; of five or more, three and the rest
+        const size_t shown {objects.size() > 4U ? 3U : objects.size()};
+        std::vector<std::string> parts;
+        for (size_t j {0U}; j < shown; ++j)
+        {
+            // every name begins with "the "
+            parts.push_back(objects[j].second > 1U ? "each " + objects[j].first.substr(4U) : objects[j].first);
+        }
+        size_t more {0U};
+        for (size_t j {shown}; j < objects.size(); ++j)
+        {
+            more += objects[j].second;
+        }
+        if (more > 0U)
+        {
+            parts.push_back(std::to_string(more) + " more objects");
+        }
+        std::string list {parts.front()};
+        for (size_t j {1U}; j < parts.size(); ++j)
+        {
+            list += (j + 1U == parts.size() ? " and of " : ", of ") + parts[j];
+        }
+        return head + list + " together" + tail;
+    }
     // Record 0075 item 10 (b): whether the loop `s` of a holder carries the groups the function holds, in its invariants (`held_group_rows`): a loop that touches memory, or leaves the loop by a
     // `return` or a jump out of it.  One decision for the group rows and for the place snapshots that subtract the groups' shares (record 0075 item 9, "Amended in session 7")
     bool loop_carries_groups(const Stmt& s)
@@ -17161,11 +17378,11 @@ private:
     {
         return own_cell_perm(pl.recv, pl.type, pl.suffix, held, flag);
     }
-    // Whether the snapshots of `pl` subtract the carried groups: a parameter's place (the entry's `argv` included), never a local cell, a heap place or a global (their blocks are provably apart from a
-    // group's; their Viper stays as it was)
+    // Whether the snapshots of `pl` subtract the carried groups: a parameter's place (the entry's `argv` included) or a heap place, whose pointer may be a local's into a string literal or a `const`
+    // block; never a local cell or a global (their blocks are provably apart from a group's; their Viper stays as it was)
     bool place_beside_groups(const Place& pl) const
     {
-        return !pl.cell && !pl.heap && pl.param >= 0 && pl.param < static_cast<int>(fn_.f->params.size());
+        return !pl.cell && (pl.heap || (pl.param >= 0 && pl.param < static_cast<int>(fn_.f->params.size())));
     }
     // Whether the address a store writes through is a literal itself (`*"abc" = 'x'`) or an element of one (`"abc"[0] = 'x'`): the store's permission row is the one that fails (no group has `write`)
     static bool literal_rooted(const Expr* a)
@@ -22128,6 +22345,7 @@ private:
                 // invariant, framed like any (decision 0045 item 12)
                 if (cmode_ == CMode::Inv)
                 {
+                    inv_atoms_met_.push_back(&e);
                     if (e.a != nullptr && reads_heap(*e.a))
                     {
                         lower(*e.a, env, guard, gdep, full);
@@ -35952,6 +36170,77 @@ private:
         return out;
     }
 
+    // ---- the site's own reads of a written atom (record 0087 item 7) ----
+
+    // Shows the lowering of one user's atom the places the emitted invariant holds before the atoms' clauses besides the cell places: the arrays, ranges and heap arrays.  A synthetic closure
+    // site's reads are the encoder's own (record 0056 item 7): it sees what it saw
+    struct SiteScope
+    {
+        Lowerer& l;
+        const std::vector<RangePlace>* ranges;
+        const std::vector<ArrayPlace>* arrays;
+        const std::vector<HeapArr>* harrs;
+        SiteScope(Lowerer& lw, bool user)
+            : l {lw}, ranges {lw.inv_ranges_}, arrays {lw.inv_arrays_}, harrs {lw.inv_harrs_}
+        {
+            if (user)
+            {
+                l.inv_ranges_ = l.wb_ctx_.ranges;
+                l.inv_arrays_ = l.wb_ctx_.arrays;
+                l.inv_harrs_ = l.wb_ctx_.harrs;
+            }
+        }
+        ~SiteScope()
+        {
+            l.inv_ranges_ = ranges;
+            l.inv_arrays_ = arrays;
+            l.inv_harrs_ = harrs;
+        }
+        SiteScope(const SiteScope&) = delete;
+        SiteScope& operator=(const SiteScope&) = delete;
+    };
+    // The reads of `inv_reads_` from `from` on were evaluated under `g` (the atom's guards before them)
+    void site_reads_under(std::vector<InvRead>& reads, size_t from, const E& g)
+    {
+        for (size_t i {from}; i < reads.size(); ++i)
+        {
+            reads[i].guard = low::and_(g, reads[i].guard);
+        }
+    }
+    // Keeps an atom's reads with their framing over the places of now, which are the places their values were written over
+    void keep_site_reads(const Expr* atom, std::vector<InvRead>& reads)
+    {
+        for (InvRead& r : reads)
+        {
+            E held {inv_framing_any(r)};
+            site_reads_.push_back(SiteRead {atom, std::move(r), std::move(held)});
+        }
+        reads.clear();
+    }
+    // The framing rows of the kept reads of `atom`: a read that no place before the atom holds has the default value there, so the atom could be off with nothing asked or carried.  No row where
+    // the framing over all the loop's places (now) is the same term: the user's clause lowers the same read and asserts that
+    void site_read_framings(const Expr* atom, const E& prior, std::vector<Framing>& out)
+    {
+        for (const SiteRead& x : site_reads_)
+        {
+            if (x.atom != atom || same_expr(x.held, inv_framing_any(x.read)))
+            {
+                continue;
+            }
+            low::Meta m;
+            m.category = "permission";
+            m.loc = x.read.loc.known() ? x.read.loc : atom->loc;
+            m.message = "this loop invariant reads " + quoted(x.read.text, "an object") + " for `" + atom->c_text +
+                        "`, which the loop does not hold before that atom";
+            // these atoms are read before every block site (`resolve_written`), wherever they stand
+            if (atom->atom != AtomKind::OwnsBlock)
+            {
+                m.message += " (`owns`, `reads` and `live` are read before every `owns_block`)";
+            }
+            out.push_back(Framing {framing_condition(x.read, prior, x.held), std::move(m)});
+        }
+    }
+
     // The pointers of the written atoms, once the loop's places are known (decision 0045 item 12): an atom that loads is read in the invariant through the loop's places and
     // the earlier written atoms (chains framed by their `acc`s); the guards the same when they read the heap.  Each entry then gets its leaf `Ref`, and the body's ghost.
     void resolve_written(std::vector<WAtom>& w, const std::vector<Place>& places)
@@ -35967,6 +36256,10 @@ private:
             if (a.first)
             {
                 const Expr& qa {*a.atom->a};
+                const bool user {synth_atoms_.count(a.atom) == 0U && synth_closure_atoms_.count(a.atom) == 0U};
+                const SiteScope seen(*this, user);
+                std::vector<InvRead> ptr_reads;
+                E gall; // the atom's guards, over what the site reads
                 if (a.loads)
                 {
                     CtxSave save(*this);
@@ -35976,6 +36269,7 @@ private:
                     inv_what_ = "invariant";
                     Full scratch;
                     slot = lower(qa, body_env(), nullptr, {}, scratch).e;
+                    ptr_reads = std::move(inv_reads_);
                     inv_reads_.clear();
                 }
                 else if (qa.kind == Expr::Kind::Local && qa.var != nullptr)
@@ -36004,15 +36298,28 @@ private:
                     for (const AtomGuard& x : a.guards)
                     {
                         Full scratch;
+                        const size_t from {inv_reads_.size()};
                         const LV v {lower(*x.cond, body_env(), nullptr, {}, scratch)};
+                        site_reads_under(inv_reads_, from, g);
                         g = low::and_(g, x.holds ? v.e : low::not_(v.e));
+                    }
+                    if (user)
+                    {
+                        keep_site_reads(a.atom, inv_reads_);
                     }
                     inv_reads_.clear();
                     slot_g = g;
+                    gall = g;
                 }
                 else
                 {
                     slot_g = site_guard(site, body_env());
+                    gall = slot_g;
+                }
+                if (user)
+                {
+                    site_reads_under(ptr_reads, 0U, gall);
+                    keep_site_reads(a.atom, ptr_reads);
                 }
             }
             a.lq = slot;
@@ -36808,6 +37115,7 @@ private:
         owner_loop_sites(
             s, declared,
             bsites); // decision 0054 items 5 and 6 (Loops): owners in memory the loop uses are carried like a written site
+        order_written_through_sites(bsites);
         // decision 0056 item 5: the ghost `hs` of each leaf `main` reaches only by type, `held` and the cell has a permission, taken before the entry rows
         hs_ghost_.clear();
         for (const AtomSite& bs : bsites)
@@ -37432,6 +37740,7 @@ private:
             hbstmts.clear();
         }
         std::vector<WAtom> wats {written_atoms(s, loop_number, assigned, declared, writes)}; // decision 0040 item 5
+        site_reads_.clear();
         resolve_written(wats, places);
         // decision 0064 item 15 (Part D, step B): the array parts of the written `owns` atoms
         std::vector<WArr> wars {std::move(wars_)};
@@ -38473,6 +38782,7 @@ private:
 
         // Decision 0054 item 4: the written `owns_block` sites: their carriers' clauses and rows, and the case splits
         std::vector<Place> block_places;
+        order_read_through_sites(bsites, loop_number, owners, inv_all, s, writes);
         std::vector<WBlock> wbs {resolve_blocks(bsites, loop_number, owners, inv_all, s, writes, block_places)};
         inv_all.insert(inv_all.end(), block_places.begin(), block_places.end());
         std::vector<FlagSnap> flag_snaps;
@@ -38626,8 +38936,19 @@ private:
                 cf_ = fn_.f;
                 inv_reads_.clear();
                 inv_what_ = "invariant";
+                inv_atoms_met_.clear();
                 v = lower(*c.expr, body_env(), nullptr, {}, full);
             }
+            for (const Expr* atom : inv_atoms_met_)
+            {
+                site_read_framings(atom, prior, framings);
+                std::erase_if(site_reads_,
+                              [&](const SiteRead& x)
+                              {
+                                  return x.atom == atom;
+                              });
+            }
+            inv_atoms_met_.clear();
             for (const InvRead& r : inv_reads_)
             {
                 framings.push_back(Framing {framing_condition(r, prior), inv_framing_meta(r, c, "invariant")});
@@ -38657,6 +38978,17 @@ private:
             inv.checks.push_back(low::Check {"invariant.not.preserved", std::move(kept)});
             w.invariants.push_back(std::move(inv));
             prior = low::and_(prior, v.e);
+        }
+        // an atom that no clause's lowering met (none is known): its rows stand all the same, with nothing before them (fail closed)
+        while (!site_reads_.empty())
+        {
+            const Expr* atom {site_reads_.front().atom};
+            site_read_framings(atom, E {}, framings);
+            std::erase_if(site_reads_,
+                          [&](const SiteRead& x)
+                          {
+                              return x.atom == atom;
+                          });
         }
         if (kept != nullptr)
         {
@@ -38868,6 +39200,10 @@ private:
         for (const Framing& f : framings)
         {
             emit_assert(entry, f.cond, f.meta);
+        }
+        if (loop_carries_groups(s) && may_have_kept_share(*fn_.f))
+        {
+            held_group_loop_rows(loop_at, entry);
         }
         entry.insert(entry.begin(), lbstmts.begin(), lbstmts.end());
         entry.insert(entry.begin(), hbstmts.begin(), hbstmts.end());
@@ -39226,6 +39562,10 @@ private:
         {
             emit_assert(w.then_body, f.cond, f.meta); // also when the loop has no place: the read is then unframed
         }
+        if (loop_carries_groups(s) && may_have_kept_share(*fn_.f))
+        {
+            held_group_loop_rows(s.body != nullptr && s.body->end_loc.known() ? s.body->end_loc : loop_at, w.then_body);
+        }
         out.push_back(std::move(w));
         for (const low::LStmt& st : wsplits)
         {
@@ -39245,10 +39585,18 @@ private:
         }
         // A `break` may leave the loop without a permission the entry snapshots say the loop held (a callee kept the cell), so after a loop with a `break` the
         // chains of the written sites' splits are read only where the current permission is there (a split is a no-op: leaving it out is sound).  The guards cost
-        // Silicon a branch on each permission, so a loop without a `break` keeps the plain splits.
+        // Silicon a branch on each permission, so a loop without a `break` keeps the plain splits.  Record 0087 item 2: in a loop with a site written through an
+        // address-taken owner, every exit that skips the back edge (a `break`, a `goto` out of the loop, the exit of a `do` loop or of a loop tested at the top of its
+        // body) leaves with the head's state, so the splits are read-guarded after each of them.
+        const bool exit_guarded {breaks.count(s.jump_id) != 0U || (std::any_of(wbs.begin(), wbs.end(),
+                                                                               [](const WBlock& wb)
+                                                                               {
+                                                                                   return wb.written_through;
+                                                                               }) &&
+                                                                   (is_do || top_test || leaves_by_goto(s)))};
         for (const low::LStmt& st : bsplits_post)
         {
-            out.push_back(breaks.count(s.jump_id) != 0U ? read_guarded_split(st) : st);
+            out.push_back(exit_guarded ? read_guarded_split(st) : st);
         }
         for (low::LStmt& st : splits)
         {
@@ -39282,6 +39630,19 @@ private:
         {
             field_reads(x, out);
         }
+    }
+    // Whether the loop is left by a `goto` to a label outside it.
+    static bool leaves_by_goto(const Stmt& loop)
+    {
+        bool has_return {false};
+        std::set<int> gotos;
+        std::set<int> labels;
+        exits_of(loop.body, has_return, gotos, labels);
+        return std::any_of(gotos.begin(), gotos.end(),
+                           [&](int g)
+                           {
+                               return labels.count(g) == 0U;
+                           });
     }
     // `if (perm(r.f) > none && ... && split) { }`: a case split whose term reads the heap is evaluated only where every field it reads is held.
     low::LStmt read_guarded_split(const low::LStmt& st)
@@ -39868,6 +40229,204 @@ private:
         }
         return nullptr;
     }
+    // Record 0087 item 4: the address-taken `owning` local `v` through which the user's site `s` is written (`v->data`, `Deref(MemberAddr(Local v))`), or null.
+    const Var* site_written_through(const AtomSite& s) const
+    {
+        const Expr* a {s.atom != nullptr && synth_atoms_.count(s.atom) == 0U ? s.atom->a : nullptr};
+        if (a == nullptr || a->kind != Expr::Kind::Deref || a->a == nullptr || a->a->kind != Expr::Kind::MemberAddr)
+        {
+            return nullptr;
+        }
+        const Expr* base {a->a->a};
+        if (base == nullptr || base->kind != Expr::Kind::Local || base->var == nullptr || !base->var->owning ||
+            !base->var->address_taken)
+        {
+            return nullptr;
+        }
+        return base->var;
+    }
+    // Record 0087 item 4: such an owner's own site resolves before the user's sites written through the owner, so that its cells are places where they read the pointer.
+    // The user's sites stand before the synthetic ones; the order of every other loop stays.
+    void order_written_through_sites(std::vector<AtomSite>& sites)
+    {
+        for (size_t i {0U}; i < sites.size(); ++i)
+        {
+            const Var* v {site_cell_var(sites[i])};
+            if (v == nullptr || synth_atoms_.count(sites[i].atom) == 0U)
+            {
+                continue;
+            }
+            const auto own {sites.begin() + static_cast<std::ptrdiff_t>(i)};
+            const auto first {std::find_if(sites.begin(), own,
+                                           [&](const AtomSite& w)
+                                           {
+                                               return site_written_through(w) == v;
+                                           })};
+            if (first != own)
+            {
+                written_through_atoms_.insert(sites[i].atom);
+                const auto at {static_cast<size_t>(first - sites.begin())};
+                std::rotate(first, own, own + 1);
+                wait_for_owner(sites, at);
+            }
+        }
+    }
+    // ---- an owner's own site before the atom that reads through the owner (record 0087 item 7) ----
+
+    // The owner whose value `v` is: an address-taken local, a global, or an owning leaf of a struct local or a struct global
+    OwnerRef owner_of_value(const Expr* v) const
+    {
+        if (v->kind == Expr::Kind::Local && v->var != nullptr && v->var->address_taken)
+        {
+            return OwnerRef {v->var};
+        }
+        if (v->kind != Expr::Kind::Deref || v->a == nullptr)
+        {
+            return {};
+        }
+        if (v->a->kind == Expr::Kind::GlobalAddr && v->a->global != nullptr)
+        {
+            return OwnerRef {v->a->global};
+        }
+        if (v->a->kind == Expr::Kind::AddrOf && v->a->var != nullptr)
+        {
+            return OwnerRef {v->a->var};
+        }
+        return v->a->kind == Expr::Kind::MemberAddr ? tracked_owner_at(v->a, {}) : OwnerRef {};
+    }
+    // The owners whose pointee `e` reads or names a member of; in `loaded`, the pointer type of a member read whose base was loaded through a pointer that names no owner (`(*pw)->m`)
+    void owners_read_through(const Expr* e, std::vector<OwnerRef>& out, std::vector<Type>& loaded) const
+    {
+        if (e == nullptr)
+        {
+            return;
+        }
+        if (e->kind == Expr::Kind::MemberAddr && e->a != nullptr)
+        {
+            if (const OwnerRef o {owner_of_value(e->a)}; o.var != nullptr || o.global != nullptr)
+            {
+                out.push_back(o);
+            }
+            else if (e->a->kind == Expr::Kind::Deref)
+            {
+                loaded.push_back(e->a->type);
+            }
+        }
+        owners_read_through(e->a, out, loaded);
+        owners_read_through(e->b, out, loaded);
+        owners_read_through(e->c, out, loaded);
+        for (const Expr* a : e->args)
+        {
+            owners_read_through(a, out, loaded);
+        }
+    }
+    // Whether `s` reads through `o`, an owner of type `type`: by its own name, or through a pointer that may hold its address (only a global or an address-taken variable has one)
+    bool site_reads_through(const AtomSite& s, const OwnerRef& o, const Type& type) const
+    {
+        std::vector<OwnerRef> through;
+        std::vector<Type> loaded;
+        owners_read_through(s.atom->a, through, loaded);
+        for (const AtomGuard& g : s.guards)
+        {
+            owners_read_through(g.cond, through, loaded);
+        }
+        if (std::find(through.begin(), through.end(), o) != through.end())
+        {
+            return true;
+        }
+        const bool aliased {o.global != nullptr || (o.var != nullptr && o.var->address_taken)};
+        return aliased && std::find(loaded.begin(), loaded.end(), type) != loaded.end();
+    }
+    // Record 0087 item 7: once an owner's site has moved to `own`, the ghosts and splits of every user's atom behind it come after that site's entry rows: not only of the atoms that
+    // read through the owner, but also of one that reads the cells of such an atom, whose ghosts are assigned only there
+    void wait_for_owner(const std::vector<AtomSite>& sites, size_t own)
+    {
+        for (size_t k {own + 1U}; k < sites.size(); ++k)
+        {
+            if (synth_atoms_.count(sites[k].atom) == 0U && synth_closure_atoms_.count(sites[k].atom) == 0U)
+            {
+                moved_before_.insert(sites[k].atom);
+            }
+        }
+    }
+    // Record 0087 item 7: an owner's cells are places only from its own site on.  Where a user's atom reads through an owner whose own synthetic site comes later, and the read is one the
+    // sites' order leaves unframed (a trial resolution asks), the owner's site goes before the atom.  A loop with no such read keeps its order.  What no order gives (two sites that each read
+    // through the other's owner; an `owns` or `reads` atom, resolved before every site) stays the `permission` error
+    void order_read_through_sites(std::vector<AtomSite>& sites, int loop_number, const std::vector<LoopOwner>& owners,
+                                  const std::vector<Place>& places, const Stmt& loop, const LoopWrites& writes)
+    {
+        const auto user = [&](const AtomSite& s)
+        {
+            return synth_atoms_.count(s.atom) == 0U && synth_closure_atoms_.count(s.atom) == 0U;
+        };
+        // the owner of the site, if it is an owner's own synthetic one
+        const auto own = [&](const AtomSite& s)
+        {
+            if (synth_atoms_.count(s.atom) == 0U || synth_closure_atoms_.count(s.atom) != 0U || s.atom->a == nullptr)
+            {
+                return OwnerRef {};
+            }
+            return owner_of_value(s.atom->a);
+        };
+        const auto wanted = [&](size_t i, size_t j)
+        {
+            const OwnerRef o {own(sites[j])};
+            return (o.var != nullptr || o.global != nullptr) && site_reads_through(sites[i], o, sites[j].atom->a->type);
+        };
+        bool candidate {false};
+        for (size_t i {0U}; i < sites.size(); ++i)
+        {
+            for (size_t j {i + 1U}; user(sites[i]) && j < sites.size(); ++j)
+            {
+                candidate = candidate || wanted(i, j);
+            }
+        }
+        if (!candidate)
+        {
+            return;
+        }
+        const size_t snapshots {fn_.snapshots.size()};
+        const size_t reads {site_reads_.size()};
+        std::vector<Place> block_places;
+        resolve_blocks(sites, loop_number, owners, places, loop, writes, block_places);
+        std::vector<Place> all {places};
+        all.insert(all.end(), block_places.begin(), block_places.end());
+        std::set<const Expr*> unframed;
+        {
+            const SiteScope seen(*this, true);
+            const std::vector<Place>* saved {inv_places_};
+            inv_places_ = &all;
+            for (size_t k {reads}; k < site_reads_.size(); ++k)
+            {
+                if (!same_expr(site_reads_[k].held, inv_framing_any(site_reads_[k].read)))
+                {
+                    unframed.insert(site_reads_[k].atom);
+                }
+            }
+            inv_places_ = saved;
+        }
+        site_reads_.erase(site_reads_.begin() + static_cast<std::ptrdiff_t>(reads), site_reads_.end());
+        fn_.snapshots.erase(fn_.snapshots.begin() + static_cast<std::ptrdiff_t>(snapshots), fn_.snapshots.end());
+        for (size_t i {0U}; i < sites.size(); ++i)
+        {
+            if (!user(sites[i]) || unframed.count(sites[i].atom) == 0U)
+            {
+                continue;
+            }
+            for (size_t j {i + 1U}; j < sites.size(); ++j)
+            {
+                if (wanted(i, j))
+                {
+                    const auto at {sites.begin() + static_cast<std::ptrdiff_t>(j)};
+                    std::rotate(sites.begin() + static_cast<std::ptrdiff_t>(i), at, at + 1);
+                    wait_for_owner(sites, i);
+                    // (the user's atom is one further on)
+                    ++i;
+                }
+            }
+        }
+    }
+
     // The globals a loop uses: those its statements name and those a callee in it names in its contract.
     std::set<int> loop_global_uses(const Stmt& s)
     {
@@ -40441,6 +41000,8 @@ private:
     }
     std::set<const Expr*> synth_atoms_;         // the atoms of those synthetic sites
     std::set<const Expr*> synth_closure_atoms_; // those of them that close over an owner's owning fields (make_closure)
+    // those that are an address-taken owner's own site with a user's site written through the owner (record 0087 item 4)
+    std::set<const Expr*> written_through_atoms_;
     std::set<const Expr*>
         hs_atoms_; // those of them of a leaf of a global that `main` reaches only by type: the site's guard stands under the ghost `hs` (decision 0056 item 5)
     std::map<const Expr*, std::string> hs_ghost_; // the loop being lowered: the `hs` ghost of each such atom
@@ -40548,6 +41109,7 @@ private:
             b.vlibc = site.atom->vlibc_block;
             b.loads = reads_heap(qa);
             b.unflagged = synth_atoms_.count(site.atom) != 0U;
+            b.written_through = written_through_atoms_.count(site.atom) != 0U;
             if (qa.kind == Expr::Kind::Local && qa.var != nullptr)
             {
                 b.var = qa.var;
@@ -40556,6 +41118,10 @@ private:
                     b.merged = b.merged || (lo.merged && lo.owner.var == qa.var);
                 }
             }
+            const bool user {synth_atoms_.count(site.atom) == 0U && synth_closure_atoms_.count(site.atom) == 0U};
+            const SiteScope seen(*this, user);
+            std::vector<InvRead> ptr_reads;
+            E gall; // the atom's guards, over what the site reads
             if (b.loads)
             {
                 CtxSave save(*this);
@@ -40565,6 +41131,7 @@ private:
                 inv_what_ = "invariant";
                 Full scratch;
                 b.p = lower(qa, body_env(), nullptr, {}, scratch).e;
+                ptr_reads = std::move(inv_reads_);
                 inv_reads_.clear();
             }
             else if (b.var != nullptr)
@@ -40590,15 +41157,28 @@ private:
                 for (const AtomGuard& x : site.guards)
                 {
                     Full scratch;
+                    const size_t from {inv_reads_.size()};
                     const LV v {lower(*x.cond, body_env(), nullptr, {}, scratch)};
+                    site_reads_under(inv_reads_, from, g);
                     g = low::and_(g, x.holds ? v.e : low::not_(v.e));
+                }
+                if (user)
+                {
+                    keep_site_reads(site.atom, inv_reads_);
                 }
                 inv_reads_.clear();
                 b.g = g;
+                gall = g;
             }
             else
             {
                 b.g = site_guard(site, body_env());
+                gall = b.g;
+            }
+            if (user)
+            {
+                site_reads_under(ptr_reads, 0U, gall);
+                keep_site_reads(site.atom, ptr_reads);
             }
             if (b.loads && synth_closure_atoms_.count(site.atom) != 0U && qa.kind == Expr::Kind::Deref &&
                 qa.a != nullptr && site.guards.size() >= 2U)
@@ -40665,19 +41245,23 @@ private:
             {
                 b.qb = b.p;
             }
-            if (!b.merged && b.pt.pointee != nullptr && b.pt.pointee->is_struct() &&
-                b.pt.pointee->struct_type != nullptr && has_owning_leaf(*b.pt.pointee->struct_type) &&
-                !site_pointer_written(b, writes))
+            const bool placed {!b.merged && b.pt.pointee != nullptr && b.pt.pointee->is_struct() &&
+                               b.pt.pointee->struct_type != nullptr && has_owning_leaf(*b.pt.pointee->struct_type)};
+            const bool moves {placed && site_pointer_written(b, writes)};
+            // (record 0087 item 2: an owner that a written site reads through has places although the loop may write its pointer, under ghosts that the loop carries)
+            if (placed && (!moves || b.written_through))
             {
                 // decision 0056 item 6: the cells of the block are places held whole where the site stood at the loop's entry (a pointer the loop does not write is the
                 // same there: `eog ==> on && p == epg` is invariant); the ones the loop does not write keep their entry value, which a deeper site needs to know its
                 // pointer is the one it began with
-                b.epg = "epb_" + std::to_string(out.size()) + "__" + std::to_string(loop_number);
-                b.eog = "eob_" + std::to_string(out.size()) + "__" + std::to_string(loop_number);
-                fn_.snapshots.push_back(low::LVar {b.epg, low::LType::Ref});
-                fn_.snapshots.push_back(low::LVar {b.eog, low::LType::Bool});
+                std::string& pg {moves ? b.lpb : b.epg};
+                std::string& og {moves ? b.lob : b.eog};
+                pg = (moves ? "lpb_" : "epb_") + std::to_string(out.size()) + "__" + std::to_string(loop_number);
+                og = (moves ? "lob_" : "eob_") + std::to_string(out.size()) + "__" + std::to_string(loop_number);
+                fn_.snapshots.push_back(low::LVar {pg, low::LType::Ref});
+                fn_.snapshots.push_back(low::LVar {og, low::LType::Bool});
                 size_t ci {0U};
-                for (const Cell& c : block_cells(low::var(b.epg), b.pt, b.text, true))
+                for (const Cell& c : block_cells(low::var(pg), b.pt, b.text, true))
                 {
                     Place op;
                     op.recv = c.recv;
@@ -40685,11 +41269,12 @@ private:
                     op.value = true;
                     op.suffix = cell_suffix(c.type);
                     op.label = c.text;
-                    op.wg = low::var(b.eog);
+                    op.wg = low::var(og);
                     chain_places.push_back(op);
                     block_places.push_back(std::move(op));
                     // a cell is written by a store by name or through a pointer of its type, or by a callee whose atoms reach cells of that type (the reach rules)
-                    if (writes.fields.count(cell_suffix(c.type)) == 0U && !loop_calls_reach_cells_of(loop, c.type))
+                    if (!moves && writes.fields.count(cell_suffix(c.type)) == 0U &&
+                        !loop_calls_reach_cells_of(loop, c.type))
                     {
                         const std::string nm {"vsb_" + std::to_string(out.size()) + "_" + std::to_string(ci) + "__" +
                                               std::to_string(loop_number)};
@@ -40784,17 +41369,36 @@ private:
         }
         return r;
     }
-    // Whether site `j` is a closure site whose pointer is read through the block cells of an earlier site that is not merged with an owner (decision 0056 items 6 and 7).
+    // Whether site `j` is a closure site whose pointer is read through the block cells of an earlier site that is not merged with an owner (decision 0056 items 6 and 7),
+    // or a user's site written through an address-taken owner whose own site is earlier (record 0087 item 2: known by the variable, not by the two lowered pointers).
     bool wblock_dependent(const std::vector<WBlock>& wbs, size_t j)
     {
         const WBlock& b {wbs[j]};
-        if (!b.loads || b.merged || b.site == nullptr || synth_closure_atoms_.count(b.site->atom) == 0U)
+        // record 0087 item 7: what reads through an owner whose site was moved before it comes after the entry rows of that site, whatever it loads
+        if (b.site != nullptr && moved_before_.count(b.site->atom) != 0U)
+        {
+            for (size_t k {0U}; k < j; ++k)
+            {
+                if (!wbs[k].merged && wbs[k].has_places())
+                {
+                    return true;
+                }
+            }
+        }
+        if (!b.loads || b.merged || b.site == nullptr)
         {
             return false;
         }
+        const bool closure {synth_closure_atoms_.count(b.site->atom) != 0U};
+        const Var* through {site_written_through(*b.site)};
         for (size_t k {0U}; k < j; ++k)
         {
-            if (!wbs[k].merged && !wbs[k].epg.empty())
+            if (wbs[k].merged)
+            {
+                continue;
+            }
+            if ((closure && wbs[k].has_places()) ||
+                (through != nullptr && wbs[k].written_through && site_cell_var(*wbs[k].site) == through))
             {
                 return true;
             }
@@ -40836,12 +41440,12 @@ private:
             // under the site's own condition (the pointer is read there)
             assign_guarded(out, wblock_on(b, {}), b.apg, b.p);
         }
-        if (b.epg.empty())
+        if (!b.has_places())
         {
             return;
         }
-        assign(out, b.epg, b.p);
-        assign(out, b.eog, wblock_on(b, {}));
+        assign(out, b.epg.empty() ? b.lpb : b.epg, b.p);
+        assign(out, b.epg.empty() ? b.lob : b.eog, wblock_on(b, {}));
     }
     void wblock_ghost_values(const WBlock& b, std::vector<low::LStmt>& out)
     {
@@ -40958,6 +41562,13 @@ private:
                 // decision 0056 item 6: where the site stood at the entry it stands, with the pointer it began with (the places of its cells name that pointer)
                 out.push_back(auto_invariant(
                     low::implies(low::var(b.eog), low::and_(on, low::bin(BinOp::Eq, b.p, low::var(b.epg)))), loc));
+            }
+            if (!b.lpb.empty())
+            {
+                // record 0087 item 2: the carried ghosts are the site's guard and pointer at every head (the places of its cells name them)
+                out.push_back(auto_invariant(low::bin(BinOp::Eq, low::var(b.lob), on), loc));
+                out.push_back(
+                    auto_invariant(low::implies(low::var(b.lob), low::bin(BinOp::Eq, b.p, low::var(b.lpb))), loc));
             }
             out.push_back(
                 auto_invariant(low::implies(on, low::and_(low::acc(tok_slot(b.p), "tok"),
@@ -41206,6 +41817,12 @@ private:
                                  " holding something other than what it began with"));
                 }
             }
+            if (back && !b.lpb.empty())
+            {
+                // record 0087 item 2: after the site's rows the carried ghosts take the guard and the pointer the next head begins with
+                assign(out, b.lpb, b.p);
+                assign(out, b.lob, wblock_on(b, {}));
+            }
             if (back && b.apg_moves)
             {
                 // decision 0064 item 15 (Part D, a written pointer): the site's rows above checked the block at the pointer the body ends with; the ghost the quantified permissions name takes it
@@ -41350,7 +41967,8 @@ private:
             const bool dependent {wblock_dependent(wbs, j)};
             for (size_t k {0U}; k < j; ++k)
             {
-                if (dependent && !wbs[k].merged && !wbs[k].epg.empty())
+                if (dependent && synth_closure_atoms_.count(b.site->atom) != 0U && !wbs[k].merged &&
+                    wbs[k].has_places())
                 {
                     continue; // (the closure is read through that site's cells, and its block is distinct from it by the pair rows: the splits cost Silicon a path each)
                 }

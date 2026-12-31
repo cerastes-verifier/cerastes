@@ -232,7 +232,9 @@ verifier; three rows rest on inference, which S41 (0) checks):
      `owns_block(v->data)` is rejected (`unsupported_expression`: a block site names a pointer parameter or a place
      reached through loads), while the spelling `(*pv)->data` is `permission` ("this loop invariant reads `(*pv)->data`,
      which this loop does not hold"). So that pin stays a pinned false alarm, unrenamed, as the plan provides for a
-     twin that does not verify; it goes to the handoff's questions.
+     twin that does not verify; it goes to the handoff's questions. **Since record 0087 item 4 the written
+     `owns_block(v->data)` is admitted there,** and the program with it verifies (`owning_field_loop_taken_replace.c`);
+     the pin has no invariant and stays.
    - `renew` takes `owns(**pp)` and returns only `owns(*pp)`, so its contract consumes the structure's cells: the
      caller cannot free `v->data` afterwards, and a second call cannot be made. S41 (0) run 7 confirms it (two
      straight-line calls: `permission` at the second, "needs to own `**pp`"), so that pin is an ordinary must-fail,

@@ -1,0 +1,33 @@
+# F3: loops over a chain of owning members (record 0087 items 1 and 2)
+
+## After session 2 (2026-12-30): F3 is M8's (question 2312). What follows below this section is session 1's text.
+
+- `f3b-src-tests.patch` (on `288adb303d`; code, self-test cases, 86 tests, the two flips) is the last build: B9 repaired with every write above the member counted, null too, and callee uses dropped (`il-analyst-O6-report-1.md`). `f3-docs-merged.patch`: its texts, in the documents of that day.
+- **Why it is out:** its one audit (`auditor-report-12-f3b.md`) found B10, twelve right programs with running code that verify today and get a false `leak` or `check`. The walk of item 2 held. Programs: `programs/O7/`; the analyst's: `programs/O6b/`.
+- **A sixth build would need three changes, not two** (by reading): `written` also asks the base's broad test, and `apg_moves` is that test alone (B10); a user's site waits behind a site whose places are new (p1, p1c, p1d: exit 3 where the base says exit 1); and one class has not been searched: a user's guard that turns false while the pointer never moves, under the new entry ghosts. The first gives up most of 2303 (a).
+- **Better than a sixth build:** `internal/notes/m8.md`, "From S21", the first entry.
+
+**State.** Not committed. `f3-src-tests.patch` (code, self-test cases, 86 tests, the two flips) and `f3-docs.patch` (record 0087 items 1 and 2 as the audits left them, record 0056, encoding.md, the page, the notes) were cut on 2026-12-30. The first applies on S21's last code commit, `288adb303d` (`git apply --index`). The second is the difference between two old states of the documents: read it and write the texts by hand (record 0087, encoding.md and m8.md have changed since). `f3-full-on-base.patch` is the whole state of that day (Commit 1, F3 and the first F4) against `1a51161637`: it applies there, for a comparison.
+**To do by hand after the first patch:** `src/viper/selftest.cpp` must include `selftest_cases123.inc`; and that file still holds five cases of the first F4 (`lown_flag_by_name`, `lown_flag_callee_alone`, `lown_flag_callee_gives`, `lown_flag_callee_owns`, `lown_flag_pointer`): take them out as long as F4 is not in.
+All 86 tests gave their `expect:` lines in both modes, each run alone when it was written (`test-mutator-5-report-1.md`, `-6-`). The harness run of the whole list was stopped before its end: it has no result. The whole-tree proof of that build was green: no other program's Viper changed, 7516 refusals unchanged. The audits' programs are in `programs/`.
+
+**Why it is not committed.** `../auditor-report-8.md`, B9: ten right programs whose code all runs, which the base verifies, get a false `leak`. In a loop that frees `v->b`, stores a new block into it and then loads `v->b->x`, the load counts as a use of the block that was there at the head.
+
+**The owner's word (question 2308, 2026-12-30: yes to (1)).** F3 may refuse right loops that use the inner member (`a.b->x`) **only in code that never runs**, once an audit confirms that it refuses nothing else that the base verifies. Two tests pin that limit, the Memory page says it, its repair is M8's. Any other right program that the base verifies and the build refuses is still the plan's §2 stop.
+
+**What to do**
+1. Repair B9 in `stmt_member_use` and `expr_member_use` (`src/vir/lower.cpp`): a write that may put something other than null into a pointer of the path **above** the member, before the first load of it, counts as `Stored` (by name, through a pointer, by a callee). `path_cells` and `may_fill_cell` hold the tests. It only leaves more closures out, which is the base's lowering.
+2. Must verify after it: `programs/O6/` d1, d2, d4, d7, d8, d9, h1, h2, h4, d5b (the base verifies them all). Must stay as they are: the 86 tests (`list.txt`), the pins `owning_field_loop_struct_copy_int_false_alarm.c` and `owning_field_loop_owner_replaced_alias_false_alarm.c`, the two pins of 2308 in the patch, `programs/O4`, `O5`, `O5ref`, `O3w`, `O4r`, `q2308` (the reports' tables say what each gives on the base).
+   Test pairs to add: d4 or d8 with a wrong twin.
+3. An audit (Opus) whose main question is again: which right programs does the base verify and the build refuse? Four audits each found a class nobody had thought of (B1 to B4; B5, B6; B7, B8 with e5, e6, a5, h1c; B9). Give it the sentence of 2308 to refute. The shapes not tried yet: a `goto` back, a user's written block site beside the closure, `t = a;` of the whole structure, arrays of structures.
+4. Then the proof, the harness run, the lint, counsel, the commit. The plan's flips: `owning_field_loop_chain_cell_write_false_alarm.c` (long tier) and `owning_field_loop_chain_null_owner_false_alarm.c`.
+**The limit of this work:** one repair and one audit. If that audit finds another right program with running code, F3's two pins stay, its entry goes to M8, and the row closes without them (the owner is told: the plan's acceptance names `chain_null_owner`).
+
+**Think before the repair.** The choice "is the closure taken in?" is a static guess at what the base would have done. The sentence it aims at: a load that runs and reads the member **as the loop's head left it** is refused by the base (`lifetime`), so taking the closure in loses nothing there. Everything that made trouble was a load that reads something else (another pointer, a new block, a value a callee stored) or a null that the head forgot.
+
+**The harness run** (about 45 to 60 minutes here with 2 jobs): a checkout of the commit with `third_party/*` and `build/edg`, `build/tools` linked to the worktree's, the frozen binaries in `build/` and their `env.sh`; then `MEM_ONE=12G tools/memrun python3 tools/rtc.py <checkout> <checkout>/build/env.sh -j 2 $(cat f3/list.txt)`. Most files take 15 to 50 s; on a loaded lane some pass 200 s.
+**The base's build:** `tools/mkwt.sh base-wt 6a648313a2 base` (re-point `W` and `S` in the tools first: `tools/README`).
+
+**The lint** of these forms is `../lint/2L.patch` (with F4's fill flags). Audit OL passed it, but for what came after: `lint_bound_exemptions` and one loosening (a row `assert G ==> (lob && ((A == B) && true))`), `lint-owner-6-report-1.md`: an audit of those is owed.
+
+**Known besides:** the token row of a closure at the end of an iteration has only `assert.failed` in the position map; an `if.failed` there is exit 3 (B8; the known route is closed; the repair is in `src/viper/emit.cpp`). The texts of `f3-docs.patch` that `auditor-report-8.md`, answer 4, calls false for that build are corrected in the record; the page's sentence ("only in code that never runs") is right only after B9's repair.

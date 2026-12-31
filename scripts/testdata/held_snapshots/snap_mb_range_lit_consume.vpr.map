@@ -77,81 +77,88 @@
 105	postcondition.violated	internal	t.c	28	3	internal check: Silicon's own check of the postcondition of `f`
 106	not.wellformed	internal	t.c	28	3	internal check: well-formedness of the contract of `f`
 106	postcondition.violated	internal	t.c	28	3	internal check: Silicon's own check of the postcondition of `f`
-124	assert.failed[insufficient.permission]	permission	t.c	67	3	this loop begins without the permission to every element of `p[0..n)`
-125	assert.failed[insufficient.permission]	permission	t.c	67	3	this loop begins without the permission to every element of `p[0..n)`
-128	invariant.not.established	internal	t.c	67	3	internal check: automatic range invariant of `i`
-128	invariant.not.preserved	internal	t.c	67	3	internal check: automatic range invariant of `i`
-129	invariant.not.established	internal	t.c	67	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
-129	invariant.not.preserved	internal	t.c	67	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
-130	invariant.not.established	internal	t.c	67	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
-130	invariant.not.preserved	internal	t.c	67	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
-131	invariant.not.established	internal	t.c	67	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
-131	invariant.not.preserved	internal	t.c	67	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
-132	invariant.not.established	internal	t.c	67	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
-132	invariant.not.preserved	internal	t.c	67	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
-133	invariant.not.established	internal	t.c	67	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
-133	invariant.not.preserved	internal	t.c	67	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
-134	invariant.not.established	internal	t.c	67	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
-134	invariant.not.preserved	internal	t.c	67	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
-135	invariant.not.established	internal	t.c	67	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
-135	invariant.not.preserved	internal	t.c	67	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
-136	invariant.not.established	internal	t.c	67	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
-136	invariant.not.preserved	internal	t.c	67	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
-137	invariant.not.established	internal	t.c	67	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
-137	invariant.not.preserved	internal	t.c	67	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
-138	invariant.not.established	internal	t.c	67	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
-138	invariant.not.preserved	internal	t.c	67	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
-139	invariant.not.established	internal	t.c	67	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
-139	invariant.not.preserved	internal	t.c	67	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
-140	invariant.not.established	internal	t.c	67	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
-140	invariant.not.preserved	internal	t.c	67	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
-141	invariant.not.established	invariant-entry	t.c	62	3	this loop invariant may not hold on entry
-141	invariant.not.preserved	invariant-preserved	t.c	62	3	this loop invariant may not be preserved by an iteration
-142	invariant.not.established	overflow	t.c	65	3	signed `int` subtraction may overflow
-142	invariant.not.preserved	overflow	t.c	65	3	signed `int` subtraction may overflow
-143	termination.failed	termination	t.c	66	3	the measure of this loop may not decrease, or may not be bounded below by zero
-145	assert.failed	null-dereference	t.c	40	3	dereferences `p`, which may be null
-146	assert.failed	lifetime	t.c	40	3	uses `p` after the object it points to may have ended
-147	assert.failed	out-of-bounds	t.c	40	3	reads an element outside the object `p` points into
-148	assert.failed	permission	t.c	40	3	reads the object the pointer points to without owning it: the object it points to may have ended
-149	assert.failed	uninitialized	t.c	40	3	the object the pointer points to may be read here before it is given a value
-153	assert.failed	permission	t.c	44	3	calls `take`, which needs to read `p[0..n)`, without the permission to read it
-154	assert.failed	permission	t.c	44	3	calls `take`, which needs to read `p[0..n)`, without the permission to read it
-155	assert.failed	permission	t.c	44	3	calls `take`, which needs to read `p[0..n)`, without the permission to read it
-158	assert.failed	permission	t.c	44	3	calls `take`, which needs to read `p[0..n)`, without the permission to read it
-159	assert.failed	permission	t.c	44	3	calls `take`, which needs to read `p[0..n)`, without the permission to read it
-160	assert.failed[insufficient.permission]	permission	t.c	44	3	calls `take`, which needs to read `p[0..n)`, without the permission to read it
-161	assert.failed[insufficient.permission]	permission	t.c	44	3	calls `take`, which needs to read `p[0..n)`, without the permission to read it
-162	assert.failed	uninitialized	t.c	44	3	passes `p` to `take`, whose parameter `p` needs every element of `p[0..n)` to have a value; it may not have one here
-163	assert.failed	permission	t.c	44	3	calls `take`, which needs to read `p[0..n)`, without the permission to read it
-164	assert.failed	permission	t.c	44	3	calls `take`, which needs to read `p[0..n)`, without the permission to read it
-165	assert.failed	lifetime	t.c	42	3	uses `p` after the object it points to may have ended
-166	assert.failed	precondition	t.c	44	3	the precondition of `take` may not hold	t.c:11:this is the requirement of `take`
-167	call.precondition	internal	t.c	44	3	internal check: Silicon's own check of the precondition of `take`
-168	assert.failed	overflow	t.c	48	3	signed `int` addition may overflow
-170	assert.failed	permission	t.c	51	3	an iteration of this loop ends without the permission to `p[0..n)` that it began with
-171	assert.failed[insufficient.permission]	permission	t.c	51	3	an iteration of this loop ends without the permission to `p[0..n)` that it began with
-172	assert.failed[insufficient.permission]	permission	t.c	51	3	an iteration of this loop ends without the permission to `p[0..n)` that it began with
-174	assert.failed	null-dereference	t.c	71	3	dereferences `s`, which may be null
-175	assert.failed	lifetime	t.c	71	3	uses `s` after the object it points to may have ended
-176	assert.failed	out-of-bounds	t.c	71	3	reads `s[0]` outside the object `s` points into
-177	assert.failed	permission	t.c	71	3	reads `s[0]` without owning it: the object it points to may have ended
-178	assert.failed	uninitialized	t.c	71	3	`s[0]` may be read here before it is given a value
-179	assert.failed	check	t.c	74	3	this `check` may not hold
-181	assert.failed[insufficient.permission]	permission	t.c	76	3	`f` does not give back the share of the string literal "x" it holds (record 0075 item 9)
-182	assert.failed[insufficient.permission]	permission	t.c	76	3	`f` does not give back the share of the string literal "x" it holds (record 0075 item 9)
-183	assert.failed	permission	t.c	76	3	`f` does not give back the share of the string literal "x" it holds (record 0075 item 9)
-184	assert.failed[insufficient.permission]	permission	t.c	76	3	returns without the permission to read `p[0..n)` it borrowed	t.c:28:this is the postcondition
-185	assert.failed[insufficient.permission]	permission	t.c	76	3	returns without the permission to read `p[0..n)` it borrowed	t.c:28:this is the postcondition
-186	assert.failed	permission	t.c	76	3	returns without the permission to read `p[0..n)` it borrowed	t.c:28:this is the postcondition
-187	assert.failed	permission	t.c	76	3	returns without the permission to read `p[0..n)` it borrowed	t.c:28:this is the postcondition
-188	assert.failed	permission	t.c	76	3	returns without the permission to read `p[0..n)` it borrowed	t.c:28:this is the postcondition
-189	assert.failed	permission	t.c	76	3	returns without the permission to read `p[0..n)` it borrowed	t.c:28:this is the postcondition
-191	assert.failed	missing-return	t.c	79	3	control may reach the end of `f` without returning a value
-197	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `take (well-formedness)`
-198	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `take (well-formedness)`
-199	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `take (well-formedness)`
-207	not.wellformed	internal	t.c	14	3	internal check: well-formedness of the contract of `f (well-formedness)`
-208	not.wellformed	internal	t.c	14	3	internal check: well-formedness of the contract of `f (well-formedness)`
-209	not.wellformed	internal	t.c	14	3	internal check: well-formedness of the contract of `f (well-formedness)`
-210	not.wellformed	internal	t.c	14	3	internal check: well-formedness of the contract of `f (well-formedness)`
+132	assert.failed	permission	t.c	67	3	this loop begins without the permission to every element of `p[0..n)`
+133	assert.failed[insufficient.permission]	permission	t.c	67	3	this loop begins without the permission to every element of `p[0..n)`
+134	assert.failed[insufficient.permission]	permission	t.c	67	3	this loop begins without the permission to every element of `p[0..n)`
+135	assert.failed[insufficient.permission]	permission	t.c	67	3	the loop needs the share of the string literal "x" that `f` holds, but a callee may have kept part of it (record 0075 item 9)
+136	assert.failed[insufficient.permission]	permission	t.c	67	3	the loop needs the share of the string literal "x" that `f` holds, but a callee may have kept part of it (record 0075 item 9)
+137	assert.failed[insufficient.permission]	permission	t.c	67	3	the loop needs the share of the string literal "x" that `f` holds, but a callee may have kept part of it (record 0075 item 9)
+140	invariant.not.established	internal	t.c	67	3	internal check: automatic range invariant of `i`
+140	invariant.not.preserved	internal	t.c	67	3	internal check: automatic range invariant of `i`
+141	invariant.not.established	internal	t.c	67	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+141	invariant.not.preserved	internal	t.c	67	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+142	invariant.not.established	internal	t.c	67	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+142	invariant.not.preserved	internal	t.c	67	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+143	invariant.not.established	internal	t.c	67	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+143	invariant.not.preserved	internal	t.c	67	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+144	invariant.not.established	internal	t.c	67	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+144	invariant.not.preserved	internal	t.c	67	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+145	invariant.not.established	internal	t.c	67	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+145	invariant.not.preserved	internal	t.c	67	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+146	invariant.not.established	internal	t.c	67	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+146	invariant.not.preserved	internal	t.c	67	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+147	invariant.not.established	internal	t.c	67	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+147	invariant.not.preserved	internal	t.c	67	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+148	invariant.not.established	internal	t.c	67	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+148	invariant.not.preserved	internal	t.c	67	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+149	invariant.not.established	internal	t.c	67	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+149	invariant.not.preserved	internal	t.c	67	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+150	invariant.not.established	internal	t.c	67	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+150	invariant.not.preserved	internal	t.c	67	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+151	invariant.not.established	internal	t.c	67	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+151	invariant.not.preserved	internal	t.c	67	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+152	invariant.not.established	internal	t.c	67	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+152	invariant.not.preserved	internal	t.c	67	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+153	invariant.not.established	invariant-entry	t.c	62	3	this loop invariant may not hold on entry
+153	invariant.not.preserved	invariant-preserved	t.c	62	3	this loop invariant may not be preserved by an iteration
+154	invariant.not.established	overflow	t.c	65	3	signed `int` subtraction may overflow
+154	invariant.not.preserved	overflow	t.c	65	3	signed `int` subtraction may overflow
+155	termination.failed	termination	t.c	66	3	the measure of this loop may not decrease, or may not be bounded below by zero
+157	assert.failed	null-dereference	t.c	40	3	dereferences `p`, which may be null
+158	assert.failed	lifetime	t.c	40	3	uses `p` after the object it points to may have ended
+159	assert.failed	out-of-bounds	t.c	40	3	reads an element outside the object `p` points into
+160	assert.failed	permission	t.c	40	3	reads the object the pointer points to without owning it: the object it points to may have ended
+161	assert.failed	uninitialized	t.c	40	3	the object the pointer points to may be read here before it is given a value
+165	assert.failed	permission	t.c	44	3	calls `take`, which needs to read `p[0..n)`, without the permission to read it
+166	assert.failed	permission	t.c	44	3	calls `take`, which needs to read `p[0..n)`, without the permission to read it
+167	assert.failed	permission	t.c	44	3	calls `take`, which needs to read `p[0..n)`, without the permission to read it
+176	assert.failed	permission	t.c	44	3	calls `take`, which needs to read `p[0..n)`, without the permission to read it
+177	assert.failed	permission	t.c	44	3	calls `take`, which needs to read `p[0..n)`, without the permission to read it
+178	assert.failed[insufficient.permission]	permission	t.c	44	3	calls `take`, which needs to read `p[0..n)`, without the permission to read it
+179	assert.failed[insufficient.permission]	permission	t.c	44	3	calls `take`, which needs to read `p[0..n)`, without the permission to read it
+180	assert.failed	uninitialized	t.c	44	3	passes `p` to `take`, whose parameter `p` needs every element of `p[0..n)` to have a value; it may not have one here
+181	assert.failed	permission	t.c	44	3	calls `take`, which needs to read `p[0..n)`, without the permission to read it
+182	assert.failed	permission	t.c	44	3	calls `take`, which needs to read `p[0..n)`, without the permission to read it
+183	assert.failed	lifetime	t.c	42	3	uses `p` after the object it points to may have ended
+184	assert.failed	precondition	t.c	44	3	the precondition of `take` may not hold	t.c:11:this is the requirement of `take`
+185	call.precondition	internal	t.c	44	3	internal check: Silicon's own check of the precondition of `take`
+186	assert.failed	overflow	t.c	48	3	signed `int` addition may overflow
+188	assert.failed	permission	t.c	51	3	an iteration of this loop ends without the permission to `p[0..n)` that it began with
+189	assert.failed[insufficient.permission]	permission	t.c	51	3	an iteration of this loop ends without the permission to `p[0..n)` that it began with
+190	assert.failed[insufficient.permission]	permission	t.c	51	3	an iteration of this loop ends without the permission to `p[0..n)` that it began with
+191	assert.failed[insufficient.permission]	permission	t.c	51	3	the loop needs the share of the string literal "x" that `f` holds, but a callee may have kept part of it (record 0075 item 9)
+192	assert.failed[insufficient.permission]	permission	t.c	51	3	the loop needs the share of the string literal "x" that `f` holds, but a callee may have kept part of it (record 0075 item 9)
+193	assert.failed[insufficient.permission]	permission	t.c	51	3	the loop needs the share of the string literal "x" that `f` holds, but a callee may have kept part of it (record 0075 item 9)
+195	assert.failed	null-dereference	t.c	71	3	dereferences `s`, which may be null
+196	assert.failed	lifetime	t.c	71	3	uses `s` after the object it points to may have ended
+197	assert.failed	out-of-bounds	t.c	71	3	reads `s[0]` outside the object `s` points into
+198	assert.failed	permission	t.c	71	3	reads `s[0]` without owning it: the object it points to may have ended
+199	assert.failed	uninitialized	t.c	71	3	`s[0]` may be read here before it is given a value
+200	assert.failed	check	t.c	74	3	this `check` may not hold
+202	assert.failed[insufficient.permission]	permission	t.c	76	3	`f` does not give back the share of the string literal "x" it holds (record 0075 item 9)
+203	assert.failed[insufficient.permission]	permission	t.c	76	3	`f` does not give back the share of the string literal "x" it holds (record 0075 item 9)
+204	assert.failed	permission	t.c	76	3	`f` does not give back the share of the string literal "x" it holds (record 0075 item 9)
+205	assert.failed[insufficient.permission]	permission	t.c	76	3	returns without the permission to read `p[0..n)` it borrowed	t.c:28:this is the postcondition
+206	assert.failed[insufficient.permission]	permission	t.c	76	3	returns without the permission to read `p[0..n)` it borrowed	t.c:28:this is the postcondition
+207	assert.failed	permission	t.c	76	3	returns without the permission to read `p[0..n)` it borrowed	t.c:28:this is the postcondition
+208	assert.failed	permission	t.c	76	3	returns without the permission to read `p[0..n)` it borrowed	t.c:28:this is the postcondition
+209	assert.failed	permission	t.c	76	3	returns without the permission to read `p[0..n)` it borrowed	t.c:28:this is the postcondition
+210	assert.failed	permission	t.c	76	3	returns without the permission to read `p[0..n)` it borrowed	t.c:28:this is the postcondition
+212	assert.failed	missing-return	t.c	79	3	control may reach the end of `f` without returning a value
+218	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `take (well-formedness)`
+219	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `take (well-formedness)`
+220	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the contract of `take (well-formedness)`
+228	not.wellformed	internal	t.c	14	3	internal check: well-formedness of the contract of `f (well-formedness)`
+229	not.wellformed	internal	t.c	14	3	internal check: well-formedness of the contract of `f (well-formedness)`
+230	not.wellformed	internal	t.c	14	3	internal check: well-formedness of the contract of `f (well-formedness)`
+231	not.wellformed	internal	t.c	14	3	internal check: well-formedness of the contract of `f (well-formedness)`

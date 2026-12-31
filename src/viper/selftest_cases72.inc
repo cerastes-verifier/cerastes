@@ -427,11 +427,12 @@ void define_mb_cases()
             has(k, "kv_p_p__0__0 := perm(p_p__0.v_int) - ((((block_of(p_p__0) == GB_K__");
         });
 
-    // ---- a local cell, a heap place and a global's place keep their text beside a held group (the narrow predicate `place_beside_groups`) ----
+    // ---- beside a held group a local cell and a global's place keep their text; a heap place subtracts the group's share (record 0087 item 5, the predicate `place_beside_groups`) ----
     // void f() [requires(reads(g)) ensures(reads(g))] { char *s = "x";  [int x = 7; | int *p = malloc(); if (p != NULL) { *p = 5;] int i = 0; int t = 0;
     //   while (i < 3) invariant(0 <= i && i <= 3) decreases(3 - i) { t = [x | *p | g]; i++; }  [free(p); }] check(s[0] == 'x' | K[0] == 1); }
     // `kind`: 0 a cell `x` (an address-taken local), 1 a heap place (`*p` of a pointer from `malloc`), 2 a global `g` with `reads(g)`; `ro`: the read-only global `K` is the held group instead of the literal.
-    // The loop carries the group (it touches memory), and the place's snapshots stay the plain `perm(..)`: no term subtracts a group's share, so no `? (write` appears
+    // The loop carries the group (it touches memory). The cell's and the global's snapshots stay the plain `perm(..)`: no term subtracts a group's share, so no `? (write` appears.
+    // The heap place's liveness snapshot, and its value and flag snapshots where the group's cells have its field, are the plain `perm(..)` less the group's share
     const auto beside_prog = [=](Kit& k, int kind, bool ro)
     {
         Function* ml {kind == 1 ? heap_alloc_view(k, "malloc", k.i32, false) : nullptr};
@@ -495,14 +496,27 @@ void define_mb_cases()
         f->body = k.blkc(std::move(st));
         k.done(f);
     };
-    // the place's liveness snapshot is the plain `perm(..)` (pinned whole, to the end of its line, so the check cannot pass vacuously on a renamed variable), and no subtracted term appears anywhere
+    // the snapshots are pinned whole, to the end of their lines, so the check cannot pass vacuously on a renamed variable: a cell's and a global's liveness snapshot is the plain `perm(..)` and no
+    // subtracted term appears anywhere; a heap place's three permission snapshots are each the text below (beside a literal of `char`s the `int` value and flag have no term)
     const auto beside_check = [=](Kit& k, int kind, bool ro)
     {
         const std::string idx {ro ? "0" : "1"};
-        const std::string line {kind == 0   ? "kl_v_x__" + idx + "__0 := perm(lvloc(block_of(v_x__" + idx + ")).lv)\n"
-                                : kind == 1 ? "kl_h" + idx + "__0 := perm(lvloc(block_of(v_p__" + idx + ")).lv)\n"
-                                            : "kl_GB_g__0__0 := perm(lvloc(block_of(loc(GB_g__0(), 0))).lv)\n"};
-        has(k, line);
+        if (kind == 1)
+        {
+            const std::string p {"v_p__" + idx};
+            const std::string live {"lvloc(block_of(" + p + "))"};
+            const std::string group {ro ? "lvloc(GB_K__0())" : "lvloc(block_of(LIT_1()))"};
+            const std::string cell {ro ? " - ((((block_of(" + p + ") == GB_K__0()) && (0 <= offset_of(" + p +
+                                             "))) && (offset_of(" + p + ") < 2)) ? (write / 2) : none)"
+                                       : std::string {}};
+            has(k, "kl_h" + idx + "__0 := perm(" + live + ".lv) - ((" + live + " == " + group +
+                       ") ? (write / 2) : none)\n");
+            has(k, "kv_h" + idx + "__0 := perm(" + p + ".v_int)" + cell + "\n");
+            has(k, "kd_h" + idx + "__0 := perm(" + p + ".d_int)" + cell + "\n");
+            return;
+        }
+        has(k, kind == 0 ? "kl_v_x__" + idx + "__0 := perm(lvloc(block_of(v_x__" + idx + ")).lv)\n"
+                         : "kl_GB_g__0__0 := perm(lvloc(block_of(loc(GB_g__0(), 0))).lv)\n");
         lacks(k, "? (write");
     };
     lcv("mb_beside_cell_lit",
@@ -519,13 +533,14 @@ void define_mb_cases()
             beside_check(k, 0, true);
         });
     lcv("mb_beside_heap_lit",
-        "a heap place (`*p` of a pointer from `malloc`) read in a loop beside a literal: its snapshots are the plain `perm(..)`",
+        "a heap place (`*p` of a pointer from `malloc`) read in a loop beside a literal: its liveness snapshot subtracts the literal's share; its value and flag snapshots are the plain `perm(..)`",
         [=](Kit& k)
         {
             beside_prog(k, 1, false);
             beside_check(k, 1, false);
         });
-    lcv("mb_beside_heap_ro", "the same beside a read-only global `K`",
+    lcv("mb_beside_heap_ro",
+        "the same beside a read-only global `K`: liveness, value and flag snapshots each subtract `K`'s share",
         [=](Kit& k)
         {
             beside_prog(k, 1, true);

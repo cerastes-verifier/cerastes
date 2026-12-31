@@ -1,0 +1,50 @@
+S21 session 1's tools.  W = the worktree .claude/worktrees/s21, S = W/build/s21/s2.  Refs refs/tmp/s21-s2-*, slice cerastes-s21.slice, build lock W/build/s21/build.lock.
+
+- memrun <cmd...>            every verifier run here goes through it (12 GB for the whole slice; a run 12 GB); a whole runner: MEM_ONE=12G memrun ...
+- stopours.sh [-n] <pid>...  the only way to stop a process (also --match <string>); OURS = W; refuses an empty id and a group with a member outside W
+- watchdog.sh [seconds]      orphaned z3/Silicon of this worktree only; logs S/watchdog.log and S/memory.log
+- mkwt.sh <dir> <rev> <name> worktree S/<dir> of <rev> with its own build, binaries frozen into S/frozen/<name> (README written last: the ready signal)
+- baseline.sh <name> <rev> <regen jobs> [verifier jobs=2]   mkwt, VIR self-test files, regeneration, raw refusal texts and their record into S/<name>
+- proof.sh <name> <checkout> <frozen name> <jobs>   the same over a checkout with a frozen binary into S/<name> (REJ=0: no refusals)
+- ps1.sh <snapshot name> [jobs]   proof.sh of S/<name>-wt with S/frozen/<name>
+- snap.sh <name>             ref refs/tmp/s21-s2-<name> of the working tree
+- rejtexts.py <outdir> <bin-dir> [-j N]   the raw output of every refusal run (from the checkout's directory)
+- rejrecord.py <checkout> <rej-out> <file> [--keep-failures]   the record scripts/rejections.py writes, from those outputs
+- cmpreg.py a b              byte comparison of two trees
+- cmptexts.py a/rej-out b/rej-out   refusal texts, paths normalized
+- cmprefusals.py <base name> <new name>   the two records (tags, lines) and the raw texts
+- shard.py <scripts-dir> <module> <n> <i>   one shard of a lint suite
+- rt.py <env.sh> [--no-twins] <run_tests args>   run_tests.py on a frozen build
+- unlive.py NEW BASE [--list F] | IN.vpr OUT.vpr | --test   this row's inverse tool (record 0087; Part 1 now, Part 2's place is marked in it)
+- unowned.py                 S15's inverse tool (record 0078 item 10), unlive.py's model; not run by this row
+- mutation_lane.sh <lane dir>, mutation_survivors.py <lane dir>, mutation_box_run.sh (in a clang4 container)   the mutation run, resumable
+- lane_verify.sh <file.c> [verify args], lane_silicon.sh <file.vpr> [seconds]   one run on the clang4 lane (see S/LANE.md)
+
+History: copied from internal/pending/s15/s6/tools/ (S15 session 6, after M4.7's and S15's earlier sessions) and re-pointed at S21 session 1's start.
+
+## The proof of a snapshot (plan section 2, "The proof of a tool commit")
+
+S=/home/matt/Documents/cerastes/cerastes/.claude/worktrees/s21/build/s21/s2 ; N=p1 (a name not used before: proof.sh, rejtexts.py and mkwt.sh want it new)
+
+    # 1 the tree under proof: the working tree as a commit (src tests scripts doc internal include), or any commit id
+    c=$($S/tools/snap.sh $N | head -n 1)
+    # 2 its worktree S/$N-wt and frozen binaries S/frozen/$N (about 5 min, 8 jobs, under the build lock)
+    $S/tools/mkwt.sh $N-wt $c $N
+    # 3 VIR self-test files, regeneration (8 jobs, no Silicon), refusal runs (VJ=2: both local verifier runs of the row) and their record
+    setsid nohup $S/tools/proof.sh $N $S/$N-wt $N 8 > $S/proof-$N.out 2>&1 < /dev/null &
+    cat $S/$N/steps.txt                 # ends with ALL; every line rc=0 (the base took 28 min regeneration, 24 min refusals)
+    # 4 the regeneration: byte identical but for the files the inverse gives back; exit 0 and "failed 0"
+    python3 -I $S/tools/unlive.py $S/$N/vpr $S/base/vpr --list $S/$N/restored.txt
+    # 5 refusals: tags, lines and raw texts against the base ("changed 0", "differ 0" but for the part's flips; "only <new>" are new tests)
+    python3 -I $S/tools/cmprefusals.py base $N
+    # 6 the VIR self-test's files, through the same inverse (a case it cannot give back is looked at by name: a new or changed case)
+    python3 -I $S/tools/unlive.py $S/$N/st $S/base/st
+    # 7 the logs: regen.log's missing count, rejtexts.log's exit statuses, rejections.log's "mismatches with the headers: 0"
+
+Shares: all of it here.  Regeneration runs no Silicon (8 jobs).  The refusal runs run the verifier: 2 jobs inside the slice, so no
+analyst runs a verifier here while the step `rejtexts` is missing from steps.txt (REJ=0 before proof.sh leaves refusals out;
+VJ=1 halves the share).  The lane holds no test tree: nothing of the proof runs on clang4.
+At the join the inverse tools are applied one after the other; unlive.py takes its run directly before a `while` (or
+before the loop's kept-walk entry and `label lh_N`) and at the end of its body, so a tool whose rows stand between is
+applied before it.
+Afterwards: git -C W worktree remove --force $S/$N-wt (the frozen binaries have its include/ compiled in: remove both together).

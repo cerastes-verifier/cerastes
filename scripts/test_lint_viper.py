@@ -40542,7 +40542,7 @@ class HeldSnapshotTests(unittest.TestCase):
     FRAGMENT = "less one term per held group the loop carries"
     # the programs whose snapshot lines are of the new form, with the number of such lines
     NEW_FORM = {"mb_entry_lit": 1, "mb_entry_lit_two": 1, "mb_entry_lit_ro": 1, "mb_cell_char_lit": 3, "mb_cell_int_ro": 3, "mb_range_lit": 1, "mb_range_ro": 1, "mb_owns_range_lit": 1, "mb_range_lit_consume": 1,
-                 "real_main_args_loop_literal_callee_keeps": 1, "real_heldgroup_loop_callee_keeps": 1}
+                 "real_main_args_loop_literal_callee_keeps": 1, "real_heldgroup_loop_callee_keeps": 1, "mb_beside_heap_ro": 3}
 
     def problems(self, name, text):
         return lv.lint_vpr(text, self.MAP[name], f"{name}.vpr", f"{name}.vpr.map")
@@ -53991,6 +53991,1536 @@ class QuantifierAuditTests(unittest.TestCase):
         for prior in (f"{stated} ==> {other}", f"{stated} || {other}", f"{stated} ? true : {other}"):
             with self.subTest(prior=prior):
                 self.assertFalse(lv.pf_unguarded_prior(src, d, 9, "res", prior))
+
+
+# the C source of HELD_LOOP_VPR, emitted by the lowering of record 0087 (C23):
+#
+#   #include <cerastes.h>
+#   static const int N = 1;
+#   void keep_int(const int *x) CERASTES_REQUIRES(cerastes_reads(*x)) CERASTES_ENSURES(cerastes_live(x)) { (void)x; }
+#   int f(void)
+#   {
+#     keep_int(&N);
+#     int s = 0;
+#     int i = 0;
+#     CERASTES_INVARIANT(0 <= i && i <= 1)
+#     CERASTES_DECREASES(1 - i)
+#     while (i < N) { s = "a"[0]; i++; }
+#     int j = 0;
+#     CERASTES_INVARIANT(0 <= j && j <= 1)
+#     CERASTES_DECREASES(1 - j)
+#     while (j < 1) { j++; }
+#     return s;
+#   }
+#   int g(void)
+#   {
+#     int s = 0;
+#     int i = 0;
+#     CERASTES_INVARIANT(0 <= i && i <= 1)
+#     CERASTES_DECREASES(1 - i)
+#     while (i < 1) { s = "a"[0]; i++; }
+#     return s;
+#   }
+#   int main(void)
+#   {
+#     keep_int(&N);
+#     int s = 0;
+#     int i = 0;
+#     CERASTES_INVARIANT(0 <= i && i <= 1)
+#     CERASTES_DECREASES(1 - i)
+#     while (i < 1) { s = "a"[0]; i++; }
+#     return 0;
+#   }
+HELD_LOOP_VPR = r'''// cerastes: Viper emitted from VIR (internal/encoding.md); do not edit
+
+// the memory model (decision 0032 item 5, decision 0028 item 2): one value field and one flag field per cell type, the liveness cell
+field v_int: Int
+field d_int: Bool
+field v_schar: Int
+field d_schar: Bool
+field lv: Bool
+
+// cerastes:domain-ok 0028
+domain Block {
+  function loc(b: Block, i: Int): Ref
+  function len(b: Block): Int
+  function block_of(r: Ref): Block
+  function offset_of(r: Ref): Int
+  function member(r: Ref, k: Int): Block
+  function parent_of(b: Block): Ref
+  function index_of(b: Block): Int
+  function lvloc(b: Block): Ref
+  unique function GB_N__0(): Block
+  function LIT_1(): Ref
+  function LIT_2(): Ref
+  function LIT_3(): Ref
+  // cerastes:axiom-ok 0033
+  axiom loc_inv { forall b: Block, i: Int :: { loc(b, i) } block_of(loc(b, i)) == b && offset_of(loc(b, i)) == i }
+  // cerastes:axiom-ok 0034
+  axiom loc_nonnull { forall b: Block, i: Int :: { loc(b, i) } loc(b, i) != null }
+  // cerastes:axiom-ok 0035
+  axiom member_inv { forall r: Ref, k: Int :: { member(r, k) } parent_of(member(r, k)) == r && index_of(member(r, k)) == k }
+  // cerastes:axiom-ok 0036
+  axiom member_lv { forall r: Ref, k: Int :: { lvloc(member(r, k)) } lvloc(member(r, k)) == lvloc(block_of(r)) }
+}
+
+// cerastes:trusted-contract program start: every global and static local holds its initial value with full permission, and its liveness cell (decision 0041 item 4), and every string literal block holds its bytes and liveness cell at the fixed share write / (L + 1) (record 0075 item 8); the pure facts first (a read-only block holds its values at write / 2: record 0075 item 11)
+method program_start()
+  // cerastes:read-only-global GB_N__0
+  ensures (len(GB_N__0()) == 1) && (lvloc(GB_N__0()) == loc(GB_N__0(), (-2)))
+  ensures ((LIT_1() == loc(block_of(LIT_1()), offset_of(LIT_1()))) && (0 <= offset_of(LIT_1()))) && (((offset_of(LIT_1()) + 2) <= len(block_of(LIT_1()))) && (lvloc(block_of(LIT_1())) == loc(block_of(LIT_1()), (-2))))
+  ensures ((LIT_2() == loc(block_of(LIT_2()), offset_of(LIT_2()))) && (0 <= offset_of(LIT_2()))) && (((offset_of(LIT_2()) + 2) <= len(block_of(LIT_2()))) && (lvloc(block_of(LIT_2())) == loc(block_of(LIT_2()), (-2))))
+  ensures ((LIT_3() == loc(block_of(LIT_3()), offset_of(LIT_3()))) && (0 <= offset_of(LIT_3()))) && (((offset_of(LIT_3()) + 2) <= len(block_of(LIT_3()))) && (lvloc(block_of(LIT_3())) == loc(block_of(LIT_3()), (-2))))
+  ensures acc(loc(GB_N__0(), 0).v_int, write / 2)
+  ensures acc(loc(GB_N__0(), 0).d_int, write / 2)
+  ensures loc(GB_N__0(), 0).d_int
+  ensures loc(GB_N__0(), 0).v_int == 1
+  ensures acc(lvloc(GB_N__0()).lv, write / 2)
+  ensures forall k: Int :: { loc(block_of(LIT_1()), k) } ((offset_of(LIT_1()) <= k) && (k < (offset_of(LIT_1()) + 2))) ==> acc(loc(block_of(LIT_1()), k).v_schar, write / 4)
+  ensures forall k: Int :: { loc(block_of(LIT_1()), k) } ((offset_of(LIT_1()) <= k) && (k < (offset_of(LIT_1()) + 2))) ==> acc(loc(block_of(LIT_1()), k).d_schar, write / 4)
+  ensures forall k: Int :: { loc(block_of(LIT_1()), k) } ((offset_of(LIT_1()) <= k) && (k < (offset_of(LIT_1()) + 2))) ==> loc(block_of(LIT_1()), k).d_schar
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 0).v_schar == 97
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 1).v_schar == 0
+  ensures acc(lvloc(block_of(LIT_1())).lv, write / 4)
+  ensures forall k: Int :: { loc(block_of(LIT_2()), k) } ((offset_of(LIT_2()) <= k) && (k < (offset_of(LIT_2()) + 2))) ==> acc(loc(block_of(LIT_2()), k).v_schar, write / 4)
+  ensures forall k: Int :: { loc(block_of(LIT_2()), k) } ((offset_of(LIT_2()) <= k) && (k < (offset_of(LIT_2()) + 2))) ==> acc(loc(block_of(LIT_2()), k).d_schar, write / 4)
+  ensures forall k: Int :: { loc(block_of(LIT_2()), k) } ((offset_of(LIT_2()) <= k) && (k < (offset_of(LIT_2()) + 2))) ==> loc(block_of(LIT_2()), k).d_schar
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 0).v_schar == 97
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 1).v_schar == 0
+  ensures acc(lvloc(block_of(LIT_2())).lv, write / 4)
+  ensures forall k: Int :: { loc(block_of(LIT_3()), k) } ((offset_of(LIT_3()) <= k) && (k < (offset_of(LIT_3()) + 2))) ==> acc(loc(block_of(LIT_3()), k).v_schar, write / 4)
+  ensures forall k: Int :: { loc(block_of(LIT_3()), k) } ((offset_of(LIT_3()) <= k) && (k < (offset_of(LIT_3()) + 2))) ==> acc(loc(block_of(LIT_3()), k).d_schar, write / 4)
+  ensures forall k: Int :: { loc(block_of(LIT_3()), k) } ((offset_of(LIT_3()) <= k) && (k < (offset_of(LIT_3()) + 2))) ==> loc(block_of(LIT_3()), k).d_schar
+  ensures loc(block_of(LIT_3()), offset_of(LIT_3()) + 0).v_schar == 97
+  ensures loc(block_of(LIT_3()), offset_of(LIT_3()) + 1).v_schar == 0
+  ensures acc(lvloc(block_of(LIT_3())).lv, write / 4)
+  decreases _
+
+// C/C++ function `keep_int`
+method f_keep_int__0(p_x__0: Ref, amt_0: Perm) returns (out_0: Perm)
+  requires (len(GB_N__0()) == 1) && (lvloc(GB_N__0()) == loc(GB_N__0(), (-2)))
+  requires (none < amt_0) && (amt_0 < write)
+  requires (p_x__0 == null) || (((p_x__0 == loc(block_of(p_x__0), offset_of(p_x__0))) && (0 <= offset_of(p_x__0))) && (offset_of(p_x__0) <= len(block_of(p_x__0))))
+  requires (((((((p_x__0 != null) && ((p_x__0 == null) || (((p_x__0 == loc(block_of(p_x__0), offset_of(p_x__0))) && (0 <= offset_of(p_x__0))) && (offset_of(p_x__0) <= len(block_of(p_x__0)))))) && (offset_of(p_x__0) < len(block_of(p_x__0)))) && acc(p_x__0.v_int, amt_0)) && acc(p_x__0.d_int, amt_0)) && p_x__0.d_int) && (((-2147483648) <= p_x__0.v_int) && (p_x__0.v_int <= 2147483647))) && acc(lvloc(block_of(p_x__0)).lv, amt_0)
+  ensures (none < out_0) && (out_0 <= write)
+  ensures ((p_x__0 != null) && ((p_x__0 == null) || (((p_x__0 == loc(block_of(p_x__0), offset_of(p_x__0))) && (0 <= offset_of(p_x__0))) && (offset_of(p_x__0) <= len(block_of(p_x__0)))))) && ((none < out_0) && acc(lvloc(block_of(p_x__0)).lv, out_0))
+  decreases
+{
+  var v_x__0: Ref
+  v_x__0 := p_x__0
+  assert (v_x__0 != null) ==> ((perm(lvloc(block_of(v_x__0)).lv) > none) || (lvloc(block_of(v_x__0)) == lvloc(GB_N__0())))
+  out_0 := (perm(lvloc(block_of(p_x__0)).lv) - none) / (0 + 1)
+  if (!((p_x__0 != null) && (out_0 > none))) {
+    assert false
+  }
+  assert (p_x__0 == null) || (((p_x__0 == loc(block_of(p_x__0), offset_of(p_x__0))) && (0 <= offset_of(p_x__0))) && (offset_of(p_x__0) <= len(block_of(p_x__0))))
+  assert perm(lvloc(block_of(p_x__0)).lv) >= out_0
+  label l_end
+}
+
+// C/C++ function `f`
+method f_f__1() returns (res: Int)
+  requires (len(GB_N__0()) == 1) && (lvloc(GB_N__0()) == loc(GB_N__0(), (-2)))
+  requires ((LIT_1() == loc(block_of(LIT_1()), offset_of(LIT_1()))) && (0 <= offset_of(LIT_1()))) && (((offset_of(LIT_1()) + 2) <= len(block_of(LIT_1()))) && (lvloc(block_of(LIT_1())) == loc(block_of(LIT_1()), (-2))))
+  requires acc(loc(GB_N__0(), 0).v_int, write / 2)
+  requires acc(loc(GB_N__0(), 0).d_int, write / 2)
+  requires loc(GB_N__0(), 0).d_int
+  requires loc(GB_N__0(), 0).v_int == 1
+  requires acc(lvloc(GB_N__0()).lv, write / 2)
+  requires forall k: Int :: { loc(block_of(LIT_1()), k) } ((offset_of(LIT_1()) <= k) && (k < (offset_of(LIT_1()) + 2))) ==> acc(loc(block_of(LIT_1()), k).v_schar, write / 4)
+  requires forall k: Int :: { loc(block_of(LIT_1()), k) } ((offset_of(LIT_1()) <= k) && (k < (offset_of(LIT_1()) + 2))) ==> acc(loc(block_of(LIT_1()), k).d_schar, write / 4)
+  requires forall k: Int :: { loc(block_of(LIT_1()), k) } ((offset_of(LIT_1()) <= k) && (k < (offset_of(LIT_1()) + 2))) ==> loc(block_of(LIT_1()), k).d_schar
+  requires loc(block_of(LIT_1()), offset_of(LIT_1()) + 0).v_schar == 97
+  requires loc(block_of(LIT_1()), offset_of(LIT_1()) + 1).v_schar == 0
+  requires acc(lvloc(block_of(LIT_1())).lv, write / 4)
+  ensures ((-2147483648) <= res) && (res <= 2147483647)
+  ensures acc(loc(GB_N__0(), 0).v_int, write / 2)
+  ensures acc(loc(GB_N__0(), 0).d_int, write / 2)
+  ensures loc(GB_N__0(), 0).d_int
+  ensures loc(GB_N__0(), 0).v_int == 1
+  ensures acc(lvloc(GB_N__0()).lv, write / 2)
+  ensures forall k: Int :: { loc(block_of(LIT_1()), k) } ((offset_of(LIT_1()) <= k) && (k < (offset_of(LIT_1()) + 2))) ==> acc(loc(block_of(LIT_1()), k).v_schar, write / 4)
+  ensures forall k: Int :: { loc(block_of(LIT_1()), k) } ((offset_of(LIT_1()) <= k) && (k < (offset_of(LIT_1()) + 2))) ==> acc(loc(block_of(LIT_1()), k).d_schar, write / 4)
+  ensures forall k: Int :: { loc(block_of(LIT_1()), k) } ((offset_of(LIT_1()) <= k) && (k < (offset_of(LIT_1()) + 2))) ==> loc(block_of(LIT_1()), k).d_schar
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 0).v_schar == 97
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 1).v_schar == 0
+  ensures acc(lvloc(block_of(LIT_1())).lv, write / 4)
+  decreases
+{
+  var v_s__0: Int
+  var v_i__1: Int
+  var v_j__2: Int
+  var t__0: Perm
+  var t__1: Perm
+  assert loc(GB_N__0(), 0) != null
+  assert (loc(GB_N__0(), 0) == null) || (((loc(GB_N__0(), 0) == loc(block_of(loc(GB_N__0(), 0)), offset_of(loc(GB_N__0(), 0)))) && (0 <= offset_of(loc(GB_N__0(), 0)))) && (offset_of(loc(GB_N__0(), 0)) <= len(block_of(loc(GB_N__0(), 0)))))
+  assert offset_of(loc(GB_N__0(), 0)) < len(block_of(loc(GB_N__0(), 0)))
+  assert perm(loc(GB_N__0(), 0).v_int) > none
+  assert perm(loc(GB_N__0(), 0).d_int) > none
+  assert loc(GB_N__0(), 0).d_int
+  assert !((loc(GB_N__0(), 0).v_int < (-2147483648)) || (2147483647 < loc(GB_N__0(), 0).v_int))
+  assert perm(lvloc(block_of(loc(GB_N__0(), 0))).lv) > none
+  t__0 := (((perm(loc(GB_N__0(), 0).v_int) < perm(loc(GB_N__0(), 0).d_int)) ? perm(loc(GB_N__0(), 0).v_int) : perm(loc(GB_N__0(), 0).d_int)) < perm(lvloc(block_of(loc(GB_N__0(), 0))).lv)) ? ((perm(loc(GB_N__0(), 0).v_int) < perm(loc(GB_N__0(), 0).d_int)) ? perm(loc(GB_N__0(), 0).v_int) : perm(loc(GB_N__0(), 0).d_int)) : perm(lvloc(block_of(loc(GB_N__0(), 0))).lv)
+  assert none < (((t__0 < (write / 4)) ? t__0 : (write / 4)) / 2)
+  assert (((t__0 < (write / 4)) ? t__0 : (write / 4)) / 2) < write
+  assert perm(loc(GB_N__0(), 0).v_int) >= (((t__0 < (write / 4)) ? t__0 : (write / 4)) / 2)
+  assert perm(loc(GB_N__0(), 0).d_int) >= (((t__0 < (write / 4)) ? t__0 : (write / 4)) / 2)
+  assert perm(lvloc(block_of(loc(GB_N__0(), 0))).lv) >= (((t__0 < (write / 4)) ? t__0 : (write / 4)) / 2)
+  t__1 := f_keep_int__0(loc(GB_N__0(), 0), ((t__0 < (write / 4)) ? t__0 : (write / 4)) / 2)
+  if (lvloc(block_of(loc(GB_N__0(), 0))) == lvloc(block_of(loc(GB_N__0(), 0)))) { }
+  v_s__0 := 0
+  v_i__1 := 0
+  assert acc(loc(GB_N__0(), 0).v_int, write / 2)
+  assert acc(loc(GB_N__0(), 0).d_int, write / 2)
+  assert acc(lvloc(GB_N__0()).lv, write / 2)
+  assert forall k: Int :: { loc(block_of(LIT_1()), k) } ((offset_of(LIT_1()) <= k) && (k < (offset_of(LIT_1()) + 2))) ==> acc(loc(block_of(LIT_1()), k).v_schar, write / 4)
+  assert forall k: Int :: { loc(block_of(LIT_1()), k) } ((offset_of(LIT_1()) <= k) && (k < (offset_of(LIT_1()) + 2))) ==> acc(loc(block_of(LIT_1()), k).d_schar, write / 4)
+  assert acc(lvloc(block_of(LIT_1())).lv, write / 4)
+  assert acc(lvloc(GB_N__0()).lv, write / 2) && acc(lvloc(block_of(LIT_1())).lv, write / 4)
+  while (((v_i__1 < 1) ? 1 : 0) != 0)
+    invariant ((-2147483648) <= v_s__0) && (v_s__0 <= 2147483647)
+    invariant ((-2147483648) <= v_i__1) && (v_i__1 <= 2147483647)
+    invariant acc(loc(GB_N__0(), 0).v_int, write / 2)
+    invariant acc(loc(GB_N__0(), 0).d_int, write / 2)
+    invariant loc(GB_N__0(), 0).d_int
+    invariant loc(GB_N__0(), 0).v_int == 1
+    invariant acc(lvloc(GB_N__0()).lv, write / 2)
+    invariant forall k: Int :: { loc(block_of(LIT_1()), k) } ((offset_of(LIT_1()) <= k) && (k < (offset_of(LIT_1()) + 2))) ==> acc(loc(block_of(LIT_1()), k).v_schar, write / 4)
+    invariant forall k: Int :: { loc(block_of(LIT_1()), k) } ((offset_of(LIT_1()) <= k) && (k < (offset_of(LIT_1()) + 2))) ==> acc(loc(block_of(LIT_1()), k).d_schar, write / 4)
+    invariant forall k: Int :: { loc(block_of(LIT_1()), k) } ((offset_of(LIT_1()) <= k) && (k < (offset_of(LIT_1()) + 2))) ==> loc(block_of(LIT_1()), k).d_schar
+    invariant loc(block_of(LIT_1()), offset_of(LIT_1()) + 0).v_schar == 97
+    invariant loc(block_of(LIT_1()), offset_of(LIT_1()) + 1).v_schar == 0
+    invariant acc(lvloc(block_of(LIT_1())).lv, write / 4)
+    invariant (((((0 <= v_i__1) ? 1 : 0) != 0) && (((v_i__1 <= 1) ? 1 : 0) != 0)) ? 1 : 0) != 0
+    invariant ((((((0 <= v_i__1) ? 1 : 0) != 0) && (((v_i__1 <= 1) ? 1 : 0) != 0)) ? 1 : 0) != 0) ==> (!(((1 - v_i__1) < (-2147483648)) || (2147483647 < (1 - v_i__1))))
+    decreases 1 - v_i__1
+  {
+    assert LIT_1() != null
+    assert !(((offset_of(LIT_1()) + 0) < 0) || (len(block_of(LIT_1())) <= (offset_of(LIT_1()) + 0)))
+    assert perm(loc(block_of(LIT_1()), offset_of(LIT_1()) + 0).v_schar) > none
+    assert loc(block_of(LIT_1()), offset_of(LIT_1()) + 0).d_schar
+    v_s__0 := loc(block_of(LIT_1()), offset_of(LIT_1()) + 0).v_schar
+    assert !(((v_i__1 + 1) < (-2147483648)) || (2147483647 < (v_i__1 + 1)))
+    v_i__1 := v_i__1 + 1
+    assert acc(loc(GB_N__0(), 0).v_int, write / 2)
+    assert acc(loc(GB_N__0(), 0).d_int, write / 2)
+    assert acc(lvloc(GB_N__0()).lv, write / 2)
+    assert forall k: Int :: { loc(block_of(LIT_1()), k) } ((offset_of(LIT_1()) <= k) && (k < (offset_of(LIT_1()) + 2))) ==> acc(loc(block_of(LIT_1()), k).v_schar, write / 4)
+    assert forall k: Int :: { loc(block_of(LIT_1()), k) } ((offset_of(LIT_1()) <= k) && (k < (offset_of(LIT_1()) + 2))) ==> acc(loc(block_of(LIT_1()), k).d_schar, write / 4)
+    assert acc(lvloc(block_of(LIT_1())).lv, write / 4)
+    assert acc(lvloc(GB_N__0()).lv, write / 2) && acc(lvloc(block_of(LIT_1())).lv, write / 4)
+  }
+  v_j__2 := 0
+  while (((v_j__2 < 1) ? 1 : 0) != 0)
+    invariant ((-2147483648) <= v_j__2) && (v_j__2 <= 2147483647)
+    invariant (((((0 <= v_j__2) ? 1 : 0) != 0) && (((v_j__2 <= 1) ? 1 : 0) != 0)) ? 1 : 0) != 0
+    invariant ((((((0 <= v_j__2) ? 1 : 0) != 0) && (((v_j__2 <= 1) ? 1 : 0) != 0)) ? 1 : 0) != 0) ==> (!(((1 - v_j__2) < (-2147483648)) || (2147483647 < (1 - v_j__2))))
+    decreases 1 - v_j__2
+  {
+    assert !(((v_j__2 + 1) < (-2147483648)) || (2147483647 < (v_j__2 + 1)))
+    v_j__2 := v_j__2 + 1
+  }
+  res := v_s__0
+  assert acc(loc(GB_N__0(), 0).v_int, write / 2)
+  assert acc(loc(GB_N__0(), 0).d_int, write / 2)
+  assert perm(lvloc(GB_N__0()).lv) >= (write / 2)
+  assert forall k: Int :: { loc(block_of(LIT_1()), k) } ((offset_of(LIT_1()) <= k) && (k < (offset_of(LIT_1()) + 2))) ==> acc(loc(block_of(LIT_1()), k).v_schar, write / 4)
+  assert forall k: Int :: { loc(block_of(LIT_1()), k) } ((offset_of(LIT_1()) <= k) && (k < (offset_of(LIT_1()) + 2))) ==> acc(loc(block_of(LIT_1()), k).d_schar, write / 4)
+  assert perm(lvloc(block_of(LIT_1())).lv) >= (write / 4)
+  goto l_end
+  assert false
+  label l_end
+}
+
+// C/C++ function `g`
+method f_g__2() returns (res: Int)
+  requires (len(GB_N__0()) == 1) && (lvloc(GB_N__0()) == loc(GB_N__0(), (-2)))
+  requires ((LIT_2() == loc(block_of(LIT_2()), offset_of(LIT_2()))) && (0 <= offset_of(LIT_2()))) && (((offset_of(LIT_2()) + 2) <= len(block_of(LIT_2()))) && (lvloc(block_of(LIT_2())) == loc(block_of(LIT_2()), (-2))))
+  requires forall k: Int :: { loc(block_of(LIT_2()), k) } ((offset_of(LIT_2()) <= k) && (k < (offset_of(LIT_2()) + 2))) ==> acc(loc(block_of(LIT_2()), k).v_schar, write / 4)
+  requires forall k: Int :: { loc(block_of(LIT_2()), k) } ((offset_of(LIT_2()) <= k) && (k < (offset_of(LIT_2()) + 2))) ==> acc(loc(block_of(LIT_2()), k).d_schar, write / 4)
+  requires forall k: Int :: { loc(block_of(LIT_2()), k) } ((offset_of(LIT_2()) <= k) && (k < (offset_of(LIT_2()) + 2))) ==> loc(block_of(LIT_2()), k).d_schar
+  requires loc(block_of(LIT_2()), offset_of(LIT_2()) + 0).v_schar == 97
+  requires loc(block_of(LIT_2()), offset_of(LIT_2()) + 1).v_schar == 0
+  requires acc(lvloc(block_of(LIT_2())).lv, write / 4)
+  ensures ((-2147483648) <= res) && (res <= 2147483647)
+  ensures forall k: Int :: { loc(block_of(LIT_2()), k) } ((offset_of(LIT_2()) <= k) && (k < (offset_of(LIT_2()) + 2))) ==> acc(loc(block_of(LIT_2()), k).v_schar, write / 4)
+  ensures forall k: Int :: { loc(block_of(LIT_2()), k) } ((offset_of(LIT_2()) <= k) && (k < (offset_of(LIT_2()) + 2))) ==> acc(loc(block_of(LIT_2()), k).d_schar, write / 4)
+  ensures forall k: Int :: { loc(block_of(LIT_2()), k) } ((offset_of(LIT_2()) <= k) && (k < (offset_of(LIT_2()) + 2))) ==> loc(block_of(LIT_2()), k).d_schar
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 0).v_schar == 97
+  ensures loc(block_of(LIT_2()), offset_of(LIT_2()) + 1).v_schar == 0
+  ensures acc(lvloc(block_of(LIT_2())).lv, write / 4)
+  decreases
+{
+  var v_s__0: Int
+  var v_i__1: Int
+  v_s__0 := 0
+  v_i__1 := 0
+  while (((v_i__1 < 1) ? 1 : 0) != 0)
+    invariant ((-2147483648) <= v_s__0) && (v_s__0 <= 2147483647)
+    invariant ((-2147483648) <= v_i__1) && (v_i__1 <= 2147483647)
+    invariant forall k: Int :: { loc(block_of(LIT_2()), k) } ((offset_of(LIT_2()) <= k) && (k < (offset_of(LIT_2()) + 2))) ==> acc(loc(block_of(LIT_2()), k).v_schar, write / 4)
+    invariant forall k: Int :: { loc(block_of(LIT_2()), k) } ((offset_of(LIT_2()) <= k) && (k < (offset_of(LIT_2()) + 2))) ==> acc(loc(block_of(LIT_2()), k).d_schar, write / 4)
+    invariant forall k: Int :: { loc(block_of(LIT_2()), k) } ((offset_of(LIT_2()) <= k) && (k < (offset_of(LIT_2()) + 2))) ==> loc(block_of(LIT_2()), k).d_schar
+    invariant loc(block_of(LIT_2()), offset_of(LIT_2()) + 0).v_schar == 97
+    invariant loc(block_of(LIT_2()), offset_of(LIT_2()) + 1).v_schar == 0
+    invariant acc(lvloc(block_of(LIT_2())).lv, write / 4)
+    invariant (((((0 <= v_i__1) ? 1 : 0) != 0) && (((v_i__1 <= 1) ? 1 : 0) != 0)) ? 1 : 0) != 0
+    invariant ((((((0 <= v_i__1) ? 1 : 0) != 0) && (((v_i__1 <= 1) ? 1 : 0) != 0)) ? 1 : 0) != 0) ==> (!(((1 - v_i__1) < (-2147483648)) || (2147483647 < (1 - v_i__1))))
+    decreases 1 - v_i__1
+  {
+    assert LIT_2() != null
+    assert !(((offset_of(LIT_2()) + 0) < 0) || (len(block_of(LIT_2())) <= (offset_of(LIT_2()) + 0)))
+    assert perm(loc(block_of(LIT_2()), offset_of(LIT_2()) + 0).v_schar) > none
+    assert loc(block_of(LIT_2()), offset_of(LIT_2()) + 0).d_schar
+    v_s__0 := loc(block_of(LIT_2()), offset_of(LIT_2()) + 0).v_schar
+    assert !(((v_i__1 + 1) < (-2147483648)) || (2147483647 < (v_i__1 + 1)))
+    v_i__1 := v_i__1 + 1
+  }
+  res := v_s__0
+  assert forall k: Int :: { loc(block_of(LIT_2()), k) } ((offset_of(LIT_2()) <= k) && (k < (offset_of(LIT_2()) + 2))) ==> acc(loc(block_of(LIT_2()), k).v_schar, write / 4)
+  assert forall k: Int :: { loc(block_of(LIT_2()), k) } ((offset_of(LIT_2()) <= k) && (k < (offset_of(LIT_2()) + 2))) ==> acc(loc(block_of(LIT_2()), k).d_schar, write / 4)
+  assert perm(lvloc(block_of(LIT_2())).lv) >= (write / 4)
+  goto l_end
+  assert false
+  label l_end
+}
+
+// C/C++ function `main`
+method f_main__3() returns (res: Int)
+  ensures ((-2147483648) <= res) && (res <= 2147483647)
+  decreases
+{
+  var v_s__0: Int
+  var v_i__1: Int
+  var t__0: Perm
+  var t__1: Perm
+  program_start()
+  assert loc(GB_N__0(), 0) != null
+  assert (loc(GB_N__0(), 0) == null) || (((loc(GB_N__0(), 0) == loc(block_of(loc(GB_N__0(), 0)), offset_of(loc(GB_N__0(), 0)))) && (0 <= offset_of(loc(GB_N__0(), 0)))) && (offset_of(loc(GB_N__0(), 0)) <= len(block_of(loc(GB_N__0(), 0)))))
+  assert offset_of(loc(GB_N__0(), 0)) < len(block_of(loc(GB_N__0(), 0)))
+  assert perm(loc(GB_N__0(), 0).v_int) > none
+  assert perm(loc(GB_N__0(), 0).d_int) > none
+  assert loc(GB_N__0(), 0).d_int
+  assert !((loc(GB_N__0(), 0).v_int < (-2147483648)) || (2147483647 < loc(GB_N__0(), 0).v_int))
+  assert perm(lvloc(block_of(loc(GB_N__0(), 0))).lv) > none
+  t__0 := (((perm(loc(GB_N__0(), 0).v_int) < perm(loc(GB_N__0(), 0).d_int)) ? perm(loc(GB_N__0(), 0).v_int) : perm(loc(GB_N__0(), 0).d_int)) < perm(lvloc(block_of(loc(GB_N__0(), 0))).lv)) ? ((perm(loc(GB_N__0(), 0).v_int) < perm(loc(GB_N__0(), 0).d_int)) ? perm(loc(GB_N__0(), 0).v_int) : perm(loc(GB_N__0(), 0).d_int)) : perm(lvloc(block_of(loc(GB_N__0(), 0))).lv)
+  assert none < (((t__0 < (write / 4)) ? t__0 : (write / 4)) / 2)
+  assert (((t__0 < (write / 4)) ? t__0 : (write / 4)) / 2) < write
+  assert perm(loc(GB_N__0(), 0).v_int) >= (((t__0 < (write / 4)) ? t__0 : (write / 4)) / 2)
+  assert perm(loc(GB_N__0(), 0).d_int) >= (((t__0 < (write / 4)) ? t__0 : (write / 4)) / 2)
+  assert perm(lvloc(block_of(loc(GB_N__0(), 0))).lv) >= (((t__0 < (write / 4)) ? t__0 : (write / 4)) / 2)
+  t__1 := f_keep_int__0(loc(GB_N__0(), 0), ((t__0 < (write / 4)) ? t__0 : (write / 4)) / 2)
+  if (lvloc(block_of(loc(GB_N__0(), 0))) == lvloc(block_of(loc(GB_N__0(), 0)))) { }
+  v_s__0 := 0
+  v_i__1 := 0
+  assert acc(loc(GB_N__0(), 0).v_int, write / 2)
+  assert acc(loc(GB_N__0(), 0).d_int, write / 2)
+  assert acc(lvloc(GB_N__0()).lv, write / 2)
+  assert forall k: Int :: { loc(block_of(LIT_1()), k) } ((offset_of(LIT_1()) <= k) && (k < (offset_of(LIT_1()) + 2))) ==> acc(loc(block_of(LIT_1()), k).v_schar, write / 4)
+  assert forall k: Int :: { loc(block_of(LIT_1()), k) } ((offset_of(LIT_1()) <= k) && (k < (offset_of(LIT_1()) + 2))) ==> acc(loc(block_of(LIT_1()), k).d_schar, write / 4)
+  assert acc(lvloc(block_of(LIT_1())).lv, write / 4)
+  assert forall k: Int :: { loc(block_of(LIT_2()), k) } ((offset_of(LIT_2()) <= k) && (k < (offset_of(LIT_2()) + 2))) ==> acc(loc(block_of(LIT_2()), k).v_schar, write / 4)
+  assert forall k: Int :: { loc(block_of(LIT_2()), k) } ((offset_of(LIT_2()) <= k) && (k < (offset_of(LIT_2()) + 2))) ==> acc(loc(block_of(LIT_2()), k).d_schar, write / 4)
+  assert acc(lvloc(block_of(LIT_2())).lv, write / 4)
+  assert forall k: Int :: { loc(block_of(LIT_3()), k) } ((offset_of(LIT_3()) <= k) && (k < (offset_of(LIT_3()) + 2))) ==> acc(loc(block_of(LIT_3()), k).v_schar, write / 4)
+  assert forall k: Int :: { loc(block_of(LIT_3()), k) } ((offset_of(LIT_3()) <= k) && (k < (offset_of(LIT_3()) + 2))) ==> acc(loc(block_of(LIT_3()), k).d_schar, write / 4)
+  assert acc(lvloc(block_of(LIT_3())).lv, write / 4)
+  assert ((acc(lvloc(GB_N__0()).lv, write / 2) && acc(lvloc(block_of(LIT_1())).lv, write / 4)) && acc(lvloc(block_of(LIT_2())).lv, write / 4)) && acc(lvloc(block_of(LIT_3())).lv, write / 4)
+  assert ((forall k: Int :: { loc(block_of(LIT_1()), k) } ((offset_of(LIT_1()) <= k) && (k < (offset_of(LIT_1()) + 2))) ==> acc(loc(block_of(LIT_1()), k).v_schar, write / 4)) && (forall k: Int :: { loc(block_of(LIT_2()), k) } ((offset_of(LIT_2()) <= k) && (k < (offset_of(LIT_2()) + 2))) ==> acc(loc(block_of(LIT_2()), k).v_schar, write / 4))) && (forall k: Int :: { loc(block_of(LIT_3()), k) } ((offset_of(LIT_3()) <= k) && (k < (offset_of(LIT_3()) + 2))) ==> acc(loc(block_of(LIT_3()), k).v_schar, write / 4))
+  assert ((forall k: Int :: { loc(block_of(LIT_1()), k) } ((offset_of(LIT_1()) <= k) && (k < (offset_of(LIT_1()) + 2))) ==> acc(loc(block_of(LIT_1()), k).d_schar, write / 4)) && (forall k: Int :: { loc(block_of(LIT_2()), k) } ((offset_of(LIT_2()) <= k) && (k < (offset_of(LIT_2()) + 2))) ==> acc(loc(block_of(LIT_2()), k).d_schar, write / 4))) && (forall k: Int :: { loc(block_of(LIT_3()), k) } ((offset_of(LIT_3()) <= k) && (k < (offset_of(LIT_3()) + 2))) ==> acc(loc(block_of(LIT_3()), k).d_schar, write / 4))
+  while (((v_i__1 < 1) ? 1 : 0) != 0)
+    invariant ((-2147483648) <= v_s__0) && (v_s__0 <= 2147483647)
+    invariant ((-2147483648) <= v_i__1) && (v_i__1 <= 2147483647)
+    invariant acc(loc(GB_N__0(), 0).v_int, write / 2)
+    invariant acc(loc(GB_N__0(), 0).d_int, write / 2)
+    invariant loc(GB_N__0(), 0).d_int
+    invariant loc(GB_N__0(), 0).v_int == 1
+    invariant acc(lvloc(GB_N__0()).lv, write / 2)
+    invariant forall k: Int :: { loc(block_of(LIT_1()), k) } ((offset_of(LIT_1()) <= k) && (k < (offset_of(LIT_1()) + 2))) ==> acc(loc(block_of(LIT_1()), k).v_schar, write / 4)
+    invariant forall k: Int :: { loc(block_of(LIT_1()), k) } ((offset_of(LIT_1()) <= k) && (k < (offset_of(LIT_1()) + 2))) ==> acc(loc(block_of(LIT_1()), k).d_schar, write / 4)
+    invariant forall k: Int :: { loc(block_of(LIT_1()), k) } ((offset_of(LIT_1()) <= k) && (k < (offset_of(LIT_1()) + 2))) ==> loc(block_of(LIT_1()), k).d_schar
+    invariant loc(block_of(LIT_1()), offset_of(LIT_1()) + 0).v_schar == 97
+    invariant loc(block_of(LIT_1()), offset_of(LIT_1()) + 1).v_schar == 0
+    invariant acc(lvloc(block_of(LIT_1())).lv, write / 4)
+    invariant forall k: Int :: { loc(block_of(LIT_2()), k) } ((offset_of(LIT_2()) <= k) && (k < (offset_of(LIT_2()) + 2))) ==> acc(loc(block_of(LIT_2()), k).v_schar, write / 4)
+    invariant forall k: Int :: { loc(block_of(LIT_2()), k) } ((offset_of(LIT_2()) <= k) && (k < (offset_of(LIT_2()) + 2))) ==> acc(loc(block_of(LIT_2()), k).d_schar, write / 4)
+    invariant forall k: Int :: { loc(block_of(LIT_2()), k) } ((offset_of(LIT_2()) <= k) && (k < (offset_of(LIT_2()) + 2))) ==> loc(block_of(LIT_2()), k).d_schar
+    invariant loc(block_of(LIT_2()), offset_of(LIT_2()) + 0).v_schar == 97
+    invariant loc(block_of(LIT_2()), offset_of(LIT_2()) + 1).v_schar == 0
+    invariant acc(lvloc(block_of(LIT_2())).lv, write / 4)
+    invariant forall k: Int :: { loc(block_of(LIT_3()), k) } ((offset_of(LIT_3()) <= k) && (k < (offset_of(LIT_3()) + 2))) ==> acc(loc(block_of(LIT_3()), k).v_schar, write / 4)
+    invariant forall k: Int :: { loc(block_of(LIT_3()), k) } ((offset_of(LIT_3()) <= k) && (k < (offset_of(LIT_3()) + 2))) ==> acc(loc(block_of(LIT_3()), k).d_schar, write / 4)
+    invariant forall k: Int :: { loc(block_of(LIT_3()), k) } ((offset_of(LIT_3()) <= k) && (k < (offset_of(LIT_3()) + 2))) ==> loc(block_of(LIT_3()), k).d_schar
+    invariant loc(block_of(LIT_3()), offset_of(LIT_3()) + 0).v_schar == 97
+    invariant loc(block_of(LIT_3()), offset_of(LIT_3()) + 1).v_schar == 0
+    invariant acc(lvloc(block_of(LIT_3())).lv, write / 4)
+    invariant (((((0 <= v_i__1) ? 1 : 0) != 0) && (((v_i__1 <= 1) ? 1 : 0) != 0)) ? 1 : 0) != 0
+    invariant ((((((0 <= v_i__1) ? 1 : 0) != 0) && (((v_i__1 <= 1) ? 1 : 0) != 0)) ? 1 : 0) != 0) ==> (!(((1 - v_i__1) < (-2147483648)) || (2147483647 < (1 - v_i__1))))
+    decreases 1 - v_i__1
+  {
+    assert LIT_3() != null
+    assert !(((offset_of(LIT_3()) + 0) < 0) || (len(block_of(LIT_3())) <= (offset_of(LIT_3()) + 0)))
+    assert perm(loc(block_of(LIT_3()), offset_of(LIT_3()) + 0).v_schar) > none
+    assert loc(block_of(LIT_3()), offset_of(LIT_3()) + 0).d_schar
+    v_s__0 := loc(block_of(LIT_3()), offset_of(LIT_3()) + 0).v_schar
+    assert !(((v_i__1 + 1) < (-2147483648)) || (2147483647 < (v_i__1 + 1)))
+    v_i__1 := v_i__1 + 1
+    assert acc(loc(GB_N__0(), 0).v_int, write / 2)
+    assert acc(loc(GB_N__0(), 0).d_int, write / 2)
+    assert acc(lvloc(GB_N__0()).lv, write / 2)
+    assert forall k: Int :: { loc(block_of(LIT_1()), k) } ((offset_of(LIT_1()) <= k) && (k < (offset_of(LIT_1()) + 2))) ==> acc(loc(block_of(LIT_1()), k).v_schar, write / 4)
+    assert forall k: Int :: { loc(block_of(LIT_1()), k) } ((offset_of(LIT_1()) <= k) && (k < (offset_of(LIT_1()) + 2))) ==> acc(loc(block_of(LIT_1()), k).d_schar, write / 4)
+    assert acc(lvloc(block_of(LIT_1())).lv, write / 4)
+    assert forall k: Int :: { loc(block_of(LIT_2()), k) } ((offset_of(LIT_2()) <= k) && (k < (offset_of(LIT_2()) + 2))) ==> acc(loc(block_of(LIT_2()), k).v_schar, write / 4)
+    assert forall k: Int :: { loc(block_of(LIT_2()), k) } ((offset_of(LIT_2()) <= k) && (k < (offset_of(LIT_2()) + 2))) ==> acc(loc(block_of(LIT_2()), k).d_schar, write / 4)
+    assert acc(lvloc(block_of(LIT_2())).lv, write / 4)
+    assert forall k: Int :: { loc(block_of(LIT_3()), k) } ((offset_of(LIT_3()) <= k) && (k < (offset_of(LIT_3()) + 2))) ==> acc(loc(block_of(LIT_3()), k).v_schar, write / 4)
+    assert forall k: Int :: { loc(block_of(LIT_3()), k) } ((offset_of(LIT_3()) <= k) && (k < (offset_of(LIT_3()) + 2))) ==> acc(loc(block_of(LIT_3()), k).d_schar, write / 4)
+    assert acc(lvloc(block_of(LIT_3())).lv, write / 4)
+    assert ((acc(lvloc(GB_N__0()).lv, write / 2) && acc(lvloc(block_of(LIT_1())).lv, write / 4)) && acc(lvloc(block_of(LIT_2())).lv, write / 4)) && acc(lvloc(block_of(LIT_3())).lv, write / 4)
+    assert ((forall k: Int :: { loc(block_of(LIT_1()), k) } ((offset_of(LIT_1()) <= k) && (k < (offset_of(LIT_1()) + 2))) ==> acc(loc(block_of(LIT_1()), k).v_schar, write / 4)) && (forall k: Int :: { loc(block_of(LIT_2()), k) } ((offset_of(LIT_2()) <= k) && (k < (offset_of(LIT_2()) + 2))) ==> acc(loc(block_of(LIT_2()), k).v_schar, write / 4))) && (forall k: Int :: { loc(block_of(LIT_3()), k) } ((offset_of(LIT_3()) <= k) && (k < (offset_of(LIT_3()) + 2))) ==> acc(loc(block_of(LIT_3()), k).v_schar, write / 4))
+    assert ((forall k: Int :: { loc(block_of(LIT_1()), k) } ((offset_of(LIT_1()) <= k) && (k < (offset_of(LIT_1()) + 2))) ==> acc(loc(block_of(LIT_1()), k).d_schar, write / 4)) && (forall k: Int :: { loc(block_of(LIT_2()), k) } ((offset_of(LIT_2()) <= k) && (k < (offset_of(LIT_2()) + 2))) ==> acc(loc(block_of(LIT_2()), k).d_schar, write / 4))) && (forall k: Int :: { loc(block_of(LIT_3()), k) } ((offset_of(LIT_3()) <= k) && (k < (offset_of(LIT_3()) + 2))) ==> acc(loc(block_of(LIT_3()), k).d_schar, write / 4))
+  }
+  res := 0
+  goto l_end
+  assert false
+  label l_end
+}
+
+// well-formedness of the contract of C/C++ function `keep_int`
+method f_keep_int__0__wf(p_x__0: Ref, amt_0: Perm)
+  requires (len(GB_N__0()) == 1) && (lvloc(GB_N__0()) == loc(GB_N__0(), (-2)))
+  requires (none < amt_0) && (amt_0 < write)
+  requires (p_x__0 == null) || (((p_x__0 == loc(block_of(p_x__0), offset_of(p_x__0))) && (0 <= offset_of(p_x__0))) && (offset_of(p_x__0) <= len(block_of(p_x__0))))
+  decreases
+{
+  // the contract has nothing that can be undefined
+}
+'''
+
+
+class HeldGroupLoopRowTests(unittest.TestCase):
+    """Record 0087 item 5 (M4.8, S21): in a function that calls a function whose contract may keep a share, a loop that carries the held groups asserts their rows, category `permission`, directly before its
+    `while` and at the end of its body.  `HELD_LOOP_VPR`: `f` (a `const` scalar and a literal; a call that keeps; one loop that carries them and one that carries nothing), `g` (a literal, the same loop, no call
+    that keeps), and `main`, the entry, which holds every block.  The position map is made from the lines (`string_map`, the group rows with their marked entries)."""
+
+    ROW = re.compile(r"^\s*assert (?:acc\(loc\(GB_|forall k: Int :: \{ loc\(block_of\(LIT_|(?:acc|perm)\(lvloc\((?:GB_|block_of\(LIT_))")
+    COMPARED = re.compile(r"^(\s*)assert perm\((lvloc\((?:GB_[\w$']+\(\)|block_of\(LIT_[0-9]+\(\)\))\)\.lv)\) >= \((write / [0-9]+)\)$")
+    HELD = re.compile(r"^(\s*)assert acc\((lvloc\((?:GB_[\w$']+\(\)|block_of\(LIT_[0-9]+\(\)\))\)\.lv), (write / [0-9]+)\)$")
+
+    # a joined row (record 0087 item 5): a conjunction of the rows of one field, after the rows themselves
+    JOINED = re.compile(r"^\s*assert .*\) && (?:acc\(|\(forall )")
+
+    @classmethod
+    def mapped(cls, text, category="permission"):
+        lines = text.split("\n")
+        out = []
+        for row in string_map(text).rstrip("\n").split("\n"):
+            f = row.split("\t")
+            code = lines[int(f[0]) - 1]
+            if f[1].startswith("assert.failed") and (cls.ROW.match(code) or cls.JOINED.match(code)):
+                f[1] = "assert.failed" if code.lstrip().startswith("assert perm(") else "assert.failed[insufficient.permission]"
+                f[2] = category
+            out.append("\t".join(f))
+        return "\n".join(out) + "\n"
+
+    def problems(self, text, category="permission"):
+        return lv.lint_vpr(text, self.mapped(text, category), "t.vpr", "t.vpr.map")
+
+    def refused(self, lines, fragment):
+        found = self.problems("\n".join(lines))
+        self.assertTrue(any(fragment in p for p in found), (fragment, [p[:300] for p in found]))
+
+    def refused_as_a_run(self, lines, line):
+        """Refused by the rule that reads a run of rows, the read-only blocks' or the literals', as `line` (a row of the run) says."""
+        self.refused(lines, "the rows a holder asserts of the read-only blocks are" if "GB_" in line else "the rows of literal groups at a loop are")
+
+    def places(self, lines, method, nth=0):
+        """(the indices of the group rows directly before the `nth` `while` of `method`, those at the end of its body, the `while`'s index, the index of its closing `}`)."""
+        first = next(i for i, l in enumerate(lines) if l.startswith(f"method {method}("))
+        head = [i for i in range(first, len(lines)) if lines[i].startswith("  while (")][nth]
+        close = next(i for i in range(head, len(lines)) if lines[i] == "  }")
+        entry, end = [], []
+        for out, at in ((entry, head - 1), (end, close - 1)):
+            while self.JOINED.match(lines[at]):
+                at -= 1
+            while self.ROW.match(lines[at]) and not self.JOINED.match(lines[at]):
+                out.insert(0, at)
+                at -= 1
+        return entry, end, head, close
+
+    def base(self):
+        return HELD_LOOP_VPR.split("\n")
+
+    def test_the_rows_at_the_loops_of_a_holder_and_of_the_entry_are_clean(self):
+        lines = self.base()
+        for method, n in (("f_f__1", 1 + 2 + 3), ("f_main__3", 1 + 2 + 9)):
+            entry, end, _h, _c = self.places(lines, method)
+            self.assertEqual(len(entry), len(end))
+            self.assertGreaterEqual(len(entry), 6, method)
+        # the loop that carries nothing and the holder that calls nothing that keeps have none
+        self.assertEqual(self.places(lines, "f_f__1", 1)[:2], ([], []))
+        self.assertEqual(self.places(lines, "f_g__2")[:2], ([], []))
+        self.assertEqual(self.problems(HELD_LOOP_VPR), [])
+
+    def test_a_row_dropped_from_a_run_is_refused(self):
+        for method in ("f_f__1", "f_main__3"):
+            entry, end, _h, _c = self.places(self.base(), method)
+            for place in (entry, end):
+                for i in place:
+                    with self.subTest(method=method, line=i):
+                        lines = self.base()
+                        gone = lines.pop(i)
+                        self.refused_as_a_run(lines, gone)
+
+    def test_a_row_dropped_at_both_places_is_refused(self):
+        entry, end, _h, _c = self.places(self.base(), "f_f__1")
+        for k in range(len(entry)):
+            with self.subTest(row=k):
+                lines = self.base()
+                gone = lines.pop(end[k])
+                del lines[entry[k]]
+                self.refused_as_a_run(lines, gone)
+
+    def test_a_run_at_one_of_the_two_places_only_is_refused(self):
+        for method in ("f_f__1", "f_main__3"):
+            entry, end, _h, _c = self.places(self.base(), method)
+            for name, gone, say in (("entry", entry, "directly before the `while`"), ("end", end, "at the end of the body")):
+                with self.subTest(method=method, dropped=name):
+                    lines = self.base()
+                    del lines[gone[0]:gone[-1] + 1]
+                    self.refused(lines, f"the group's rows stand {say} too")
+
+    def test_the_rows_of_one_kind_of_group_dropped_whole_are_refused(self):
+        for word in ("GB_N__0", "LIT_1"):
+            with self.subTest(kind=word):
+                lines = self.base()
+                entry, end, _h, _c = self.places(lines, "f_f__1")
+                for i in sorted((i for i in entry + end if word in lines[i]), reverse=True):
+                    del lines[i]
+                self.refused(lines, "this loop carries a group and the method calls a function that may keep a share")
+
+    def test_no_row_at_all_in_a_function_with_a_keeping_call_is_refused(self):
+        for method in ("f_f__1", "f_main__3"):
+            with self.subTest(method=method):
+                lines = self.base()
+                entry, end, _h, _c = self.places(lines, method)
+                for i in sorted(entry + end, reverse=True):
+                    del lines[i]
+                self.refused(lines, "this loop carries a group and the method calls a function that may keep a share")
+
+    def test_a_wrong_share_is_refused(self):
+        entry, end, _h, _c = self.places(self.base(), "f_f__1")
+        for i in entry + end:
+            with self.subTest(line=i):
+                lines = self.base()
+                changed = re.sub(r"write / (\d+)", lambda m: f"write / {int(m.group(1)) * 2}", lines[i])
+                self.assertNotEqual(changed, lines[i])
+                lines[i] = changed
+                self.refused_as_a_run(lines, changed)
+
+    def test_a_doubled_or_reordered_row_is_refused(self):
+        entry, end, _h, _c = self.places(self.base(), "f_f__1")
+        for name, place in (("entry", entry), ("end", end)):
+            # (the first three rows are the read-only block's, the last three the literal's)
+            for first in (place[0], place[3]):
+                with self.subTest(doubled=name, line=first):
+                    lines = self.base()
+                    lines.insert(first, lines[first])
+                    self.refused_as_a_run(lines, lines[first])
+                with self.subTest(reordered=name, line=first):
+                    lines = self.base()
+                    lines[first], lines[first + 1] = lines[first + 1], lines[first]
+                    self.refused_as_a_run(lines, lines[first])
+
+    def test_rows_at_a_loop_that_carries_no_group_are_refused(self):
+        lines = self.base()
+        entry, _end, _h, _c = self.places(lines, "f_f__1")
+        rows = [lines[i] for i in entry]
+        for kind in ("GB_N__0", "LIT_1"):
+            own = [r for r in rows if kind in r]
+            _e, _x, head, close = self.places(lines, "f_f__1", 1)
+            for name, at, indent in (("entry", head, "  "), ("end", close, "    ")):
+                with self.subTest(kind=kind, place=name):
+                    planted = lines[:at] + [indent + r.strip() for r in own] + lines[at:]
+                    self.refused(planted, "whose invariants do not hold it")
+
+    def test_rows_in_a_function_with_no_keeping_call_are_refused(self):
+        lines = self.base()
+        _e, _x, head, close = self.places(lines, "f_g__2")
+        entry, _end, _h, _c = self.places(lines, "f_f__1")
+        rows = [lines[i].strip().replace("LIT_1()", "LIT_2()") for i in entry if "LIT_1" in lines[i]]
+        planted = lines[:head] + ["  " + r for r in rows] + lines[head:close] + ["    " + r for r in rows] + lines[close:]
+        self.refused(planted, "calls no function whose contract may keep a share")
+
+    def test_a_run_that_is_not_at_its_place_is_refused(self):
+        lines = self.base()
+        entry, end, _h, _c = self.places(lines, "f_f__1")
+        call = next(i for i, l in enumerate(lines) if ":= f_keep_int__0(" in l)
+        self.assertLess(call, entry[0])
+        with self.subTest("the rows before the loop stand above the call that keeps"):
+            run = lines[entry[0]:entry[-1] + 1]
+            self.refused(lines[:call] + run + lines[call:entry[0]] + lines[entry[-1] + 1:], "the group's rows stand directly before the `while` too")
+        with self.subTest("the rows at the end of the body stand above its last statement"):
+            run = lines[end[0]:end[-1] + 1]
+            at = end[0] - 1
+            self.assertIn("v_i__1 := v_i__1 + 1", lines[at])
+            self.refused(lines[:at] + run + [lines[at]] + lines[end[-1] + 1:], "the group's rows stand at the end of the body too")
+
+    def test_a_comparison_of_the_liveness_at_a_loop_is_refused(self):
+        # a loop's liveness row is a permission row: after a failed comparison Silicon goes on with it as a fact
+        for method, n in (("f_f__1", 4), ("f_main__3", 8)):
+            entry, end, _h, _c = self.places(self.base(), method)
+            at = [i for i in entry + end if self.HELD.match(self.base()[i])]
+            self.assertEqual(len(at), n, method)
+            for i in at:
+                with self.subTest(method=method, line=i):
+                    lines = self.base()
+                    lines[i] = self.HELD.sub(r"\1assert perm(\2) >= (\3)", lines[i])
+                    self.refused_as_a_run(lines, lines[i])
+
+    def test_a_permission_row_of_the_liveness_at_a_return_or_a_call_is_refused(self):
+        at = [i for i, l in enumerate(self.base()) if self.COMPARED.match(l)]
+        self.assertTrue(at)
+        for i in at:
+            with self.subTest(line=i):
+                lines = self.base()
+                lines[i] = self.COMPARED.sub(r"\1assert acc(\2, \3)", lines[i])
+                self.refused(lines, "the rows a holder asserts of the read-only blocks are" if "GB_" in lines[i] else "the rows a holder asserts at a return are")
+
+    def test_the_map_entry_of_a_row_at_a_loop_is_a_permission_error(self):
+        for category in ("check", "internal", "invariant-preserved"):
+            with self.subTest(category=category):
+                found = self.problems(HELD_LOOP_VPR, category)
+                entry, end, _h, _c = self.places(self.base(), "f_f__1")
+                said = {int(p.split(":")[1]) for p in found if p.startswith("t.vpr:")}
+                self.assertTrue({i + 1 for i in entry + end} <= said, (sorted(said), entry, end))
+
+    @staticmethod
+    def live_callee(guarded=False):
+        """`HELD_LOOP_VPR` with its keeping callee's share the liveness alone, as a `live` atom of its `requires` is emitted; `guarded`: the atom under a condition, and given back under the same."""
+        lines = HELD_LOOP_VPR.split("\n")
+        first = next(i for i, l in enumerate(lines) if l.startswith("method f_keep_int__0("))
+        at = next(i for i in range(first, len(lines)) if "acc(p_x__0.v_int, amt_0)" in lines[i])
+        atom = "((p_x__0 != null) && (p_x__0 == loc(block_of(p_x__0), offset_of(p_x__0)))) && acc(lvloc(block_of(p_x__0)).lv, amt_0)"
+        if not guarded:
+            lines[at] = "  requires " + atom
+        else:
+            condition = "(!(((p_x__0 == null) ? 1 : 0) != 0)) ==> "
+            lines[at] = f"  requires {condition}({atom})"
+            lines.insert(at + 1, f"  ensures {condition}({atom})")
+        return lines
+
+    def test_the_rows_after_a_kept_liveness_share_are_read(self):
+        for guarded in (False, True):
+            with self.subTest(guarded=guarded):
+                self.assertEqual(self.problems("\n".join(self.live_callee(guarded))), [])
+                lines = self.live_callee(guarded)
+                for method in ("f_main__3", "f_f__1"):
+                    entry, end, _h, _c = self.places(lines, method)
+                    for i in sorted(entry + end, reverse=True):
+                        del lines[i]
+                self.refused(lines, "this loop carries a group and the method calls a function that may keep a share")
+
+    def test_no_row_is_due_after_an_owns_atom_that_does_not_come_back(self):
+        lines = self.base()
+        first = next(i for i, l in enumerate(lines) if l.startswith("method f_keep_int__0("))
+        at = next(i for i in range(first, len(lines)) if "acc(p_x__0.v_int, amt_0)" in lines[i])
+        lines[at] = lines[at].replace("acc(p_x__0.v_int, amt_0)", "acc(p_x__0.v_int)").replace("acc(p_x__0.d_int, amt_0)", "acc(p_x__0.d_int)")
+        for method in ("f_main__3", "f_f__1"):
+            entry, end, _h, _c = self.places(lines, method)
+            for i in sorted(entry + end, reverse=True):
+                del lines[i]
+        # the joined rows are made of those rows
+        lines = [l for l in lines if not self.JOINED.match(l)]
+        self.assertEqual(self.problems("\n".join(lines)), [])
+
+    def test_the_joined_rows_are_those_due_and_no_others(self):
+        lines = self.base()
+        joined = [i for i, l in enumerate(lines) if self.JOINED.match(l)]
+        # `f`: one field with two rows, the liveness (two places); the entry: `v_schar`, `d_schar` and the liveness (two places)
+        self.assertEqual(len(joined), 1 * 2 + 3 * 2)
+        due = "after the group rows at a loop stands one joined row"
+        for i in joined:
+            with self.subTest("dropped", line=i + 1):
+                self.refused(lines[:i] + lines[i + 1:], due)
+            with self.subTest("twice", line=i + 1):
+                self.refused(lines[:i] + [lines[i]] + lines[i:], due)
+            with self.subTest("an operand missing", line=i + 1):
+                left, _sep, _right = lines[i].rpartition(" && ")
+                self.assertNotEqual(left, lines[i])
+                self.refused(lines[:i] + [left] + lines[i + 1:], due)
+        main = [i for i in joined if lines[i - 1] and self.JOINED.match(lines[i - 1])]
+        with self.subTest("two joined rows exchanged"):
+            i = main[0]
+            self.refused(lines[:i - 1] + [lines[i], lines[i - 1]] + lines[i + 1:], due)
+        with self.subTest("a field of the const object alone"):
+            entry, _end, head, _close = self.places(lines, "f_f__1")
+            cell = next(lines[i] for i in entry if "(), 0).v_int" in lines[i])
+            planted = cell + " && " + cell.split("assert ", 1)[1]
+            at = next(i for i in joined if i > entry[-1])
+            self.refused(lines[:at + 1] + [planted] + lines[at + 1:], due)
+
+    def test_what_a_contract_keeps(self):
+        cell = "p.v_int, {0}) && acc(p.d_int, {0}"
+        def keeps(requires, ensures):
+            text = "method m(p: Ref, amt_0: Perm) returns (out_0: Perm)\n" + "".join(f"  requires {r}\n" for r in requires) + "".join(f"  ensures {e}\n" for e in ensures) + "{\n}\n"
+            src, decls, _p, _b = lv.masked_source(text)
+            return lv.contract_keeps(src, decls[0])
+        read = "acc(" + cell.format("amt_0") + ")"
+        live = "acc(lvloc(block_of(p)).lv, amt_0)"
+        owned = "acc(p.v_int) && acc(p.d_int)"
+        cases = [
+            ("a read given back", [read], [read], (False, False)),
+            ("a read kept", [read], ["acc(lvloc(block_of(p)).lv, out_0)"], (True, True)),
+            ("a read kept, no ensures", [read], [], (True, True)),
+            ("a cell given back and lost again", [owned], [owned], (False, False)),
+            ("an owned cell handed back as a read", [owned], ["acc(" + cell.format("out_0") + ")"], (True, True)),
+            ("an owned cell consumed", [owned], ["acc(lvloc(block_of(p)).lv, out_0)"], (False, False)),
+            # a pair under a condition is kept, as the lowering judges it
+            ("a guarded pair, a conditional", ["(c != 0) ? (" + read + ") : true"], ["(c != 0) ? (" + read + ") : true"], (True, True)),
+            ("a guarded pair, an implication", ["c ==> " + read], ["c ==> " + read], (True, True)),
+            ("given back under a condition only", [read], ["c ==> " + read], (True, True)),
+            ("taken under a condition only, given back", ["c ==> " + read], [read], (True, True)),
+            # a condition of another part of the clause is not the atom's: given back, and only "may"
+            ("another part's condition", ["(c ==> d) && " + read], ["(c ==> d) && " + read], (False, True)),
+            ("another part's conditional", ["((c != 0) ? d : e) && " + read], ["((c != 0) ? d : e) && " + read], (False, True)),
+            ("a range given back", ["forall k: Int :: { loc(b, k) } (0 <= k) ==> acc(loc(b, k).v_int, amt_0)"], ["forall k: Int :: { loc(b, k) } (0 <= k) ==> acc(loc(b, k).v_int, amt_0)"], (False, False)),
+            ("a range kept", ["forall k: Int :: { loc(b, k) } (0 <= k) ==> acc(loc(b, k).v_int, amt_0)"], [], (True, True)),
+            ("a range pair under a condition", ["c ==> (forall k: Int :: { loc(b, k) } (0 <= k) ==> acc(loc(b, k).v_int, amt_0))"], ["c ==> (forall k: Int :: { loc(b, k) } (0 <= k) ==> acc(loc(b, k).v_int, amt_0))"],
+             (True, True)),
+            # a `live` atom: the liveness alone, at a ghost amount
+            ("a liveness atom kept", [live], [], (True, True)),
+            ("a liveness atom given back", [live], [live], (False, False)),
+            ("a liveness atom kept under a condition", ["c ==> " + live], [], (True, True)),
+            ("a liveness pair under a condition", ["c ==> " + live], ["c ==> " + live], (True, True)),
+            ("a block that does not come back", ["acc(lvloc(block_of(p)).lv, write)"], [], (False, False)),
+            # an `owns` atom is its cells at `write` and a liveness share at a ghost amount: beside such a cell a lone liveness share is only "may"
+            ("an owns atom that does not come back", [owned + " && " + live], [], (False, True)),
+            ("an owns atom's cells and liveness in clauses of their own", [owned, live], [], (False, True)),
+            ("an owns atom given back", [owned + " && " + live], [owned + " && " + live], (False, False)),
+            ("a kept read beside an owns atom", [owned, read.replace("p.", "q.").replace("amt_0", "amt_1"), live.replace("(p)", "(q)").replace("amt_0", "amt_1")], [owned], (True, True)),
+        ]
+        for name, requires, ensures, want in cases:
+            with self.subTest(name):
+                self.assertEqual(keeps(requires, ensures), want)
+
+
+# the C source of HELD_HEAP_VPR, emitted by the lowering of record 0087 (C23):
+#
+#   #include <cerastes.h>
+#   #include <stddef.h>
+#   #include <stdlib.h>
+#   int f(void)
+#   {
+#     const char *c = "abc";
+#     int i = 0;
+#     CERASTES_INVARIANT(0 <= i && i <= 3)
+#     CERASTES_DECREASES(3 - i)
+#     while (i < 3) {
+#       if (*c == 'a') { }
+#       i += 1;
+#     }
+#     return 0;
+#   }
+#   void u_heap(void)
+#   {
+#     int *p = (int *)malloc(sizeof(int));
+#     free(p);
+#   }
+HELD_HEAP_VPR = r'''// cerastes: Viper emitted from VIR (internal/encoding.md); do not edit
+
+// the memory model (decision 0032 item 5, decision 0028 item 2): one value field and one flag field per cell type, the liveness cell
+field v_int: Int
+field d_int: Bool
+field v_schar: Int
+field d_schar: Bool
+field tok: Bool
+field lv: Bool
+
+// cerastes:domain-ok 0028
+domain Block {
+  function loc(b: Block, i: Int): Ref
+  function len(b: Block): Int
+  function block_of(r: Ref): Block
+  function offset_of(r: Ref): Int
+  function member(r: Ref, k: Int): Block
+  function parent_of(b: Block): Ref
+  function index_of(b: Block): Int
+  function lvloc(b: Block): Ref
+  function LIT_1(): Ref
+  // cerastes:axiom-ok 0033
+  axiom loc_inv { forall b: Block, i: Int :: { loc(b, i) } block_of(loc(b, i)) == b && offset_of(loc(b, i)) == i }
+  // cerastes:axiom-ok 0034
+  axiom loc_nonnull { forall b: Block, i: Int :: { loc(b, i) } loc(b, i) != null }
+  // cerastes:axiom-ok 0035
+  axiom member_inv { forall r: Ref, k: Int :: { member(r, k) } parent_of(member(r, k)) == r && index_of(member(r, k)) == k }
+  // cerastes:axiom-ok 0036
+  axiom member_lv { forall r: Ref, k: Int :: { lvloc(member(r, k)) } lvloc(member(r, k)) == lvloc(block_of(r)) }
+}
+
+// cerastes:trusted-contract program start: every global and static local holds its initial value with full permission, and its liveness cell (decision 0041 item 4), and every string literal block holds its bytes and liveness cell at the fixed share write / (L + 1) (record 0075 item 8); the pure facts first
+method program_start()
+  ensures ((LIT_1() == loc(block_of(LIT_1()), offset_of(LIT_1()))) && (0 <= offset_of(LIT_1()))) && (((offset_of(LIT_1()) + 4) <= len(block_of(LIT_1()))) && (lvloc(block_of(LIT_1())) == loc(block_of(LIT_1()), (-2))))
+  ensures forall k: Int :: { loc(block_of(LIT_1()), k) } ((offset_of(LIT_1()) <= k) && (k < (offset_of(LIT_1()) + 4))) ==> acc(loc(block_of(LIT_1()), k).v_schar, write / 2)
+  ensures forall k: Int :: { loc(block_of(LIT_1()), k) } ((offset_of(LIT_1()) <= k) && (k < (offset_of(LIT_1()) + 4))) ==> acc(loc(block_of(LIT_1()), k).d_schar, write / 2)
+  ensures forall k: Int :: { loc(block_of(LIT_1()), k) } ((offset_of(LIT_1()) <= k) && (k < (offset_of(LIT_1()) + 4))) ==> loc(block_of(LIT_1()), k).d_schar
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 0).v_schar == 97
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 1).v_schar == 98
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 2).v_schar == 99
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 3).v_schar == 0
+  ensures acc(lvloc(block_of(LIT_1())).lv, write / 2)
+  decreases _
+
+// C/C++ function `f`
+method f_f__0() returns (res: Int)
+  requires ((LIT_1() == loc(block_of(LIT_1()), offset_of(LIT_1()))) && (0 <= offset_of(LIT_1()))) && (((offset_of(LIT_1()) + 4) <= len(block_of(LIT_1()))) && (lvloc(block_of(LIT_1())) == loc(block_of(LIT_1()), (-2))))
+  requires forall k: Int :: { loc(block_of(LIT_1()), k) } ((offset_of(LIT_1()) <= k) && (k < (offset_of(LIT_1()) + 4))) ==> acc(loc(block_of(LIT_1()), k).v_schar, write / 2)
+  requires forall k: Int :: { loc(block_of(LIT_1()), k) } ((offset_of(LIT_1()) <= k) && (k < (offset_of(LIT_1()) + 4))) ==> acc(loc(block_of(LIT_1()), k).d_schar, write / 2)
+  requires forall k: Int :: { loc(block_of(LIT_1()), k) } ((offset_of(LIT_1()) <= k) && (k < (offset_of(LIT_1()) + 4))) ==> loc(block_of(LIT_1()), k).d_schar
+  requires loc(block_of(LIT_1()), offset_of(LIT_1()) + 0).v_schar == 97
+  requires loc(block_of(LIT_1()), offset_of(LIT_1()) + 1).v_schar == 98
+  requires loc(block_of(LIT_1()), offset_of(LIT_1()) + 2).v_schar == 99
+  requires loc(block_of(LIT_1()), offset_of(LIT_1()) + 3).v_schar == 0
+  requires acc(lvloc(block_of(LIT_1())).lv, write / 2)
+  ensures ((-2147483648) <= res) && (res <= 2147483647)
+  ensures forall k: Int :: { loc(block_of(LIT_1()), k) } ((offset_of(LIT_1()) <= k) && (k < (offset_of(LIT_1()) + 4))) ==> acc(loc(block_of(LIT_1()), k).v_schar, write / 2)
+  ensures forall k: Int :: { loc(block_of(LIT_1()), k) } ((offset_of(LIT_1()) <= k) && (k < (offset_of(LIT_1()) + 4))) ==> acc(loc(block_of(LIT_1()), k).d_schar, write / 2)
+  ensures forall k: Int :: { loc(block_of(LIT_1()), k) } ((offset_of(LIT_1()) <= k) && (k < (offset_of(LIT_1()) + 4))) ==> loc(block_of(LIT_1()), k).d_schar
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 0).v_schar == 97
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 1).v_schar == 98
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 2).v_schar == 99
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 3).v_schar == 0
+  ensures acc(lvloc(block_of(LIT_1())).lv, write / 2)
+  decreases
+{
+  var v_c__0: Ref
+  var v_i__1: Int
+  var kl_h0__0: Perm
+  var kt_h0__0: Perm
+  var kv_h0__0: Perm
+  var kd_h0__0: Perm
+  var vs_h0__0: Int
+  var ds_h0__0: Bool
+  v_c__0 := LIT_1()
+  v_i__1 := 0
+  kl_h0__0 := perm(lvloc(block_of(v_c__0)).lv) - ((lvloc(block_of(v_c__0)) == lvloc(block_of(LIT_1()))) ? (write / 2) : none)
+  if (kl_h0__0 > none) { }
+  kt_h0__0 := perm(loc(block_of(v_c__0), (-1)).tok)
+  if (kt_h0__0 > none) { }
+  kv_h0__0 := perm(v_c__0.v_schar) - ((((block_of(v_c__0) == block_of(LIT_1())) && (offset_of(LIT_1()) <= offset_of(v_c__0))) && (offset_of(v_c__0) < (offset_of(LIT_1()) + 4))) ? (write / 2) : none)
+  if (kv_h0__0 > none) { }
+  kd_h0__0 := perm(v_c__0.d_schar) - ((((block_of(v_c__0) == block_of(LIT_1())) && (offset_of(LIT_1()) <= offset_of(v_c__0))) && (offset_of(v_c__0) < (offset_of(LIT_1()) + 4))) ? (write / 2) : none)
+  if (kd_h0__0 > none) { }
+  ds_h0__0 := false
+  if (kd_h0__0 > none) {
+    ds_h0__0 := v_c__0.d_schar
+  }
+  if (kv_h0__0 > none) {
+    vs_h0__0 := v_c__0.v_schar
+  }
+  while (((v_i__1 < 3) ? 1 : 0) != 0)
+    invariant ((-2147483648) <= v_i__1) && (v_i__1 <= 2147483647)
+    invariant (v_c__0 != null) ==> (acc(v_c__0.v_schar, kv_h0__0) && acc(v_c__0.d_schar, kd_h0__0))
+    invariant (v_c__0 != null) ==> acc(lvloc(block_of(v_c__0)).lv, kl_h0__0)
+    invariant (v_c__0 != null) ==> acc(loc(block_of(v_c__0), (-1)).tok, kt_h0__0)
+    invariant ((v_c__0 != null) && (kt_h0__0 > none)) ==> loc(block_of(v_c__0), (-1)).tok
+    invariant ((v_c__0 != null) && (kv_h0__0 > none)) ==> (v_c__0.v_schar == vs_h0__0)
+    invariant ((v_c__0 != null) && (((kv_h0__0 > none) && (kd_h0__0 > none)) && v_c__0.d_schar)) ==> (((-128) <= v_c__0.v_schar) && (v_c__0.v_schar <= 127))
+    invariant ((v_c__0 != null) && ((kd_h0__0 > none) && ds_h0__0)) ==> v_c__0.d_schar
+    invariant forall k: Int :: { loc(block_of(LIT_1()), k) } ((offset_of(LIT_1()) <= k) && (k < (offset_of(LIT_1()) + 4))) ==> acc(loc(block_of(LIT_1()), k).v_schar, write / 2)
+    invariant forall k: Int :: { loc(block_of(LIT_1()), k) } ((offset_of(LIT_1()) <= k) && (k < (offset_of(LIT_1()) + 4))) ==> acc(loc(block_of(LIT_1()), k).d_schar, write / 2)
+    invariant forall k: Int :: { loc(block_of(LIT_1()), k) } ((offset_of(LIT_1()) <= k) && (k < (offset_of(LIT_1()) + 4))) ==> loc(block_of(LIT_1()), k).d_schar
+    invariant loc(block_of(LIT_1()), offset_of(LIT_1()) + 0).v_schar == 97
+    invariant loc(block_of(LIT_1()), offset_of(LIT_1()) + 1).v_schar == 98
+    invariant loc(block_of(LIT_1()), offset_of(LIT_1()) + 2).v_schar == 99
+    invariant loc(block_of(LIT_1()), offset_of(LIT_1()) + 3).v_schar == 0
+    invariant acc(lvloc(block_of(LIT_1())).lv, write / 2)
+    invariant (((((0 <= v_i__1) ? 1 : 0) != 0) && (((v_i__1 <= 3) ? 1 : 0) != 0)) ? 1 : 0) != 0
+    invariant ((((((0 <= v_i__1) ? 1 : 0) != 0) && (((v_i__1 <= 3) ? 1 : 0) != 0)) ? 1 : 0) != 0) ==> (!(((3 - v_i__1) < (-2147483648)) || (2147483647 < (3 - v_i__1))))
+    decreases 3 - v_i__1
+  {
+    assert v_c__0 != null
+    assert perm(v_c__0.v_schar) > none
+    assert v_c__0.d_schar
+    if (((v_c__0.v_schar == 97) ? 1 : 0) != 0) {
+    }
+    assert !(((v_i__1 + 1) < (-2147483648)) || (2147483647 < (v_i__1 + 1)))
+    v_i__1 := v_i__1 + 1
+    if (!((v_c__0 != null) ==> (!((perm(v_c__0.v_schar) < kv_h0__0) || (perm(v_c__0.d_schar) < kd_h0__0))))) {
+      assert false
+    }
+    if (!((v_c__0 != null) ==> (!(perm(lvloc(block_of(v_c__0)).lv) < kl_h0__0)))) {
+      assert false
+    }
+    if (!((v_c__0 != null) ==> (!(perm(loc(block_of(v_c__0), (-1)).tok) < kt_h0__0)))) {
+      assert false
+    }
+    assert ((v_c__0 != null) && ((kd_h0__0 > none) && ds_h0__0)) ==> v_c__0.d_schar
+    assert ((v_c__0 != null) && (kv_h0__0 > none)) ==> (v_c__0.v_schar == vs_h0__0)
+    assert ((v_c__0 != null) && (((kv_h0__0 > none) && (kd_h0__0 > none)) && v_c__0.d_schar)) ==> (((-128) <= v_c__0.v_schar) && (v_c__0.v_schar <= 127))
+  }
+  res := 0
+  assert forall k: Int :: { loc(block_of(LIT_1()), k) } ((offset_of(LIT_1()) <= k) && (k < (offset_of(LIT_1()) + 4))) ==> acc(loc(block_of(LIT_1()), k).v_schar, write / 2)
+  assert forall k: Int :: { loc(block_of(LIT_1()), k) } ((offset_of(LIT_1()) <= k) && (k < (offset_of(LIT_1()) + 4))) ==> acc(loc(block_of(LIT_1()), k).d_schar, write / 2)
+  assert perm(lvloc(block_of(LIT_1())).lv) >= (write / 2)
+  goto l_end
+  assert false
+  label l_end
+  assert forperm t: Ref [t.tok] :: false
+}
+
+// C/C++ function `u_heap`
+method f_u_heap__1()
+  decreases
+{
+  var v_p__0: Ref
+  var t__0: Ref
+  t__0 := f_malloc__2()
+  assert (t__0 != null) ==> (perm(lvloc(block_of(t__0)).lv) > none)
+  v_p__0 := t__0
+  assert (!(v_p__0 == null)) ==> ((v_p__0 == null) || (((v_p__0 == loc(block_of(v_p__0), offset_of(v_p__0))) && (0 <= offset_of(v_p__0))) && (offset_of(v_p__0) <= len(block_of(v_p__0)))))
+  assert (!(v_p__0 == null)) ==> (!((perm(loc(block_of(v_p__0), (-1)).tok) != write) || (!loc(block_of(v_p__0), (-1)).tok)))
+  assert (!(v_p__0 == null)) ==> (offset_of(v_p__0) == 0)
+  assert (!(v_p__0 == null)) ==> (lvloc(block_of(v_p__0)) == loc(block_of(v_p__0), (-2)))
+  assert (!(v_p__0 == null)) ==> (perm(lvloc(block_of(v_p__0)).lv) == write)
+  assert (!(v_p__0 == null)) ==> (len(block_of(v_p__0)) == 1)
+  assert (!(v_p__0 == null)) ==> (!((perm(v_p__0.v_int) != write) || (perm(v_p__0.d_int) != write)))
+  assert (!(v_p__0 == null)) ==> (v_p__0.d_int ==> (((-2147483648) <= v_p__0.v_int) && (v_p__0.v_int <= 2147483647)))
+  f_free__3(v_p__0)
+  label l_end
+  assert forperm t: Ref [t.tok] :: false
+}
+
+// C/C++ function `malloc`
+// cerastes:trusted-contract vlibc: malloc returns NULL or the start of a new allocation of size bytes, its contents indeterminate (C23 7.24.3.6); typed view: one int (4 bytes), decision 0047
+method f_malloc__2() returns (res: Ref)
+  ensures (res == null) || (((res == loc(block_of(res), offset_of(res))) && (0 <= offset_of(res))) && (offset_of(res) <= len(block_of(res))))
+  ensures (!(res == null)) ==> (((((((((((res != null) && ((res == null) || (((res == loc(block_of(res), offset_of(res))) && (0 <= offset_of(res))) && (offset_of(res) <= len(block_of(res)))))) && (offset_of(res) == 0)) && acc(loc(block_of(res), (-1)).tok)) && loc(block_of(res), (-1)).tok) && (lvloc(block_of(res)) == loc(block_of(res), (-2)))) && acc(lvloc(block_of(res)).lv)) && (len(block_of(res)) == 1)) && acc(res.v_int)) && acc(res.d_int)) && (res.d_int ==> (((-2147483648) <= res.v_int) && (res.v_int <= 2147483647))))
+  decreases _
+
+// C/C++ function `free`
+// cerastes:trusted-contract vlibc: free ends the allocation ptr is the start of; free(NULL) does nothing (C23 7.24.3.3); typed view: one int (4 bytes), decision 0047
+method f_free__3(p_ptr__0: Ref)
+  requires (p_ptr__0 == null) || (((p_ptr__0 == loc(block_of(p_ptr__0), offset_of(p_ptr__0))) && (0 <= offset_of(p_ptr__0))) && (offset_of(p_ptr__0) <= len(block_of(p_ptr__0))))
+  requires (!(p_ptr__0 == null)) ==> (((((((((((p_ptr__0 != null) && ((p_ptr__0 == null) || (((p_ptr__0 == loc(block_of(p_ptr__0), offset_of(p_ptr__0))) && (0 <= offset_of(p_ptr__0))) && (offset_of(p_ptr__0) <= len(block_of(p_ptr__0)))))) && (offset_of(p_ptr__0) == 0)) && acc(loc(block_of(p_ptr__0), (-1)).tok)) && loc(block_of(p_ptr__0), (-1)).tok) && (lvloc(block_of(p_ptr__0)) == loc(block_of(p_ptr__0), (-2)))) && acc(lvloc(block_of(p_ptr__0)).lv)) && (len(block_of(p_ptr__0)) == 1)) && acc(p_ptr__0.v_int)) && acc(p_ptr__0.d_int)) && (p_ptr__0.d_int ==> (((-2147483648) <= p_ptr__0.v_int) && (p_ptr__0.v_int <= 2147483647))))
+  decreases _
+
+// well-formedness of the contract of C/C++ function `malloc`
+method f_malloc__2__wf(res: Ref)
+  requires (res == null) || (((res == loc(block_of(res), offset_of(res))) && (0 <= offset_of(res))) && (offset_of(res) <= len(block_of(res))))
+  decreases
+{
+  // the contract has nothing that can be undefined
+}
+
+// well-formedness of the contract of C/C++ function `free`
+method f_free__3__wf(p_ptr__0: Ref)
+  requires (p_ptr__0 == null) || (((p_ptr__0 == loc(block_of(p_ptr__0), offset_of(p_ptr__0))) && (0 <= offset_of(p_ptr__0))) && (offset_of(p_ptr__0) <= len(block_of(p_ptr__0))))
+  decreases
+{
+  // the contract has nothing that can be undefined
+}
+'''
+
+class HeldHeapSnapshotTests(unittest.TestCase):
+    """Record 0087 item 5 (M4.8, S21): the snapshot of a heap place in a loop that carries a group is the place's permission less the group's share, as a parameter's place is.  `HELD_HEAP_VPR`: a pointer local
+    into a literal read in a loop, in a program with a heap call (the defect E4: the unsubtracted form demands the share twice)."""
+
+    NAMES = ("kl_h0__0", "kv_h0__0", "kd_h0__0")
+
+    def line(self, lines, name):
+        return next(i for i, l in enumerate(lines) if l.lstrip().startswith(name + " := "))
+
+    def problems(self, lines):
+        text = "\n".join(lines)
+        return lv.lint_vpr(text, self.mapped(text), "t.vpr", "t.vpr.map")
+
+    @staticmethod
+    def mapped(text):
+        # (this program has the heap's leak rows, which `string_map` maps as `check` rows)
+        lines = text.split("\n")
+        out = []
+        for row in HeldGroupLoopRowTests.mapped(text).rstrip("\n").split("\n"):
+            f = row.split("\t")
+            if lines[int(f[0]) - 1].lstrip().startswith("assert forperm "):
+                f[2] = "leak"
+            out.append("\t".join(f))
+        return "\n".join(out) + "\n"
+
+    def refused(self, name, change):
+        lines = HELD_HEAP_VPR.split("\n")
+        i = self.line(lines, name)
+        changed = change(lines[i])
+        self.assertNotEqual(changed, lines[i])
+        lines[i] = changed
+        found = self.problems(lines)
+        self.assertTrue(any("the snapshot of the heap place `v_c__0`" in p for p in found), (name, changed, [p[:300] for p in found]))
+
+    def test_the_subtracted_form_is_clean(self):
+        lines = HELD_HEAP_VPR.split("\n")
+        for name in self.NAMES:
+            self.assertIn("? (write / 2) : none)", lines[self.line(lines, name)])
+        self.assertEqual(self.problems(lines), [])
+
+    def test_the_unsubtracted_form_is_refused(self):
+        for name in self.NAMES:
+            with self.subTest(name):
+                self.refused(name, lambda l: l[:l.index(" - ((")])
+
+    def test_another_share_block_condition_or_place_is_refused(self):
+        def doubled(l):
+            head, term = l.split(" - ", 1)
+            name, base = head.split(" := ")
+            return f"{name} := ({base} - {term}) - {term}"
+
+        def other_place(l):
+            at = l.index(" - ")
+            return l[:at] + l[at:].replace("v_c__0", "v_i__1", 1)
+
+        changes = (("share", lambda l: l.replace("(write / 2)", "(write / 3)")), ("block", lambda l: l.replace("LIT_1()", "LIT_2()", 1)), ("condition", lambda l: l.replace(" == ", " != ", 1)),
+                   ("else arm", lambda l: l.replace(": none)", ": write)")), ("term doubled", doubled), ("place in the term", other_place))
+        for name in self.NAMES:
+            for what, change in changes:
+                with self.subTest(name=name, change=what):
+                    self.refused(name, change)
+
+class HeapWholeBlockBesideGroupTests(unittest.TestCase):
+    """Record 0065 item 19 beside record 0087 item 5 (M4.8, S21): a loop that carries a group and holds a heap place has the whole-block rows of the place as well; the group's rows of the header are blanked
+    by their own rule, and the two rules of a loop place read past them.  `testdata/loop_group_heap`: the self-test's `loopshare_heap_const`, as emitted."""
+
+    TEXT = (Path(__file__).resolve().parent / "testdata" / "loop_group_heap" / "loopshare_heap_const.vpr").read_text()
+    MAP = (Path(__file__).resolve().parent / "testdata" / "loop_group_heap" / "loopshare_heap_const.vpr.map").read_text()
+    GUARD = "if ((v_c__0 != null) && tk_h0__0) {"
+    INVARIANT = "invariant ((v_c__0 != null) && tk_h0__0) ==> (forall k"
+
+    def problems(self, text):
+        return lv.lint_vpr(text, self.MAP, "t.vpr", "t.vpr.map")
+
+    def test_the_emitted_loop_is_clean(self):
+        self.assertIn(self.GUARD, self.TEXT)
+        self.assertEqual(self.problems(self.TEXT), [])
+
+    def test_the_whole_block_rows_under_another_guard_are_refused(self):
+        found = self.problems(self.TEXT.replace(self.GUARD, "if (v_c__0 != null) {", 1))
+        self.assertTrue(any("a marked row over the whole block of a loop place" in p for p in found), [p[:200] for p in found])
+
+    def test_a_whole_block_invariant_without_the_token_guard_is_refused(self):
+        self.assertIn(self.INVARIANT, self.TEXT)
+        found = self.problems(self.TEXT.replace(self.INVARIANT, "invariant (v_c__0 != null) ==> (forall k", 1))
+        self.assertTrue(any("loop place" in p for p in found), [p[:200] for p in found])
+
+
+# Record 0087 items 2 and 4 (M4.8, S21): a method whose loop carries the site of an address-taken owner (the ghosts `lpb_0__0` and `lob_0__0`, site guard `v_q != null`, pointer `v_p`) and a user's site over the
+# member it reads through them, in the shape `lower.cpp` writes (the rows cut down to the liveness row), and a second loop that carries nothing.
+def _carried_cell(member=0, ghost="0__0"):
+    return f"(lob_{ghost} && ((loc(member(v_p, 0), 0) == loc(member(lpb_{ghost}, {member}), 0)) && true)) ? loc(member(v_p, 0), 0).v_ptr_int"
+
+
+CARRIED_READ = f"{_carried_cell()} : null"
+# a second `owning` member of the same type: the read tries both members of the block, one layer each
+CARRIED_CHAIN = f"{_carried_cell()} : (({_carried_cell(2)} : null)"
+CARRIED_VPR = f"""\
+field v_int: Int
+field d_int: Bool
+field v_ptr_int: Ref
+field d_ptr_int: Bool
+field tok: Bool
+field lv: Bool
+
+method f_f__0(v_p: Ref, v_q: Ref, v_n: Int)
+  decreases
+{{
+  var v_i: Int
+  var lpb_0__0: Ref
+  var lob_0__0: Bool
+  var t__1: Ref
+  var t__2: Bool
+  var t__3: Ref
+  lpb_0__0 := v_p
+  lob_0__0 := (v_q != null) && (v_p != null)
+  v_i := 0
+  while (v_i < v_n)
+    invariant lob_0__0 == ((v_q != null) && (v_p != null))
+    invariant lob_0__0 ==> (v_p == lpb_0__0)
+    invariant (v_q != null) ==> (v_p != null)
+    invariant ((v_q != null) && (v_p != null)) ==> acc(lvloc(block_of(v_p)).lv)
+    invariant ((v_q != null) && (v_p != null)) ==> (acc(loc(member(v_p, 0), 0).v_ptr_int) && acc(loc(member(v_p, 0), 0).d_ptr_int))
+    invariant ((v_q != null) && (({CARRIED_READ}) != null)) ==> acc(loc(block_of({CARRIED_READ}), (-1)).tok)
+    decreases v_n - v_i
+  {{
+    t__3 := {CARRIED_READ}
+    v_i := v_i + 1
+    t__1 := v_p
+    t__2 := v_q != null
+    if (!(t__2 ==> (perm(lvloc(block_of(t__1)).lv) == write))) {{
+      assert false
+    }}
+    lpb_0__0 := t__1
+    lob_0__0 := t__2 && (t__1 != null)
+    t__3 := {CARRIED_READ}
+  }}
+  while (v_i < v_n)
+    invariant v_i <= v_n
+    decreases v_n - v_i
+  {{
+    v_i := v_i + 1
+  }}
+  label l_end
+  assert forperm t: Ref [t.tok] :: false
+}}
+"""
+
+
+def carried_map(text):
+    """`string_map`, with the leak row's category."""
+    lines = text.split("\n")
+    rows = [r.split("\t") for r in string_map(text).split("\n")]
+    for r in rows:
+        if r[0].isdigit() and lines[int(r[0]) - 1].strip().startswith("assert forperm"):
+            r[2] = "leak"
+    return "\n".join("\t".join(r) for r in rows)
+
+
+class CarriedGhostTests(unittest.TestCase):
+    """Record 0087 items 2 and 4 (M4.8, S21): `lint_carried_places`, over the ghosts `lpb_` and `lob_` of a block site whose pointer the loop may write: where they are assigned, the two conjuncts, the read
+    that names them, and that a site of the loop is read through them, over `CARRIED_VPR`."""
+
+    def problems(self, text):
+        return lv.lint_vpr(text, carried_map(text), "t.vpr", "t.vpr.map")
+
+    def carried(self, text):
+        return [p for p in self.problems(text) if "record 0087 item" in p]
+
+    def edit(self, old, new, nth=0, text=CARRIED_VPR):
+        parts = text.split(old)
+        self.assertGreater(len(parts), nth + 1, old)
+        return old.join(parts[:nth + 1]) + new + old.join(parts[nth + 1:])
+
+    def refused(self, cases):
+        for name, text, fragment in cases:
+            with self.subTest(case=name):
+                found = self.problems(text)
+                self.assertTrue(any(fragment in p and "record 0087 item" in p for p in found), (fragment, [p[:300] for p in found]))
+
+    def test_the_text_the_lowering_writes_is_clean(self):
+        self.assertEqual(self.problems(CARRIED_VPR), [])
+        # a site with no guard: `lob` is the null test alone
+        unguarded = CARRIED_VPR.replace("(v_q != null) && (v_p != null)", "v_p != null").replace("t__2 && (t__1 != null)", "t__1 != null")
+        unguarded = unguarded.replace("    invariant (v_q != null) ==> (v_p != null)\n", "    invariant v_p != null\n").replace("    t__2 := v_q != null\n", "").replace("t__2 ==> (perm(lvloc(block_of(t__1)).lv) == write)", "perm(lvloc(block_of(t__1)).lv) == write")
+        self.assertEqual(self.problems(unguarded), [])
+
+    def test_the_ghosts_are_assigned_before_the_loop_and_at_the_end_of_its_body_and_nowhere_else(self):
+        entry = "  lpb_0__0 := v_p\n  lob_0__0 := (v_q != null) && (v_p != null)\n"
+        end = "    lpb_0__0 := t__1\n    lob_0__0 := t__2 && (t__1 != null)\n"
+        count = "are each assigned once before their loop and once at the end of its body"
+        row = "    if (!(t__2 ==> (perm(lvloc(block_of(t__1)).lv) == write))) {\n      assert false\n    }\n"
+        self.refused((
+            ("no entry value of the pointer", self.edit("  lpb_0__0 := v_p\n", ""), count),
+            ("no entry value of the flag", self.edit("  lob_0__0 := (v_q != null) && (v_p != null)\n", ""), count),
+            ("no end values", self.edit(end, ""), count),
+            ("assigned a third time", self.edit("  v_i := 0\n", "  v_i := 0\n  lpb_0__0 := v_q\n"), count),
+            ("assigned in the other loop", self.edit("    v_i := v_i + 1\n  }\n  label l_end", "    v_i := v_i + 1\n    lob_0__0 := true\n  }\n  label l_end"), count),
+            ("the entry values apart", self.edit(entry, "  lob_0__0 := (v_q != null) && (v_p != null)\n  lpb_0__0 := v_p\n"), "take their first values in one run"),
+            ("the entry values under an `if`", self.edit(entry, "  if (v_i == 0) {\n  " + entry.replace("\n  l", "\n    l") + "  }\n"), "take their first values in one run"),
+            ("the end values apart", self.edit(end, "    lob_0__0 := t__2 && (t__1 != null)\n    lpb_0__0 := t__1\n"), "take the body's end values in one run"),
+            ("the end values before the rows", self.edit(row + end, end + row), "after the site's rows"),
+            ("no liveness row before them", self.edit(row, ""), "after the site's rows"),
+            ("the end values after the later read", self.edit(end + f"    t__3 := {CARRIED_READ}\n", f"    t__3 := {CARRIED_READ}\n" + end), "is read between the site's rows"),
+        ))
+
+    def test_the_ghosts_take_the_sites_pointer_and_guard(self):
+        begins = "which is not the site's guard and"
+        end = "take at the body's end `t` and `guard && (t != null)`"
+        temps = "is not assigned once, in this body before them, from the "
+        self.refused((
+            ("true whatever the pointer", self.edit("lob_0__0 := (v_q != null) && (v_p != null)", "lob_0__0 := v_q != null"), begins),
+            ("another pointer's test", self.edit("lob_0__0 := (v_q != null) && (v_p != null)", "lob_0__0 := (v_q != null) && (v_q != null)"), begins),
+            ("another pointer at entry", self.edit("lpb_0__0 := v_p", "lpb_0__0 := v_q"), begins),
+            ("the end without the null test", self.edit("lob_0__0 := t__2 && (t__1 != null)", "lob_0__0 := t__2"), end),
+            ("the end without the guard", self.edit("lob_0__0 := t__2 && (t__1 != null)", "lob_0__0 := t__1 != null"), end),
+            ("the end pointer from no local", self.edit("lpb_0__0 := t__1", "lpb_0__0 := v_p"), end),
+            ("the end from another pointer", self.edit("t__1 := v_p", "t__1 := v_q"), temps),
+            ("the end under another guard", self.edit("t__2 := v_q != null", "t__2 := true"), temps),
+            ("the guard taken twice", self.edit("    t__2 := v_q != null\n", "    t__2 := v_q != null\n    t__2 := true\n"), temps),
+            ("another guard in all three places", CARRIED_VPR.replace("lob_0__0 := (v_q != null) && (v_p != null)", "lob_0__0 := v_p != null").replace("lob_0__0 == ((v_q != null) && (v_p != null))", "lob_0__0 == (v_p != null)")
+             .replace("lob_0__0 := t__2 && (t__1 != null)", "lob_0__0 := t__1 != null").replace("    t__2 := v_q != null\n", "").replace("t__2 ==> (perm", "perm").replace("t__2 := true", ""), "the site's own clause"),
+            ("the site's clause under another guard", self.edit("    invariant (v_q != null) ==> (v_p != null)\n", "    invariant v_p != null\n"), "the site's own clause"),
+        ))
+
+    def test_the_two_conjuncts_stand_in_their_loop_and_nothing_assumes_them(self):
+        live = "    invariant lob_0__0 == ((v_q != null) && (v_p != null))\n"
+        tie = "    invariant lob_0__0 ==> (v_p == lpb_0__0)\n"
+        is_live, is_tie = "states the invariant `lob_0__0 == (guard && pointer != null)` 0 times", "states the invariant `lob_0__0 ==> pointer == lpb_0__0` 0 times"
+        other = "    invariant v_i <= v_n\n"
+        self.refused((
+            ("no liveness conjunct", self.edit(live, ""), is_live),
+            ("no pointer conjunct", self.edit(tie, ""), is_tie),
+            ("the liveness conjunct without the guard", self.edit(live, "    invariant lob_0__0 == (v_p != null)\n"), is_live),
+            ("the liveness conjunct as an implication", self.edit(live, live.replace(" == (", " ==> (")), is_live),
+            ("the pointer conjunct of another pointer", self.edit(tie, "    invariant lob_0__0 ==> (v_q == lpb_0__0)\n"), is_tie),
+            ("the conjuncts in the other loop", self.edit(other, other + live + tie, text=self.edit(live + tie, "")), is_live),
+            ("the liveness conjunct in the other loop too", self.edit(other, other + live), "outside the guard of a read"),
+            ("assumed in the body", self.edit("    v_i := v_i + 1\n", "    v_i := v_i + 1\n    inhale lob_0__0 == (v_p != null)\n"), "never assumed"),
+        ))
+
+    def test_a_cell_read_under_the_flag_names_the_ghost_pointer(self):
+        outside, lone = "outside the guard of a read of a cell of `lpb_0__0`'s block", "outside the address that a read under `lob_0__0` compares"
+        self.refused((
+            ("the read compares the current pointer", self.edit(CARRIED_READ, CARRIED_READ.replace("member(lpb_0__0, 0)", "member(v_p, 0)"), nth=1), outside),
+            ("a member the loop does not hold", self.edit(CARRIED_READ, CARRIED_READ.replace("member(lpb_0__0, 0)", "member(lpb_0__0, 1)"), nth=1), outside),
+            ("another cell is read than compared", self.edit(CARRIED_READ, CARRIED_READ.replace("? loc(member(v_p, 0), 0)", "? loc(member(v_q, 0), 0)"), nth=1), outside),
+            ("another field is read than the loop holds", self.edit(CARRIED_READ, CARRIED_READ.replace(".v_ptr_int", ".v_int").replace(": null", ": 0"), nth=1), outside),
+            ("a value where the guard fails", self.edit(CARRIED_READ, CARRIED_READ.replace(": null", ": v_q"), nth=1), outside),
+            ("no `true` in the guard", self.edit(CARRIED_READ, CARRIED_READ.replace("&& true", "&& v_q1"), nth=1), outside),
+            ("the flag as a condition of its own", self.edit("    v_i := v_i + 1\n", "    if (lob_0__0) { }\n    v_i := v_i + 1\n"), outside),
+            ("the ghost pointer read as a pointer", self.edit("    v_i := v_i + 1\n", "    t__3 := lpb_0__0\n    v_i := v_i + 1\n"), lone),
+        ))
+
+    def test_a_read_may_try_a_second_member_of_the_block(self):
+        # the loop holds member 2's cell too: each layer gives the same cell, or the next layer's answer
+        second = "    invariant ((v_q != null) && (v_p != null)) ==> (acc(loc(member(v_p, 2), 0).v_ptr_int) && acc(loc(member(v_p, 2), 0).d_ptr_int))\n"
+        base = self.edit("    decreases v_n - v_i\n  {", second + "    decreases v_n - v_i\n  {")
+        chain = CARRIED_CHAIN + ")"
+        text = self.edit(f"    t__3 := {CARRIED_READ}\n", f"    t__3 := {chain}\n", text=base)
+        self.assertEqual(self.problems(text), [])
+        outside = "outside the guard of a read of a cell of `lpb_0__0`'s block"
+        layer = _carried_cell(2)
+        self.refused((
+            ("the next layer reads another cell", text.replace(layer, layer.replace("? loc(member(v_p, 0), 0)", "? loc(member(v_q, 0), 0)")), outside),
+            ("the next layer compares another cell", text.replace(layer, layer.replace("(loc(member(v_p, 0), 0) ==", "(loc(member(v_q, 0), 0) ==")), outside),
+            ("the next layer's guard compares nothing", text.replace(layer, layer.replace("&& true", "&& (v_q != null)")), outside),
+            ("the last layer gives a value", text.replace(f"{layer} : null", f"{layer} : v_q"), outside),
+            ("the next layer gives a value for the zero", text.replace(f"({layer} : null)", "v_q"), outside),
+        ))
+
+    def test_the_next_place_may_be_one_that_no_carried_ghost_guards(self):
+        # the other places of the same cell (a static one, an entry ghost's) follow in the chain: each compares the same cell and reads it, and the last gives the zero value
+        place = "((v_q != null) && ((loc(member(v_p, 0), 0) == loc(member(v_p, 2), 0)) && true)) ? loc(member(v_p, 0), 0).v_ptr_int : null"
+        text = self.edit(f"    t__3 := {CARRIED_READ}\n", f"    t__3 := {_carried_cell()} : ({place})\n")
+        self.assertEqual(self.problems(text), [])
+        outside = "outside the guard of a read of a cell of `lpb_0__0`'s block"
+        cell, read = "(loc(member(v_p, 0), 0) == loc(member(v_p, 2), 0))", "? loc(member(v_p, 0), 0).v_ptr_int : null"
+
+        def of_place(old, new):
+            # the one place no ghost guards: the carried layers elsewhere have the same texts
+            self.assertIn(old, place)
+            return text.replace(place, place.replace(old, new))
+
+        self.refused((
+            ("another cell read", of_place(read, read.replace("member(v_p, 0)", "member(v_q, 0)")), outside),
+            ("another cell compared", of_place(cell, "(loc(member(v_q, 0), 0) == loc(member(v_p, 2), 0))"), outside),
+            ("no `true`", of_place(cell + " && true", cell + " && v_q1"), outside),
+            ("no comparison", of_place(cell + " && true", "true"), outside),
+            ("a value at the end", of_place(read, read.replace(": null", ": v_q")), outside),
+        ))
+
+    def test_a_layer_of_another_member_may_not_stand_alone(self):
+        # member 0 read through member 2 of the carried block alone: where the loop holds no such cell the read's guard is off, and the leak row exempts the token all the same
+        second = "    invariant ((v_q != null) && (v_p != null)) ==> (acc(loc(member(v_p, 2), 0).v_ptr_int) && acc(loc(member(v_p, 2), 0).d_ptr_int))\n"
+        base = self.edit("    decreases v_n - v_i\n  {", second + "    decreases v_n - v_i\n  {")
+        other = f"{_carried_cell(2)} : null"
+        outside = "outside the guard of a read of a cell of `lpb_0__0`'s block"
+        cell = "(lob_0__0 && ((loc(member(v_p, 0), 0) == loc(member(lpb_0__0, 2), 0)) && true))"
+        self.refused((
+            ("in a temporary", self.edit(f"    t__3 := {CARRIED_READ}\n", f"    t__3 := {other}\n", text=base), outside),
+            ("in an invariant", self.edit(f"!= null)) ==> acc(loc(block_of({CARRIED_READ})", f"!= null)) ==> acc(loc(block_of({other})", text=base), outside),
+            ("in a row", self.edit("    v_i := v_i + 1\n", f"    v_i := v_i + 1\n    assert (v_i > 0) ==> ((v_q == null) || {cell})\n", text=base), outside),
+        ))
+        # in either order beside the layer of member 0 it is the chain of places
+        both = f"{_carried_cell(2)} : (({_carried_cell()} : null))"
+        self.assertEqual(self.problems(self.edit(f"    t__3 := {CARRIED_READ}\n", f"    t__3 := {both}\n", text=base)), [])
+
+    def test_the_own_member_of_a_nested_cell_is_the_whole_path(self):
+        a, held = "loc(member(loc(member(v_p, 0), 0), 2), 0)", "acc(loc(member(loc(member(v_p, 1), 0), 2), 0).v_int)\nacc(loc(member(loc(member(v_p, 0), 0), 2), 0).v_int)"
+
+        def layer(path, rest):
+            return f"(lob_0__0 && (({a} == loc(member(loc(member(lpb_0__0, {path[0]}), 0), {path[1]}), 0)) && true)) ? {a}.v_int : {rest}"
+
+        for code, found in ((layer((0, 2), "0"), True), (layer((1, 2), "0"), False), (layer((1, 2), f"(({layer((0, 2), '0')}))"), True)):
+            line = f"  t__3 := {code}"
+            with self.subTest(code=code):
+                self.assertEqual(lv._carried_read(line, line.index("lob_0__0"), "lob_0__0", "lpb_0__0", "v_p", lv.norm_viper(held)) is not None, found)
+
+    def nested_and_flat(self, read, other):
+        """The guard of a read of `read` (a member path) with the one layer of `other`, and with both, as `_carried_read` finds them: the loop holds both cells of `v_p`'s block."""
+        def cell(root, path):
+            for member in path:
+                root = f"loc(member({root}, {member}), 0)"
+            return root
+
+        def layer(path, rest):
+            return f"(lob_0__0 && (({cell('v_q', read)} == {cell('lpb_0__0', path)}) && true)) ? {cell('v_q', read)}.v_int : {rest}"
+
+        held = lv.norm_viper("\n".join(f"acc({cell('v_p', path)}.v_int)" for path in (read, other)))
+        for code, kept in ((layer(other, "0"), held), (layer(other, f"(({layer(read, '0')}))"), held), (layer(other, "0"), lv.norm_viper(f"acc({cell('v_p', other)}.v_int)"))):
+            line = f"  t__3 := {code}"
+            yield lv._carried_read(line, line.index("lob_0__0"), "lob_0__0", "lpb_0__0", "v_p", kept) is not None
+
+    def test_a_member_read_only_through_a_member_of_an_inner_structure(self):
+        # `v->data` through the cell of `v->in.x` alone is refused; beside its own layer it is the chain, and where the loop holds no cell of its own there is none to ask for
+        self.assertEqual(list(self.nested_and_flat((0,), (1, 2))), [False, True, True])
+
+    def test_a_member_of_an_inner_structure_read_only_through_a_member(self):
+        # the reverse: `v->in.x` through the cell of `v->data` alone
+        self.assertEqual(list(self.nested_and_flat((1, 0), (0,))), [False, True, True])
+
+    def test_the_row_of_an_invariants_read_may_name_the_ghost_cell(self):
+        # the row that asks whether the loop holds a cell an invariant reads: the carried cell is one of its disjuncts, or its whole consequent
+        cell = "(lob_0__0 && ((loc(member(v_p, 0), 0) == loc(member(lpb_0__0, 0), 0)) && true))"
+        row = "    v_i := v_i + 1\n    assert (v_i > 0) ==> ((v_q == null) || " + cell + ")\n"
+        self.assertEqual(self.problems(self.edit("    v_i := v_i + 1\n", row)), [])
+        whole = "    v_i := v_i + 1\n    assert (v_i > 0) ==> " + cell + "\n"
+        self.assertEqual(self.problems(self.edit("    v_i := v_i + 1\n", whole)), [])
+        outside = "outside the guard of a read of a cell of `lpb_0__0`'s block"
+        self.refused((
+            ("negated", self.edit("    v_i := v_i + 1\n", row.replace("|| " + cell, "|| !" + cell)), outside),
+            ("a conjunct", self.edit("    v_i := v_i + 1\n", row.replace("|| " + cell, "&& " + cell)), outside),
+            ("another cell", self.edit("    v_i := v_i + 1\n", row.replace("member(lpb_0__0, 0)", "member(lpb_0__0, 1)")), outside),
+            ("not a check row", self.edit("    v_i := v_i + 1\n", row.replace("    assert ", "    inhale ")), "never assumed"),
+            ("a branch's condition", self.edit("    v_i := v_i + 1\n", "    v_i := v_i + 1\n    if ((v_q == null) || " + cell + ") { }\n"), outside),
+        ))
+
+    def test_the_address_of_a_read_under_the_flag_may_itself_be_one(self):
+        # `*v->data` beside the site of `v`: `A` is what a read under the flag gives, with an `==` of its own
+        inner = f"(({CARRIED_READ}) == null)"
+        first = "(lob_0__0 && ((loc(member(v_p, 0), 0) == loc(member(lpb_0__0, 0), 0)) && true)) ? loc(member(v_p, 0), 0).v_ptr_int : null"
+        cell = f"(lob_0__0 && ((({first}) == loc(member(lpb_0__0, 0), 0)) && true))"
+        row = f"    v_i := v_i + 1\n    assert {inner} ==> {cell}\n"
+        self.assertEqual(self.problems(self.edit("    v_i := v_i + 1\n", row)), [])
+        self.refused((("another block's pointer", self.edit("    v_i := v_i + 1\n", row.replace(f"== loc(member(lpb_0__0, 0), 0)) && true))\n", "== loc(member(v_q, 0), 0)) && true))\n")), "outside the guard of a read"),))
+
+    def test_another_atoms_pointer_may_be_read_before_the_sites_first_row(self):
+        taken = "    t__2 := v_q != null\n"
+        read = f"    t__3 := {CARRIED_READ}\n"
+        self.assertEqual(self.problems(self.edit(taken, taken + read)), [])
+        row = "    if (!(t__2 ==> (perm(lvloc(block_of(t__1)).lv) == write))) {\n      assert false\n    }\n"
+        self.refused((("after the row", self.edit(row, row + read), "is read between the site's rows"),))
+
+    def test_the_ghosts_stand_only_in_a_loop_that_reads_a_block_through_them(self):
+        clause = f"    invariant ((v_q != null) && (({CARRIED_READ}) != null)) ==> acc(loc(block_of({CARRIED_READ}), (-1)).tok)\n"
+        lone = "holds no block whose pointer it reads under `lob_0__0`"
+        other = "    invariant v_i <= v_n\n"
+        self.refused((
+            ("no site through them", self.edit(clause, ""), lone),
+            ("the site under another pointer", self.edit(clause, clause.replace(CARRIED_READ, "v_q")), lone),
+            ("the site in the other loop", self.edit(other, other + clause, text=self.edit(clause, "")), lone),
+        ))
+
+    def test_a_carried_site_has_no_entry_ghost_and_its_locals_are_declared(self):
+        declared = "are not the declared `Ref` and `Bool` locals of one carried site"
+        self.refused((
+            ("an entry flag beside", self.edit("  var v_i: Int\n", "  var v_i: Int\n  var eob_0__0: Bool\n"), "has `eob_0__0` too"),
+            ("an entry pointer beside", self.edit("  var v_i: Int\n", "  var v_i: Int\n  var epb_0__0: Ref\n"), "has `epb_0__0` too"),
+            ("a value kept", self.edit("  var v_i: Int\n", "  var v_i: Int\n  var vsb_0_1__0: Int\n"), "has `vsb_0_1__0` too"),
+            ("a flag that is a Ref", self.edit("var lob_0__0: Bool", "var lob_0__0: Ref"), declared),
+            ("no pointer ghost", self.edit("  var lpb_0__0: Ref\n", ""), declared),
+            ("a loop that is not there", CARRIED_VPR.replace("lpb_0__0", "lpb_0__7").replace("lob_0__0", "lob_0__7"), "names loop 7, which the method does not have"),
+        ))
+
+
+# Record 0087 item 7 (M4.8, S21): two loops, one in the other, each with the rows of a written atom's own read at its entry and at the end of its body, in the places `lower.cpp` writes them (the conditions cut
+# down to a name).  `// row:N` marks a line that the map names as such a row; a label of the loop's state stands between the outer loop's entry rows and its `while`.
+ATOM_ROWS_VPR = """\
+method f_f__0(v_n: Int, h_a: Bool, h_b: Bool)
+  decreases
+{
+  var v_i: Int
+  var v_j: Int
+  v_i := 0
+  assert v_i <= v_n ==> h_a // row:1
+  assert v_i <= v_n ==> h_b // row:2
+  assert v_i <= v_n
+  label lh_0
+  while (v_i < v_n)
+    invariant v_i <= v_n
+    decreases v_n - v_i
+  {
+    v_j := 0
+    assert v_j <= v_n ==> h_b // row:3
+    while (v_j < v_n)
+      invariant v_j <= v_n
+      decreases v_n - v_j
+    {
+      v_j := v_j + 1
+      assert v_j <= v_n ==> h_b // row:3
+    }
+    v_i := v_i + 1
+    assert v_i <= v_n ==> h_a // row:1
+    assert v_i <= v_n ==> h_b // row:2
+    assert v_i <= v_n
+  }
+}
+"""
+
+
+ATOM_ORDER_WORDS = " (`owns`, `reads` and `live` are read before every `owns_block`)"
+
+
+def atom_map(text, category="permission", error_id="assert.failed", atom="owns_block(p->q)", order=""):
+    """One entry for each line marked `// row:N`, the message and the place of row `N`."""
+    out = []
+    for n, line in enumerate(text.split("\n"), start=1):
+        if m := re.search(r"// row:(\d+)", line):
+            out.append(f"{n}\t{error_id}\t{category}\tt.c\t{m[1]}\t3\tthis loop invariant reads `p->q` for `{atom}`, which the loop does not hold before that atom{order}")
+    return "\n".join(out)
+
+
+class AtomReadRowTests(unittest.TestCase):
+    """Record 0087 item 7 (M4.8, S21): `lint_atom_read_rows`, over the rows of a written atom's own read: at a loop's entry and at the end of its body, or at neither."""
+
+    def found(self, text, mapped=None):
+        return [p for p in lv.lint_vpr(text, atom_map(text) if mapped is None else mapped, "t.vpr", "t.vpr.map") if "record 0087 item 7" in p]
+
+    def edit(self, old, new, nth=0):
+        parts = ATOM_ROWS_VPR.split(old)
+        self.assertGreater(len(parts), nth + 1, old)
+        return old.join(parts[:nth + 1]) + new + old.join(parts[nth + 1:])
+
+    def refused(self, cases, fragment):
+        for name, text in cases:
+            with self.subTest(case=name):
+                found = self.found(text)
+                self.assertTrue(any(fragment in p for p in found), (fragment, found))
+
+    ENTRY = "  assert v_i <= v_n ==> h_a // row:1\n"
+    END = "    assert v_i <= v_n ==> h_a // row:1\n"
+
+    def test_the_text_the_lowering_writes_is_clean(self):
+        self.assertEqual(self.found(ATOM_ROWS_VPR), [])
+
+    def test_a_row_stands_at_the_entry_and_at_the_end_or_at_neither(self):
+        self.assertEqual(self.found(self.edit(self.ENTRY, "").replace(self.END, "")), [])
+        self.refused((
+            ("the entry row dropped", self.edit(self.ENTRY, "")),
+            ("the end row dropped", self.edit(self.END, "")),
+            ("another condition at the end", self.edit(self.END, "    assert v_i <= v_n ==> h_b // row:1\n")),
+            ("another condition at the entry", self.edit(self.ENTRY, "  assert v_i < v_n ==> h_a // row:1\n")),
+            ("the rows of another place of the source", self.edit(self.END, "    assert v_i <= v_n ==> h_a // row:2\n")),
+            ("stated twice at the end", self.edit(self.END, self.END * 2)),
+            ("the inner loop's end row at the end of the outer", self.edit("      assert v_j <= v_n ==> h_b // row:3\n", "").replace("    assert v_i <= v_n\n  }", "    assert v_j <= v_n ==> h_b // row:3\n  }")),
+        ), "stand at this loop's entry and at the end of its body")
+
+    def test_the_words_on_the_order_of_the_reads_are_the_kinds(self):
+        for atom in ("owns(*p->q)", "reads(*p->q)", "live(p->q)", "owns_range(p->q, 2)", "reads_range(p->q, 2)"):
+            with self.subTest(atom=atom):
+                self.assertEqual(self.found(ATOM_ROWS_VPR, atom_map(ATOM_ROWS_VPR, atom=atom, order=ATOM_ORDER_WORDS)), [])
+                self.assertTrue(any("the words on the order of the reads" in p for p in self.found(ATOM_ROWS_VPR, atom_map(ATOM_ROWS_VPR, atom=atom))))
+        for atom in ("owns_block(p->q)", "owns_vlibc_block(p->q)"):
+            with self.subTest(atom=atom):
+                self.assertEqual(self.found(ATOM_ROWS_VPR, atom_map(ATOM_ROWS_VPR, atom=atom)), [])
+                self.assertTrue(any("the words on the order of the reads" in p for p in self.found(ATOM_ROWS_VPR, atom_map(ATOM_ROWS_VPR, atom=atom, order=ATOM_ORDER_WORDS))))
+        # a message that names no atom shows no kind: either text
+        for order in ("", ATOM_ORDER_WORDS):
+            self.assertEqual(self.found(ATOM_ROWS_VPR, atom_map(ATOM_ROWS_VPR, atom="", order=order)), [])
+        # the words at one place alone are another message
+        rows = atom_map(ATOM_ROWS_VPR, atom="").split("\n")
+        self.assertTrue(any("stand at this loop's entry" in p for p in self.found(ATOM_ROWS_VPR, "\n".join([rows[0] + ATOM_ORDER_WORDS, *rows[1:]]))))
+
+    def test_the_entry_of_a_kept_walk_stands_behind_the_run(self):
+        walk = "  w_h_0 := v_n\n  w_r_0 := true\n  package h_a --* h_b {\n  }\n"
+        self.assertEqual(self.found(self.edit("  label lh_0\n", walk + "  label lh_0\n")), [])
+        self.refused((("the rows behind the walk's entry", self.edit(self.ENTRY, walk + self.ENTRY)),), "stand at this loop's entry")
+
+    def test_a_row_stands_where_the_state_it_speaks_of_is(self):
+        self.refused((
+            ("the end row before the body's last step", self.edit("    v_i := v_i + 1\n" + self.END, self.END + "    v_i := v_i + 1\n")),
+            ("the entry row before the loop's first assignment", self.edit("  v_i := 0\n" + self.ENTRY, self.ENTRY + "  v_i := 0\n")),
+            ("behind a label that a `goto` may reach", self.edit("  label lh_0\n", "  label l_case_0_1\n")),
+            ("a label in the body's end run", self.edit(self.END, self.END + "    label lh_1\n")),
+            ("the end row in a branch", self.edit(self.END, "    if (h_a) {\n  " + self.END + "    }\n")),
+            ("the rows outside any loop", self.edit("  }\n}\n", "  }\n  assert v_i <= v_n ==> h_a // row:1\n}\n")),
+        ), "the run before a loop's `while`, or in the run that closes its body")
+
+    def test_a_row_is_asserted_as_permission(self):
+        self.refused((("assumed", self.edit(self.END, "    assume v_i <= v_n ==> h_a // row:1\n")),), "is an `assert`")
+        for name, mapped in (("another category", atom_map(ATOM_ROWS_VPR, "invariant-entry")), ("another error id", atom_map(ATOM_ROWS_VPR, error_id="assignment.failed"))):
+            with self.subTest(case=name):
+                self.assertTrue(any("of category `permission`" in p for p in self.found(ATOM_ROWS_VPR, mapped)))
+        rows = atom_map(ATOM_ROWS_VPR).split("\n")
+        for name, first, fragment in (
+            ("a marked row", rows[0].replace("assert.failed", "assert.failed[insufficient.permission]"), "of category `permission`"),
+            ("a noted row", rows[0] + "\ta note", "of category `permission`"),
+            ("another column at one place", rows[0].replace("\t3\t", "\t4\t"), "stand at this loop's entry"),
+            ("another file at one place", rows[0].replace("\tt.c\t", "\tu.c\t"), "stand at this loop's entry"),
+            ("another read at one place", rows[0].replace("`p->q` for", "`p->r` for"), "stand at this loop's entry"),
+        ):
+            with self.subTest(case=name):
+                self.assertTrue(any(fragment in p for p in self.found(ATOM_ROWS_VPR, "\n".join([first, *rows[1:]]))))
+        # a row whose message says another thing at one place is no row there: its partner stands alone
+        mapped = atom_map(ATOM_ROWS_VPR).split("\n")
+        mapped[0] = mapped[0].replace("which the loop does not hold before that atom", "which the loop holds")
+        self.assertTrue(any("stand at this loop's entry" in p for p in self.found(ATOM_ROWS_VPR, "\n".join(mapped))))
+
+
+ATOM_READS_DATA = Path(__file__).resolve().parent / "testdata" / "atom_reads" / "siteread_order_after.vpr"
+
+
+class StatedExemptionTests(unittest.TestCase):
+    """The family `stated` of a back-edge `forperm` exemption (`stated_offset_zero`; record 0087 item 7's lowering case `siteread_order_after`): a user's guarded `owns_block` of a pointer by name, whose
+    token and whose `offset_of == 0` the loop's own invariants state under the same guard."""
+
+    A = "((!(0 == 0)) && (v_q__1 != null))"
+    TERM = f"({A} && (t == loc(block_of(v_q__1), (-1))))"
+    TOKEN = f"{A} ==> (acc(loc(block_of(v_q__1), (-1)).tok) && loc(block_of(v_q__1), (-1)).tok)"
+    STATED = f"{A} ==> (((offset_of(v_q__1) == 0) && (lvloc(block_of(v_q__1)) == loc(block_of(v_q__1), (-2)))) && (len(block_of(v_q__1)) == 1))"
+    OTHER = "((v_w__0 != null) && (t == loc(block_of(v_w__0), (-1))))"
+    REFUSED = "offset_of(<pointer>) == 0"
+
+    def problem(self, invariants, term=None, carried=True):
+        return lv.forperm_exemption_problem(f"{term or self.TERM} || {self.OTHER}", carried, invariants) or ""
+
+    def test_the_term_is_accepted_only_beside_its_two_invariants(self):
+        self.assertEqual(self.problem([self.TOKEN, self.STATED]), "")
+        t, o = self.TOKEN, self.STATED
+        for name, invariants in (
+            ("no invariant", []),
+            ("no token clause", [o]),
+            ("the token clause replaced by `true`", ["true", o]),
+            ("no offset clause", [t]),
+            ("the token under another guard", [t.replace("!(0 == 0)", "true", 1), o]),
+            ("the offset under another guard", [t, o.replace("!(0 == 0)", "true", 1)]),
+            ("a guard more", [t, o.replace("(v_q__1 != null))", "(v_q__1 != null) && h)", 1)]),
+            ("another pointer's token", [t.replace("block_of(v_q__1)", "block_of(v_w__0)"), o]),
+            ("the token's permission without its value", [t.replace("acc(loc(block_of(v_q__1), (-1)).tok) && ", ""), o]),
+            ("the token clause twice", [t, t, o]),
+            ("the offset clause twice", [t, o, o]),
+            ("another pointer's offset", [t, o.replace("offset_of(v_q__1) == 0", "offset_of(v_w__0) == 0")]),
+            ("no offset", [t, o.replace("offset_of(v_q__1) == 0", "true")]),
+            ("the offset under an inner implication", [t, f"{self.A} ==> (v_c ==> (offset_of(v_q__1) == 0))"]),
+            ("the offset under an inner `||`", [t, f"{self.A} ==> (v_c || (offset_of(v_q__1) == 0))"]),
+            ("the consequent beside a `||`", [t, f"{self.A} ==> (offset_of(v_q__1) == 0) || v_c"]),
+            ("no implication", [t, f"{self.A} && (offset_of(v_q__1) == 0)"]),
+            ("the guards alone", [t, self.A]),
+        ):
+            with self.subTest(case=name):
+                self.assertIn(self.REFUSED, self.problem(invariants))
+        self.assertIn(self.REFUSED, self.problem([t, o], carried=False))
+        # without the null test the guard alone names no block's start
+        bare = "(!(0 == 0))"
+        self.assertIn(self.REFUSED, self.problem([t.replace(self.A, bare), o.replace(self.A, bare)], f"({bare} && (t == loc(block_of(v_q__1), (-1))))"))
+
+    def test_a_guard_without_its_parentheses_is_refused_with_its_invariants_alike(self):
+        # Viper reads `==>` and `?:` looser than `&&`: the term then exempts more than the invariants carry
+        for guard in ("v_q__1 != null && v_x ==> v_x", "v_x ? true : v_y && v_q__1 != null", "(!(0 == 0)) && (v_q__1 != null)"):
+            with self.subTest(guard=guard):
+                alike = [self.TOKEN.replace(self.A, guard), self.STATED.replace(self.A, guard)]
+                for term in (f"({guard} && t == loc(block_of(v_q__1), (-1)))", f"({guard} && (t == loc(block_of(v_q__1), (-1))))"):
+                    self.assertIn(self.REFUSED, self.problem(alike, term))
+
+    def test_the_lowering_case_is_clean_and_needs_its_invariant(self):
+        text, mapped = ATOM_READS_DATA.read_text(), Path(str(ATOM_READS_DATA) + ".map").read_text()
+        self.assertEqual(lv.lint_vpr(text, mapped, "t.vpr", "t.vpr.map"), [])
+        for clause in (self.TOKEN, self.STATED):
+            line = f"    invariant {clause}\n"
+            self.assertEqual(text.count(line), 1)
+            found = lv.lint_vpr(text.replace(line, "    invariant true\n"), mapped, "t.vpr", "t.vpr.map")
+            self.assertTrue(any(self.REFUSED in p for p in found), (clause, found))
+        # the family is a back edge's: the same row under the map message of another leak row is refused
+        other = mapped.replace(lv.LOOP_LEAK_ROW_MESSAGE, "this function may return while it still owns an allocation")
+        self.assertNotEqual(other, mapped)
+        found = lv.lint_vpr(text, other, "t.vpr", "t.vpr.map")
+        self.assertTrue(any("offset_of(<pointer>) == 0" in p for p in found), found)
 
 
 if __name__ == "__main__":

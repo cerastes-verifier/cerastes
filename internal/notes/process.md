@@ -628,3 +628,11 @@ From the C++ library row's session 1: [probe with the driver up to the encoder, 
 - **A checkout made for a test suite needs `build/tools`, `build/edg` and the tools' environment** (`. build/env.sh`): two reruns went into finding that out; the first explanation named only half of it.
 - **An agent that has not handed back may have finished its work:** the code was read from disk, frozen and proved while it still ran a test set nobody had asked for. Say in a briefing which runs are not wanted.
 - **The full check's lanes are prepared while the audit runs:** they start within a minute of the last commit. A checkout of our own needs vlibc's remote `local` while the pin is not on GitHub (`git -C <checkout>/third_party/vlibc remote add local <clone> && git -C ... fetch local`): the local lane's first start ended in one second for it.
+
+## From S21 session 1 (2026-12-30)
+
+- **For a change that repairs a false alarm, the audit's first question is: which right programs does the base verify and the build refuse?** Regeneration of the whole corpus and the self-test were green each time, the refusal texts and the new tests wherever they ran, and six audits in a row then found such programs (four of F3, two of F4): the corpus holds few right programs of the shape that is being repaired. Compare the `.vpr` of the two builds first; only the programs whose Viper differs need Silicon.
+- **A choice that the lowering makes from the loop's text** (does it use the member? does it give the block a value?) loses some right program whichever way it goes. Say at the planning which loss is allowed, or take a design that carries the fact in a ghost.
+- **A limit that is put to the owner is a sentence that the next audit is told to refute.** Question 2308's first class was too narrow, and an audit that was asked for anything else would not have shown it.
+- **Give each item a commit of its own from the start.** F4 waited behind F3 for four rounds, and what was finished waited with it.
+- **List every expectation that a change touches by running the whole suites once on a scratch copy before the owner is asked:** 2304's list was read from the code and missed one fixture (2309).

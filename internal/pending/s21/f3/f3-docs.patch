@@ -1,0 +1,255 @@
+diff --git a/doc/modules/ROOT/pages/memory.adoc b/doc/modules/ROOT/pages/memory.adoc
+index d48b0efdc3..564a452083 100644
+--- a/doc/modules/ROOT/pages/memory.adoc
++++ b/doc/modules/ROOT/pages/memory.adoc
+@@ -4302,11 +4302,15 @@ These are rejected with a diagnostic, never approximated
+   <<owning-fields>>); a loop in `main` that hands a global structure to a function
+   through a pointer it holds in a variable (`pg = &g`); a loop that may replace an
+   owning global pointer, or store into a global structure through a pointer to it,
+-  and frees an owning member's block; and a loop over a chain of owning members that
+-  also writes an unrelated variable whose address is taken, or whose middle owner it
+-  frees and sets to null (`i == 0 || a.b == NULL` in its invariant does not help
+-  yet); and a loop that copies a whole structure holding an owning member beside an
+-  integer member, reported as `uninitialized` at the end of an iteration;
++  and frees an owning member's block; a loop over a chain of owning members that
++  frees the middle owner with what it owns and gives it a new block (setting it to
++  null instead is accepted); a loop that uses the member behind such a middle owner
++  (`+a.b->x+`) only in code that never runs, where that code would give the member a new
++  block or the member's block has another name as well, reported mostly as a `leak`
++  (writing what the member is in the invariant often helps:
++  `+a.b == NULL || a.b->x == NULL+`); and a loop that takes a structure
++  from a function (`s = make();`), when the block it gave is read after the loop,
++  reported as `uninitialized`;
+ * `cerastes::uninit` on anything but a local, and `cerastes::must_init` on
+   anything but a parameter (P4222 defines it for parameters only);
+ * the attributes of the P4417R0 and P4418R0 invalidation profile that are not
+diff --git a/internal/decisions/0056-loop-limits-of-owning-fields.md b/internal/decisions/0056-loop-limits-of-owning-fields.md
+index f8be0d4595..bc64aaee26 100644
+--- a/internal/decisions/0056-loop-limits-of-owning-fields.md
++++ b/internal/decisions/0056-loop-limits-of-owning-fields.md
+@@ -184,8 +184,9 @@ verifier; three rows rest on inference, which S41 (0) checks):
+      (verified on the base; ten errors: `owning_field_loop_chain_cell_write_false_alarm.c`) and a chain loop that frees
+      and nulls its middle owner under the written invariant `i == 0 || a.b == NULL` (verified on the base; four
+      `invalid-free`: `owning_field_loop_chain_null_owner_false_alarm.c`; without the invariant the program leaks on the
+-     base too, so the auditor's first form is a must-fail, not a false alarm). Both are pinned false alarms, and
+-     narrowing the test, with the base's live-guard places where the pointer may be written, is M4.8's.
++     base too, so the auditor's first form is a must-fail, not a false alarm). Both were pinned false alarms until
++     record 0087 items 1 and 2 narrowed the test and gave a site whose pointer may be written live places; they verify
++     since then as `owning_field_loop_chain_cell_write.c` and `owning_field_loop_chain_null_owner.c`.
+    - **The order at the entry** (audit round 2 on Part L-2, B1; owner, 2026-11-10, question 211, "Fix now"): the entry
+      ghosts and case splits of a site read through an earlier site's cells (`epb`, `eob`, `vsb`, `wblock_splits`) are
+      emitted after the entry rows, as item 7 orders the pre-reads; built first before them, a chain whose intermediate
+diff --git a/internal/decisions/0087-loop-owners.md b/internal/decisions/0087-loop-owners.md
+index 8aee25d40b..767253b7c1 100644
+--- a/internal/decisions/0087-loop-owners.md
++++ b/internal/decisions/0087-loop-owners.md
+@@ -7,8 +7,10 @@
+   - **1706 (d):** all four loop repairs are built; F3, F4 and F5 are this record's, F1 is record 0085's.
+   - **2205** (planner, for review): E9 is built only if its table shows the wrong program reported in time and the
+     prefix-only twin still verifying; otherwise it is M8's.
+-  - **2300 to 2303** (this session, for the owner's review; each fails closed): item 4 asks for an `owning` member;
+-    item 3 is not the plan's text; E9 is not built; item 1 also counts a root local.
++  - **2300 to 2303, 2305, 2306** (this session, for the owner's review; each fails closed): item 4 asks for an `owning`
++    member; item 3 is not the plan's text; E9 is not built; item 1 also counts a root local; where a user's site waits;
++    which sites get live places.
++  - **2308** (this session): the limit at the end of item 2.
+   - **2207** (planner, for review): a loop after a callee kept a share says `permission` in the place of exit 3; right
+     programs of that shape in `main` stay refused (1925 (a) stands).
+ - **Milestone:** M4, row S21 (plan `.claude/plans/m4-8-c-parity-close-out.md`, §5).
+@@ -47,9 +49,11 @@
+      `v->b`, a loop that sets `v = NULL` moves the site too.
+    - The variable's leaves count because a whole structure or an array can be written by name (`s = t;`, `a[i] = p;`).
+    - A root local whose address is not taken counts when the loop assigns it (question 2303). Today's test misses it,
+-     and `v = NULL` under a site `v->b` is a false `invalid-free`; it now has live places (item 2).
++     and `v = NULL` under a site `v->b` is a false `invalid-free`; it now has live places (item 2). Its **type** is not
++     counted: no store through a pointer can reach such a local, and counting it refused a program that verified before
++     (Audit O, B1). An address-taken root is read through a load and counts as every loaded pointer does.
+    - The second reader of the test, the base ghost of an array part of the block (`apg_moves`, record 0064 item 15),
+-     keeps the broad test: it is not this record's subject.
++     keeps the broad test and takes this one beside it: the ghost moves where either says that the pointer may be written.
+ 2. **Where the pointer may be written, the block's cells are places under the site's live guard** (F3, second half).
+    - The cells are places for the sites after it, for the loop's invariants and for its measure. A place frames a read:
+      it stands under the site's guard on the **current** state, and the site's carrier holds the permission.
+@@ -68,8 +72,50 @@
+      only in a loop with a `break`.
+    - **The order.** A pointer that a later site reads from such a cell is read after this site's rows, at the entry and
+      at the back edge, as record 0056 items 6 and 7 order the pre-reads: a failing program fails at a mapped row first.
+-     This holds for **every** later site that reads through a site with places, a user's site too, not only for a
+-     closure. What decides is that the site has places, not that it has entry ghosts.
++     A closure waits behind every earlier site with places. A user's written site waits behind a site whose ghosts the
++     loop carries, and behind the own site of an address-taken owner (item 4); behind a site with entry ghosts it stands
++     where it stood (question 2305). The order decides only what is held where a cell is read.
++   - **Only where something reads them** (question 2306). A site whose pointer the loop may write gets places and the two
++     ghosts only if a later site or its guard, an invariant, the measure or the loop's condition reads a cell of its
++     block. Without this, nine programs would carry ghosts that nothing reads. (A read of such a cell inside a `pure`
++     function or a predicate is not looked for: no spelling of one is accepted today. A row that admits one, M8's,
++     extends this test, or the read is a false `permission`.)
++   - **A closure behind such a block is taken in only where the loop uses it, and only if the function holds it**
++     (after Audit O, B2 to B4). Before this record the loop left out a closure below a block whose pointer may be
++     written by the old, broad test: the block had no places, and the member read as null. With places the entry row
++     would ask for the closure's block wherever the member is not null, and right programs that verified before would be
++     refused: a member that never got a value, or that keeps a dangling pointer, in a loop that does not touch it.
++     - *Used:* an invariant, the measure or a ghost condition loads the member; or a callee holds a block through it; or
++       the loop's **first** access to the member, in program order, is a load whose value does more than stand in a
++       comparison or a condition. A load or a callee counts only where its address is the closure's own path: the same
++       variable or global, and the same loads and members (an element of a pointer counts as the pointer unless its index
++       is a constant that is not zero; for a callee, the argument's path continued by the contract's). Another path, an
++       alias or a pointer of unknown origin is no use: a load of **another** pointer of the type runs in right programs
++       that verified before, and a load of the member itself that runs did not (`lifetime`, in every shape tried).
++     - *Stored first, or changed inside:* where the loop stores the member before it loads it, the closure stays out; a
++       callee that may store it counts as a store, whatever path it goes by. It stays out as well where a loop inside may
++       write a pointer of its path: by name, through a pointer of its type, a global by name, or by any call. And a block
++       with array members always stays out. "Out" is the lowering of before this record.
++     - *Held:* a ghost, assigned once before the loop (`hdb_`), is a conjunct of the closure's guard in every row, and of
++       the guards of the closures below it. It is true where the closure does not stand at the entry or its pointer is
++       null, and where the function holds the whole block (its token, its liveness, every cell, at offset 0) apart from
++       every block that the loop takes already. It reads permissions and pure facts, never a cell of the block. Where it
++       is false the loop carries nothing for the closure, and the function keeps across the loop what it held.
++     - *Stays null:* the ghost of *Held* is true where the pointer is null at the entry, and at the loop's head the member
++       is any pointer; a loop that frees the structure around it would then be asked for a block that never was. So for
++       each site on the path of such a closure a second ghost (`nul_`), assigned once before the loop, says that the site
++       did not stand there at the entry, and a conjunct of the invariant says that where the ghost holds the site does not
++       stand. It is there only where the loop can put nothing but the null constant into a pointer of the path, and where
++       the site has no user's guard and is not merged with an owner. Silicon proves it at the entry and at the end of the
++       body like every other conjunct; nothing is assumed.
++     - All three only choose what the loop carries. What is carried is proved at the entry and at every back edge as
++       before, and what is not carried cannot be read, freed or lost inside the loop.
++     - **Limit** (question 2308): a right loop that verified before is refused where it uses the member by its own path in
++       code that never runs (it loads its value, or calls with the structure a function whose contract holds the
++       member's block), and either (A) the member is null at the entry but the loop may store something else into a pointer
++       of the path, and the structure is then freed or replaced (a false `leak`), or (B) the member's block is held under
++       another name too (a false `leak`, `check`, `permission` or `invalid-free`). An invariant that says what the member is
++       (`a.b == NULL || a.b->x == NULL`) repaired the programs of (A) that were tried.
+ 3. **What a fill flag starts with** (F4; amends 0055 item 7's heuristic and 0054 item 3).
+    - Today a site's fill flag starts true when the loop stores **any** value of the pointee's type. Now such a store
+      counts alone only if its address goes **through a pointer value**. A store whose address is a chain of members and
+@@ -140,6 +186,9 @@
+   conjunct that Silicon proves at the entry and at every back edge. A site whose guard is wrongly off reads null, is not
+   carried, and its token fails the leak row. A test in item 1 that is too narrow gives a cell a value clause that some
+   iteration breaks: that clause has a mapped row, so the program is refused.
++- Item 2's choice of the closures, and their ghost, decide what the loop carries and nothing else. A closure that is left
++  out is the loop of before this record. A ghost that is false where the function does hold the block leaves the block
++  outside the loop, in the function's own hands, where its end still asks for it.
+ - Item 3 chooses the first value of a ghost that guards a checked invariant (`known && wef ==> flag`). A true value asks
+   more of the loop, a false one gives less after it. Neither lets a read of a cell without a value pass.
+ - Item 4 admits a clause that is asserted at the entry and at the back edge like every written site. What it must not
+@@ -196,6 +245,9 @@
+ - Item 5: the group's whole run before a `while` and at the end of its body (`ro_body`, `lint_literals`), at both
+   places or at neither; the subtracted snapshot of a heap place, and the plain one refused where the function carries
+   a group.
++- Item 2's `hdb_` and `nul_` ghosts: one assignment each, before the loop and before the first row that names it, of
++  exactly the form above; `hdb_` is the first conjunct of its site's guard and of the guards below it; `nul_` comes with
++  its conjunct of the invariant, over the same guard and pointer.
+ - `wea_snapshots`: a flag that starts false.
+ 
+ ## Not built
+@@ -205,6 +257,10 @@
+ - A closure across a middle owner that the loop replaces by a **non-null** pointer (0055 item 7): the right program
+   stays refused, as today.
+ - A read after a loop of a block that `s = make();` gave: `uninitialized`, as today.
++- An `owning` local whose address is taken and that the loop frees and sets to null by name, and a structure that the
++  loop replaces by a call's result: no closure is carried (0055 item 7), so the free of its field is reported, as today.
++- The values that a loop loses when it copies a structure by name (`c = d;` loses every member of a type that `c` has):
++  record 0085's subject. The loop states them in its invariant (`a.b != NULL`).
+ 
+ ## Tests and documentation
+ 
+@@ -214,6 +270,9 @@
+ - **Item 2:** `owning_field_loop_chain_null_owner` and its kin (a stale value read through a live place, a leaf freed
+   twice, a leaf leaked), and a right program with a leak or double-free twin for each of `continue`, `break`,
+   `return`, `goto` and a `do` loop.
++- **Item 2, the closures that stay out and the pointers that stay null:** the right programs that two audits found
++  refused (Audit O's B1 to B4, its re-read's B5 and B6, the dead uses of a null member) with a wrong twin each, and the
++  limit's two shapes, pinned as false alarms.
+ - **Item 3:** `owning_field_loop_struct_copy_int` with a read of the block; a block filled by a callee; a block given by
+   one; a pair for 2301's route, in which the loop also stores a `malloc`ed block and fails at the back edge.
+ - **Item 4:** the written invariant with a double free, a leak of the field, a leak through `*pv = ..` and a stale
+diff --git a/internal/encoding.md b/internal/encoding.md
+index 078e53510b..c828c08fb7 100644
+--- a/internal/encoding.md
++++ b/internal/encoding.md
+@@ -3639,3 +3639,34 @@ asserted alone, so where two literals may be one block the rows can hold and the
+ **What the lint asks** (`scripts/lint_viper.py`): the rows' rules of a `return` and of a call (`ro_body`, `lint_literals`) know these two places too. A run is admitted there only where the loop's invariants hold
+ the group, the method calls a function that may keep a share, and the run is whole; it is demanded at both places where a call surely keeps one, or where some loop of the method has it. The lint reads "keeps" from
+ the callee's own clauses.
++
++### Live places of a site whose pointer the loop may write (items 1 and 2, F3; `lower.cpp`)
++
++A loop that may write the pointer of a block site (`site_pointer_written`: a store or a call through a pointer of a type on the site's path, a write by name of an address-taken variable that holds such a pointer, a
++global on the path, or an assigned root local) gives the block's cells as places under two ghosts that the loop carries, `lpb_<n>_<k>: Ref` and `lob_<n>_<k>: Bool`.
++
++- **Only where something reads them:** a later site or its guard, an invariant, the measure or the condition names a cell of the block. Such a site has no `epb_`/`eob_` and no value clause (`vsb_`).
++- **Assigned** at the loop's entry and again after the site's rows at the end of the body, from the site's current pointer `p` and guard: `lpb := on ? p : null`, `lob := on && p != null` (in the body through two
++  temporaries, so that both are read in one state).
++- **Two conjuncts** of the invariant: `lob == (on && p != null)` and `lob ==> p == lpb`. They are proved at the entry and at the end of the body; nothing assumes them.
++- **Order:** what a later site reads from such a cell is read after this site's rows. A user's site waits behind a site with these ghosts and behind an address-taken owner's own site, and not behind entry ghosts.
++
++**A closure below such a block** (`closures_taken_in`). A closure whose path goes through a block whose pointer may be written by the broad test (`site_pointer_may_move`, the test of before record 0087) was left out before:
++its member read as null for want of a place.
++
++- **Taken in only where the loop uses the member** (`stmt_member_use`): a clause loads it, a callee's `requires` holds a block through it, or the first access in program order is a load that is not only compared. A load or a callee
++  counts only on the closure's own path (`pointer_path`, `is_member_value`; an element whose index is not a constant other than zero counts as the pointer). A callee that may store the member (`callee_may_store`) counts as a
++  store, by any path. The closure also stays out where a loop inside may write a pointer of its path (`loop_inside_may_write`). Otherwise the site is lowered without the added places, so the closure's rows are not there, as before.
++  A closure whose block has array members always stays out.
++- **Under a ghost** `hdb_<k>__<n>: Bool` (k: the site, n: the loop), assigned once before the `while`, after the rows of the earlier sites: `hdb := (g && p != null) ==> held` (`wblock_ghost_held`), where `held` is the
++  well-formedness of `p`, `perm(tok) == write`, `offset_of(p) == 0`, the liveness cell and its permission, the block's lengths, a full permission to every cell, and the `!=` separations from the loop's places, the earlier
++  sites and the owners. `p` and `g` are first put into temporaries. No cell of the block is read.
++- **Used** as the first conjunct of the site's guard in every row, and of the guards of the closures below it.
++- **A site that stays null** (`stays_null_ghosts`): for each site of the path, those above and the closure, `nul_<k>__<n>: Bool`, where the static test `path_stays_null` holds (the loop puts only the null constant into the pointers of
++  the path). Assigned once, where `hdb_` is and before it: `nul := !(g0 && p != null)`, `g0` the site's guard without its own `hdb_`. One conjunct of the invariant, the first of the site's carrier clauses:
++  `nul ==> !(g0 && p != null)`.
++
++### What a fill flag starts with (item 3, F4; `lower.cpp`)
++
++`wef_`/`wea_` (record 0054 item 3) start true where the loop may give the block a value. A store of the pointee's type counts alone only if its address goes through a pointer value; a store by name counts only in a loop
++that also calls a function giving a block of the site's pointer type with values, or owning a cell of the pointee's type through a pointer parameter. The change only turns flags from true to false.
+diff --git a/internal/notes/m4.8.md b/internal/notes/m4.8.md
+index 8c227c67d0..9cb1414c0a 100644
+--- a/internal/notes/m4.8.md
++++ b/internal/notes/m4.8.md
+@@ -172,7 +172,8 @@ The bracketed origin of each note is kept. Read the block your session needs; no
+     local; pins
+     `owning_field_loop_chain_cell_write_false_alarm.c` (verified on the base) and
+     `owning_field_loop_chain_null_owner_false_alarm.c`. Narrowing it, with the base's live-guard places where the
+-    pointer may be written, is the fix the auditor proposed. [d2b2c audit round 2 on L-2, B2]
++    pointer may be written, is the fix the auditor proposed. [d2b2c audit round 2 on L-2, B2] **Done by S21, record
++    0087 items 1 and 2: both verify, without `_false_alarm` in the name.**
+   - Item 5's entry snapshot: a loop in `main` that hands a struct global to a filler through a pointer it holds
+     (`pg = &g`) raises `held` while `hsl` is false (`owning_field_loop_main_alias_false_alarm.c`). [d2b2c audit round 1, S2]
+   - The replace tests carry no closure across a possible replacement of an owning global pointer or a struct global
+@@ -181,7 +182,8 @@ The bracketed origin of each note is kept. Read the block your session needs; no
+   - The older `stores_type` clause of the `wef` rule (0054 item 3): a loop copying a whole structure that holds an
+     `int` beside an owning pointer is a false `uninitialized` at the back edge
+     (`owning_field_loop_struct_copy_int_false_alarm.c`, the same on the base). Question 216 (the recommendation):
+-    fixed here with question 212's places test, both refinements of 0054's carriers. [d2b2c]
++    fixed here with question 212's places test, both refinements of 0054's carriers. [d2b2c] **Done by S21, record
++    0087 item 3: it verifies as `owning_field_loop_struct_copy_int.c`.**
+   - `owning_field_loop_owner_replaced_alias_false_alarm.c` (question 201's fifth pin): the loop frees and replaces an
+     owning local `v` through `pv = &v` and frees `v->data` in its first iteration only; the invariant it needs,
+     `v == NULL || i != 0 || v->data == NULL || owns_block(v->data)`, is rejected for an address-taken owner
+diff --git a/internal/notes/m8.md b/internal/notes/m8.md
+index b77d2ca975..14830f38ac 100644
+--- a/internal/notes/m8.md
++++ b/internal/notes/m8.md
+@@ -1285,3 +1285,21 @@ All fail closed: correct programs that are refused. Reports: `internal/pending/m
+ - **The lint cannot see a lowering that freezes late** when every cell was stored before (`s9.md`, "Added by S15 session 6"): a mark for the end of a declaration in the map or the text would show it.
+ - **Time:** four or more arrays of structures in one function pass the time limit, without `const` too (on the Memory page).
+ - **`doc/modules/ROOT/pages/dev/architecture.adoc` line 116** is out of date.
++
++## From S21 (2026-12-30; record 0087; all fail closed)
++
++- **A middle owner that a loop frees and replaces by a non-null pointer** (0055 item 7): the right program stays refused, pinned by `owning_field_loop_owner_replaced_nonnull_false_alarm.c`.
++- **A loop that uses a deeper owning member (`a.b->x`) in code that never runs** (question 2308; record 0087 item 2, "Limit"; pins `owning_field_loop_dead_refill_member_false_alarm.c` and `owning_field_loop_member_shared_name_false_alarm.c`):
++  such a loop could verify before S21 and is refused where the member is null at the entry but the loop may store something else into a pointer of its path, or where the member's block is held under another name too. Programs:
++  `internal/pending/s21/programs/` (r1, r3, r16, a2, h1e).
++- **The token row of a closure at the end of an iteration** has only `assert.failed` in the position map: an `if.failed` there is exit 3 (`internal/pending/s21/auditor-report-6.md`, B8). The known route is closed; the repair is a
++  check entry on an `if` line in `src/viper/emit.cpp`.
++- **A read after a loop of a block that `s = make();` gave in it**: `uninitialized`, pinned by `owning_field_loop_given_read_false_alarm.c`.
++- **E9, a loop that fills a `must_init` range while its invariant applies a function over the part not yet filled** (question 2302): one shape was cured in 166 s, the other gave no verdict in 600 s; not built.
++- **Two groups whose blocks may be one** (two equal literals) after a kept share: exit 3 at a loop (`internal/pending/s21/auditor-report-3.md`, r1, r2, r4, r6, r7), and at a `return` (Audit I, e55).
++- **An invariant that reads `*c`, with `c` a pointer local into a literal or a `const` array:** the right program is refused ("which this loop does not hold"), without a heap call too (Audit I, h20n; h20k with E4).
++- **A write in a loop through a local that is a parameter or a pointer into a `const` array**, in a program with a heap call (Audit I, h57, h61): exit 3, beside the right `permission` error with E4.
++- **A pointer loaded from a parameter's object** that may name a `const` object, in a loop of a program with a heap call (Audit I, t02, t03): exit 3.
++- **Right programs in `main`** whose loop follows a callee that kept a share are reported as `permission` (question 1925 (a)).
++- **A loop that only reads a pointer from a local array or structure** (seen beside S21's tests, the base the same, not looked into): `int *q[1] = { NULL };` with `int *t = q[0];` in the loop is a `lifetime` error, and
++  `struct leaf p = { NULL };` with an `owning` member and `int *t = p.x;` a `leak`. The loop forgets that the value is null; an invariant that says so was not tried.

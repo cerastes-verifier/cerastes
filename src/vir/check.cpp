@@ -2966,6 +2966,34 @@ private:
         diags_.push_back(Diag {loc, std::move(reason)});
     }
 
+    // The `owning` member that `e` reads through a pointer to its structure (`x->m`, `Deref(MemberAddr(x))`), or null.
+    static const StructMember* owning_member_read(const Expr& e)
+    {
+        const Expr* cell {e.kind == Expr::Kind::Deref ? e.a : nullptr};
+        if (cell == nullptr || cell->kind != Expr::Kind::MemberAddr || cell->a == nullptr || !cell->a->type.is_ptr() ||
+            cell->a->type.pointee == nullptr || !cell->a->type.pointee->is_struct() ||
+            cell->a->type.pointee->struct_type == nullptr || cell->index < 0 ||
+            static_cast<size_t>(cell->index) >= cell->a->type.pointee->struct_type->members.size())
+        {
+            return nullptr;
+        }
+        const StructMember& m {cell->a->type.pointee->struct_type->members[static_cast<size_t>(cell->index)]};
+        return m.owning ? &m : nullptr;
+    }
+
+    // Record 0087 item 4: `v->data`, where `v` is an `owning` pointer local whose address is taken (not a parameter's copy) and `data` an `owning` member of `v`'s own pointee.
+    // The one shape `Deref(MemberAddr(Local v))` is matched (`(*v).data` is the same tree) and not a number of loads, which `v->a.data` would pass too.
+    static bool taken_owner_field(const Expr& e)
+    {
+        if (owning_member_read(e) == nullptr)
+        {
+            return false;
+        }
+        const Expr& base {*e.a->a};
+        return base.kind == Expr::Kind::Local && base.var != nullptr && base.var->address_taken && base.var->owning &&
+               !base.var->is_param_copy;
+    }
+
     static bool is_enum(const Type& t)
     {
         return t.is_int() && t.int_type != nullptr && t.int_type->is_enum;
@@ -8473,6 +8501,34 @@ private:
                 }
             }
         }
+        // Record 0087 item 4: beside the site `v->data` of an address-taken `v` the invariant writes no other permission through `v`.  The encoder adds that site as the closure
+        // of a written `owns(*v)` or `owns(v->data)` too, and those stay refused.
+        for (const AtomSite& block : bsites)
+        {
+            const Expr* cell {block.atom->a != nullptr && block.atom->a->kind == Expr::Kind::Deref ? block.atom->a->a
+                                                                                                   : nullptr};
+            if (cell == nullptr || cell->kind != Expr::Kind::MemberAddr || cell->a == nullptr ||
+                cell->a->kind != Expr::Kind::Local || cell->a->var == nullptr || !cell->a->var->address_taken)
+            {
+                continue;
+            }
+            for (const AtomSite& st : sites)
+            {
+                const Expr* root {st.atom->a != nullptr ? place_root(st.atom->a) : nullptr};
+                if (root != nullptr && root->kind == Expr::Kind::Local && root->var == cell->a->var)
+                {
+                    // (the site itself is accepted alone, so the refusal points at the other atom)
+                    const std::string& v {cell->a->var->name};
+                    err(st.atom->loc,
+                        "a permission atom through `" + v + "` in a loop invariant, where the address of `" + v +
+                            "` is taken: no other permission through `" + v +
+                            "` may stand beside the `owns_block` of the pointer in its `owning` member" +
+                            (block.atom->c_text.empty() ? std::string {} : ", `" + block.atom->c_text + "`") +
+                            " (decision 0087 item 4)");
+                    break;
+                }
+            }
+        }
         // Decision 0054 item 4: an `owns_block` site names a pointer variable once, and no other atom of the invariant names the same variable or the cells of its
         // block (the block carrier holds them whole; the written atom would hold them twice).
         for (size_t k {0U}; k < bsites.size(); ++k)
@@ -11811,18 +11867,35 @@ private:
                     const bool value_form {e.a->kind == Expr::Kind::Formal || e.a->kind == Expr::Kind::Result ||
                                            e.a->kind == Expr::Kind::Deref || e.a->kind == Expr::Kind::Field ||
                                            (in_invariant_ && e.a->kind == Expr::Kind::Local)};
+                    // Record 0087 item 4: in an invariant, the one value read through an address-taken variable that is admitted is `v->data` (taken_owner_field)
+                    const bool taken_owner_member {taken_owner_field(*e.a)};
+                    // two `owning` members below such a `v` (`v->data->x`): the encoder also adds this atom by itself to `owns_block(v->data)`, so the text names it
+                    const Expr* above {in_invariant_ && owning_member_read(*e.a) != nullptr ? e.a->a->a : nullptr};
+                    const bool below_taken_owner {above != nullptr && taken_owner_field(*above)};
                     const bool rooted {
                         broot != nullptr &&
                         (in_invariant_
                              ? ((broot->kind == Expr::Kind::Local && broot->var != nullptr &&
                                  !broot->var->address_taken) ||
+                                taken_owner_member ||
                                 (broot->kind == Expr::Kind::GlobalAddr && e.a->kind != Expr::Kind::GlobalAddr) ||
                                 // decision 0055 item 7: the leaf of a struct local (`s.q`, `s.t.q`: a load through a member of its cell)
                                 (broot->kind == Expr::Kind::AddrOf && broot->var != nullptr &&
                                  broot->var->type.is_struct() && e.a->kind == Expr::Kind::Deref))
                              : (broot->kind == Expr::Kind::Formal || broot->kind == Expr::Kind::GlobalAddr ||
                                 (broot->kind == Expr::Kind::Result && ctx == Ctx::Ensures)))};
-                    if (!value_form || !rooted)
+                    if (below_taken_owner)
+                    {
+                        const std::string v {above->a->a->var->name};
+                        const std::string outer {owning_member_read(*above)->name};
+                        const std::string inner {owning_member_read(*e.a)->name};
+                        err(e.loc, "an `owns_block` atom of `" + v + "->" + outer + "->" + inner +
+                                       "` in a loop invariant, where the address of `" + v + "` is taken (where `*" +
+                                       v + "->" + outer + "` has the `owning` member `" + inner +
+                                       "`, cerastes also adds this atom by itself to `owns_block(" + v + "->" + outer +
+                                       ")`; do not take the address of `" + v + "`) (decision 0087 item 4)");
+                    }
+                    else if (!value_form || !rooted)
                     {
                         err(e.loc,
                             "an `owns_block` atom of something other than a pointer parameter, a pointer reached from a parameter or a global through loads and members or, in an `ensures`, the result (decisions 0047 item 4, 0054 item 2)");

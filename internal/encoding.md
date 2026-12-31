@@ -3664,3 +3664,113 @@ statement; the permission rows are the lowering's (record 0078 item 2: an `exhal
   The rows about what the call touches are built over `written`, the values without those locals. A clause row that reads a local bound for the call joins the sets of all arguments (stated limit: a `b__` or `bl__` local has its own argument's set, so a right program can be refused as `unsequenced_calls`).
   `unbind_gapped_values` puts the value back where the emitted text has, between the assignment and the call, a statement that could change it: an assignment of a variable it reads or, for a value that reads memory (`reads_state`), what `breaks_lend` lists. A range root and a quantifier's base are bound and passed as before; an argument that is one of these and conditional takes one local.
 - **A pointer a loop writes** (item 10 (c)). Where such a local, or a copy of one (`loop_copied`, question 2240), is passed or returned (`loop_stepped_value`), the use states `WF` with its row, so the `lifetime` row fails and not the internal row behind it; per leaf in a structure literal (`agg_wf_stepped_`, `aggregate`). Not for a pointer to a structure (`points_to_struct`): its `permission` row stands there.
+## Loop owners (record 0087)
+
+### The group's share at a loop (item 5: E4 and E21; `lower.cpp`)
+
+A function that holds a group (a string literal's, a `const` object's; record 0075) states it in the invariants of every loop that carries the groups (`held_group_rows`, `loop_carries_groups`). Item 5
+changes two things around such a loop; the invariants themselves are unchanged.
+
+**The snapshot of a heap place subtracts the carried groups** (`place_beside_groups`: a parameter's place, as before, or a heap place; never a local cell or a global). A heap place's pointer may be a
+local's into a literal or into a `const` array, where `perm` already counts the group's share that the group's own invariant asks for again. The terms and their tests are those of a parameter's place
+(`own_live_perm`, `own_cell_perm`): one a group for the liveness cell, one a group (of an element or a structure, one a leaf) of the cell's field for the value and the flag, in the order of the
+groups (`const` globals by id, then literals by id), each under the test that the cell is one of that group's. A cell of a `malloc`ed block keeps its whole amount. A member place subtracts from its
+cells only beside a `const` scalar's or structure's group, as a parameter's does.
+
+```
+kl_h3__0 := perm(lvloc(block_of(v_h__3)).lv) - ((lvloc(block_of(v_h__3)) == lvloc(block_of(LIT_1()))) ? (write / 2) : none)
+kv_h3__0 := perm(v_h__3.v_schar) - ((((block_of(v_h__3) == block_of(LIT_1())) && (offset_of(LIT_1()) <= offset_of(v_h__3))) && (offset_of(v_h__3) < (offset_of(LIT_1()) + 5))) ? (write / 2) : none)
+```
+
+**The group's rows are asserted where a callee may have kept part of a share** (`held_group_loop_rows`), so that the program gets a `permission` error where the invariant alone would be an internal check.
+
+- **When:** `loop_carries_groups(s)` and `may_have_kept_share(f)`: some call of the function (the calls that `keeping_calls` walks) is of a function whose contract keeps a share (`keeps_share`) or keeps a
+  `live` atom (`keeps_liveness`: a `live` atom of the `requires` with no unguarded partner in the `ensures`). It is a test of its own; record 0081's count of keeping calls is not changed.
+- **Where:** as the last statements of the loop's entry (before the `while`, and before what the lowering writes between them: a kept walk's entry and `label lh_<n>`) and as the last statements of its body.
+- **What,** for each held group (`const` globals by id, then literals by id): of a `const` object its value and flag permission rows (`ReadOnlyGroup::perms`) and its liveness row; of a literal its two
+  quantified permission rows and its liveness row. Each is the invariant's own text, asserted as a permission: `assert acc(lvloc(B).lv, share)` for the liveness.
+- **The joined rows,** directly after all the groups' rows, at both places. The invariant asks for all groups together, and a literal's block may be an earlier group's (two equal literals, a literal compared with a
+  `const` array, two literals the lowering compares itself): each row alone then holds where the invariant fails. So for each field with two or more rows in the run, a literal's among them, one more marked row is the
+  conjunction of all of that field's rows, left to right in the order they stand (`v_<sfx>`, `d_<sfx>`, and `lv`, one field for all blocks); the fields in the order of their first row.
+  `assert acc(lvloc(block_of(LIT_1())).lv, write / 3) && acc(lvloc(block_of(LIT_2())).lv, write / 3)`. Silicon consumes the conjuncts one after another from the same heap, as the invariant's exhale does. Rows of
+  `const` objects only are not joined (their block functions are `unique`, so no two are one block); a function that holds only one group gets no joined row. Text and work grow with the number of groups, not with its square.
+- **The joined rows' map:** category and reason as the rows'. The text is for the whole row (`joined_group_text`), since no one object of it is the one a callee was given. Where all its objects have one name (equal
+  literals), it is the plain row's text. Else it is "the loop needs the share of <a>, of <b> and of <c> together that `f` holds, but a callee may have kept part of it (record 0075 item 9)":
+  each name once ("each string literal "abc"" where two or more blocks have it) and, of five or more names, the first three and "<n> more objects". "Together" claims no aliasing. The row fails alone only where the verifier cannot rule out that two of the blocks are one, which need not be so in C (two literals of different characters, or a literal and a `const` array,
+  are distinct objects, but literal blocks are not declared distinct here), and the `lv` row of a function that also holds a `const` object names that object.
+- **Two errors at one loop.** Where one row alone fails, Silicon ends that path there, so one path reports one row. A loop can be reached on two paths: where the lowering writes `if (v_p == v_q) { }` itself (a heap
+  program, or a file with a predicate over `cerastes_owns_block`), the pointers differ on one, where the kept group's own row fails, and are equal on the other, where the plain rows hold and a joined row fails. The
+  driver shows one line where the two texts are equal (equal literals) and two where they differ: `"abc"` with a share kept, beside `"xyz"`, gives one line for `"abc"` and one for the joined row, and with the keep in the body there can be a
+  third, at the closing brace (a known limit; no text for the joined row removes it in every case).
+  The liveness row is a permission assertion and not the comparison of `perm` that a `return` makes: Silicon goes on after a failed comparison with it as a fact, which with two groups, one of them a literal, only says
+  that their blocks are one, so that the exhale of the invariant would fail once more, as an internal check.
+- **Map:** category `permission`; every row `assert.failed[insufficient.permission]`; the position is the `while` at the entry and the body's closing brace at
+  its end; the text is "the loop needs the share of <the object> that `f` holds, but a callee may have kept part of it (record 0075 item 9)".
+
+```
+  assert forall k: Int :: { loc(block_of(LIT_1()), k) } ((offset_of(LIT_1()) <= k) && (k < (offset_of(LIT_1()) + 5))) ==> acc(loc(block_of(LIT_1()), k).v_schar, write / 2)
+  assert forall k: Int :: { loc(block_of(LIT_1()), k) } ((offset_of(LIT_1()) <= k) && (k < (offset_of(LIT_1()) + 5))) ==> acc(loc(block_of(LIT_1()), k).d_schar, write / 2)
+  assert acc(lvloc(block_of(LIT_1())).lv, write / 2)
+  label lh_0
+  while (..)
+    ..
+    invariant acc(lvloc(block_of(LIT_1())).lv, write / 2)
+  {
+    ..
+    assert forall k: Int :: { loc(block_of(LIT_1()), k) } .. ==> acc(loc(block_of(LIT_1()), k).v_schar, write / 2)
+    assert forall k: Int :: { loc(block_of(LIT_1()), k) } .. ==> acc(loc(block_of(LIT_1()), k).d_schar, write / 2)
+    assert acc(lvloc(block_of(LIT_1())).lv, write / 2)
+  }
+```
+
+**What the lint asks** (`scripts/lint_viper.py`): the rows' rules of a `return` and of a call (`ro_body`, `lint_literals`) know these two places too. A run is admitted there only where the loop's invariants hold
+the group, the method calls a function that may keep a share, and the run is whole; it is demanded at both places where a call surely keeps one, or where some loop of the method has it. The lint reads "keeps" from
+the callee's own clauses. The joined rows stand behind the run, one a field, over exactly the run's rows, at both places or at neither. On a heap place the snapshot subtracts one term a carried group (`lint_held_snapshots`), and the plain one is refused where the function carries a group.
+
+### A written block site on an address-taken owner's field (items 2 and 4, F5; `check.cpp`, `lower.cpp`)
+
+A loop invariant may name `owns_block(v->data)` where `v` is an `owning` pointer local whose address is taken and `data` an `owning` member of its pointee (`taken_owner_field`: the one shape `Deref(MemberAddr(Local v))`).
+Everything below exists only in a loop with such a user's site; `v`'s own synthetic site (record 0054 item 6) is then `written_through`.
+
+- **Order:** `v`'s site stands directly before the first user's site written through `v` (`order_written_through_sites`). The user's site waits for its rows at the entry and at the back edge (`wblock_dependent`, by the variable), so `v->data` is read
+  where `v`'s cells are held.
+- **Places:** `v`'s cells are places for the sites after it, the invariants and the measure. Where the loop may not write `v` (the test of record 0056 item 6), under the entry ghosts `epb_`/`eob_`, as before. Where it may, under two ghosts that the loop
+  carries, `lpb_<site>__<loop>: Ref` and `lob_<site>__<loop>: Bool`, and without a value clause (`vsb_`):
+
+```
+  lpb_0__0 := p
+  lob_0__0 := on && (p != null)
+  while (..)
+    invariant lob_0__0 == (on && (p != null))
+    invariant lob_0__0 ==> (p == lpb_0__0)
+  {
+    ..
+    // `v`'s rows at the end of the body, then:
+    lpb_0__0 := p
+    lob_0__0 := on && (p != null)
+  }
+```
+
+  `p` is `v`'s value and `on` the site's guard. Both conjuncts are proved at the entry and at the end of the body; nothing assumes them.
+- **No fill flag** (`wef_`, `wea_`) on `v`'s site: the loop may replace a `calloc`ed block by a `malloc`ed one.
+- **After the loop** the case splits stand under the permission of what they read (`read_guarded_split`) also after a `goto` out of the loop and at the exit of a `do` loop or of one that is tested at the top of its body, as after a `break`: these
+  leave with the ghosts of the head.
+
+### A written atom's own reads (item 7, question 2314; `lower.cpp`)
+
+The pointer and the guards of a user's `owns`, `reads`, `live` or `owns_block` atom in a loop invariant are lowered where the atom's site is resolved (`resolve_written`, then `resolve_blocks`), over the places known there. A read of a cell that is
+none of them has the default value (`.. ? cell.v_int : 0`), which switches the atom off or names nothing.
+
+- **What the site sees** (`SiteScope`): the places before it, and the loop's ranges, arrays and heap arrays, whose permissions stand before the atoms' clauses in the emitted invariant.
+- **The row** (`keep_site_reads`, `site_read_framings`): each read keeps its framing term over what the site saw. Where that term is not the same expression as the read's framing over all of the loop's places, the loop gets one row more, after the
+  clauses' own rows, at the entry and at the end of the body:
+
+```
+  assert <the clauses before> && <the atom's earlier guards> ==> <the framing term over the places before the atom>
+```
+
+  category `permission`, "this loop invariant reads `X` for `ATOM`, which the loop does not hold before that atom", for `owns`, `reads` and `live` with "(`owns`, `reads` and `live` are read before every `owns_block`)". Where the two terms are the
+  same, the user's clause has the row already.
+- **An owner's own site first** (`order_read_through_sites`): a trial resolution asks which atoms would get a row; the synthetic site of an owner that such an atom reads through, by name or through a pointer of the owner's type, moves before it. Every
+  user's site behind a moved one waits for the owner's rows (`wait_for_owner`, `wblock_dependent`), so that a missing owner is reported by its own row and not by an unmapped one.
+- The encoder's own closure sites are as before (record 0056 item 7).

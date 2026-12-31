@@ -31,6 +31,7 @@ to the handoff.
 | `s13.md` | S13 Deeper automatic folds: done (2026-12-24) but for the joint full check; a pointer to its plan and record |
 | `s14.md` | S14 Walks that keep their structure (built, 2026-12-25): where its rule, reports and leftovers are, and what a session that touches the code should know |
 | `s15.md` | S15 `const` objects (done 2026-12-30; cut at its close): what later sessions that read constants, addresses or amounts should know |
+| `s21.md` | S21 Loop owners: what its session 2 starts from (F3's repair, F5, the join's notes) |
 | `s18.md` | S18 (closed): questions 842 (b) and 1210 (b), where each is built and what it leaves |
 | `s22.md` | S22 Tests for lost checks (beside M5; the owner's 2348, 2026-12-30): the rule, the numbers, what its planning needs first |
 | `s9.md` | the Viper lint's open list (S9 as planned before record 0067) |
