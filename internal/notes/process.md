@@ -3,6 +3,15 @@
 Moved verbatim from `internal/handoff.md` (`git show 2bd31a32:internal/handoff.md`) by the re-plan of 2026-12-04.
 The bracketed origin of each note is kept. Read the block your session needs; nothing here is read at session start.
 
+## From M4.8's last session (2026-12-31): joining six rows
+
+- **Lint the joined tree's whole output before the full check.** The code of the rows met without a fault; the lint's rules met in 20 files of one shape (M4.8's ordering rule and S21's guarded leak rows). Found by one run without Silicon (15 minutes), not by a red part of the check after three hours.
+- **A test that is added after the frozen build stands in no proof.** Two of fifteen were red in the lint only. Regenerate and lint them on their own before they are committed.
+- **Compare every function of the merged scripts with its row's** (`internal/pending/m4.8/s3/tools/astcheck.py`): a text merge had lost two `return` lines without a conflict.
+- **A runner of 12 jobs needs 36 GB.** Under 16 GB seven runs were killed by the memory limit and read as failures; the kernel's log told the difference.
+- **The pages need two readers.** The first corrected seven sentences and named what it had not reached; the second found ten more there, two of which promised more than the tool proves.
+- **A row's drafts while agents run:** the status entry, the handoff and the plan's closing edit were written with gaps for the numbers in the first two hours; nothing of the close waited for the check's end.
+
 ## Where a session's time and usage go (measured 2026-12-28, from the transcripts since 2026-12-23)
 
 The reason for the rules of 2026-12-28 in `plan.md` ("Running a session") and `.claude/agents/`. Prices were fitted to

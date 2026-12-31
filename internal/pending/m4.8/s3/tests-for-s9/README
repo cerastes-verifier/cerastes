@@ -1,0 +1,8 @@
+Two tests held for S9 (M4.8, last session): the Viper lint refuses their right text, so they cannot stand in tests/.
+Both give the right verdict in the tool (the orchestrator's word; Audit J 1: the encoding is right). Contents unchanged; the twin's `// twin:` line still names the old path.
+Why: for a written atom rooted at a load (`cerastes_owns(**pp)`) the lowering writes no `const-leaves` word, so the lint cannot tell that the leaf is `const`.
+Repair, two halves:
+1. src/vir/lower.cpp, `aw_note_leaf_root` (roots only pointer locals): write the word for a loaded root too. The unheld file has no word at all (lines 144, 145, 221, 222).
+2. scripts/lint_viper.py, the written atom's takes: the verified file's line 190 is `*pp` itself (not `const`), counted as an `owns` atom's amount because
+   the `owns` rows name its snapshot inside an address guard `(aw_v0__0 > none) ? ..`. A name that stands only as such a guard is no atom's amount (untried).
+When both are in, move the tests back to tests/memory/ and tests/memory/negative/.
