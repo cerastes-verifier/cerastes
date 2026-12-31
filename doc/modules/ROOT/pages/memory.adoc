@@ -2425,8 +2425,19 @@ When a function takes `cerastes_owns(*a)` of a local, a global or an object that
 of its type; the invariant can state it. A contract that names the members,
 `+cerastes_owns(a->balance) && cerastes_reads(a->number)+`, needs no such clause.
 
-A loop invariant does not say `cerastes_owns(*a)` of such a structure, unless the function holds the whole block: it is reported as `permission`. Leave it out, since a loop carries what
-the function holds, or name the members.
+A loop carries what the function holds by itself. Where a pointer moves between objects, the invariant says `cerastes_owns(*p)` of such a structure too, and means what the function holds when the loop begins:
+of a local, a global or a parameter's object every member but the `const` ones may be written in the loop, and of a block that the function holds whole, all of them. So over
+such a block, a loop that writes an `int` member forgets the values of the `const int` ones too, and its invariant states those that it needs.
+
+[source,c]
+----
+include::example$memory/const_member_loop.c[tag=source]
+----
+
+Each object that the pointer names must be held as the first one is: a loop that begins at a block from `malloc` and moves on to a local is reported (`permission`). After a call in the loop that takes
+`+cerastes_owns(*p)+` and does not say that a `const` member kept its value, the invariant cannot state that value either.
+The pointer names whole objects there: one that walks the elements of an array (`c = &a[i]`) is not supported in such a clause, for any structure, `const` members or not: the run ends with an internal
+error. So does a loop that assigns the pointer from a call (`c = next_account();`), and one that names a single one of two objects that the function got from calls. A loop over an array needs no clause for its elements.
 
 The `const` member of a global that is not `const` itself is known as the other members are: to `main` by the rules of <<globals>>, and to another function only when its contract
 says it (`g.number == 7`).

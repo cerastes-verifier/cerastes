@@ -5050,3 +5050,9 @@ The plan: `.claude/plans/m4-8-c-parity-close-out.md`. The facts behind each ques
   what the full check does, on code that the join replaces. *Known:* one time-out goes (`l1.c` in C23), no false alarm goes (C1, C2, F6 gain nothing), two pinned false alarms report one more wrong `invalid-free`, the time is the same (+0.3 %). Of 11,915 tests 1,528 had run: every C and C++ test among them the same in both settings; three hand-written Viper files differ, one of which verifies
   (`s37_c_member_alias_nofix_fail.vpr`: a right program at a known weakness of Silicon, so harmless). (a) Drop it (recommended). (b) Run the half with the option beside the joint full check, about 3 hours more. **Answered by the owner, 2026-12-30: "a".** The option stays as record 0071 item 13 has it (only for a file that declares a predicate). `mutate.py` over the doc examples and the mask positives
   (his 10 and 49) goes to M4.8's last session by the same reasoning: once, on the joined tree.
+## S15 session 7 (2026-12-29): 1563 settled by the orchestrator, for the owner's review
+
+- **1563. A local whose structure has only array members, under a loop's `cerastes_owns(*c)`** (failed closed before: exit 3 on right programs). Part W let `struct arrc { const int tag[2]; }` reach a defect that the plain
+  form had already (`struct arr { int a[2]; }`: exit 3 on `main`): the loop stated the object's liveness twice, once for the local and once for the atom. Options: (a) repair the row for both forms (about 47 lines; the `const`
+  form is in the plan's list, §2, row W; the plain one is not: a deviation); (b) keep the `const` form refused as before Part W and leave the plain one at exit 3 (M8). **Taken: (a)**, because one condition serves both and a user meets the plain form first. It is in Commit 11, with
+  its own must-fail tests; Audit W read it apart (29 plain programs on both builds: no wrong one verifies, none that verified is lost). Nothing to do unless you prefer (b).

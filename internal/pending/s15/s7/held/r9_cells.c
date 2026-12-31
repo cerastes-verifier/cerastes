@@ -1,0 +1,16 @@
+#include <cerastes.h>
+#include <stddef.h>
+struct rec { int k; long n; };
+struct rec *make(void) CERASTES_ENSURES(r, cerastes_owns(*r));
+void f(int n) CERASTES_REQUIRES(0 <= n && n <= 9)
+{
+  struct rec *c = make();
+  struct rec *d = make();
+  int i = 0;
+  CERASTES_INVARIANT(cerastes_owns(*c) && 0 <= i && i <= n)
+  CERASTES_DECREASES(n - i)
+  while (i < n) {
+    d->n = i;
+    i++;
+  }
+}

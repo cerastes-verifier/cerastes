@@ -12475,6 +12475,9 @@ def const_root_types(src: Source, d: Decl, gb_types: dict[str, str], actuals: di
     for w in leaf_words(src, d.line) or []:
         if (m := LEAF_ROOT_WORD_RE.match(w)) is not None:
             own.setdefault(m.group("root"), m.group("type"))
+    for w in (const_word_entries(src.comments[d.line - 1].strip()) or []) if CONST_LEAVES_TOKEN in src.comments[d.line - 1] else []:
+        if (m := LEAF_ROOT_WORD_RE.match(w)) is not None:
+            own.setdefault(m.group("root"), m.group("type"))
 
     def type_of(expr: str) -> str | None:
         if actuals and expr in actuals:
@@ -12483,10 +12486,28 @@ def const_root_types(src: Source, d: Decl, gb_types: dict[str, str], actuals: di
             return own[expr]
         if (gm := CONST_GB_ROOT_RE.match(expr)) is not None:
             return gb_types.get(gm.group("g"))
-        pm = CONST_PTR_ROOT_RE.search(expr)
-        return pm.group("t") if pm else None
+        return const_pointee(expr)
 
     return type_of
+
+
+def const_pointee(expr: str) -> str | None:
+    """The structure type of the squashed pointer expression `expr` by the suffix of the cell it is loaded from: a `.v_ptr_<S>`, or a `?:` chain whose value arms are each such a cell of one `S` or `null`
+    (the value that a loop's written atom reads through a guard)."""
+    types: set[str] = set()
+
+    def arm(e: str) -> bool:
+        if (parts := _whole_ternary(e)) is not None:
+            return arm(parts[1]) and arm(parts[2])
+        e = _strip_wrap(e)
+        if e == "null":
+            return True
+        if (m := CONST_PTR_ROOT_RE.search(e)) is None:
+            return False
+        types.add(m.group("t"))
+        return True
+
+    return next(iter(types)) if arm(expr) and len(types) == 1 else None
 
 
 def const_word_entries(text: str) -> list[str] | None:
@@ -12503,6 +12524,9 @@ def const_word_entries(text: str) -> list[str] | None:
 def _const_required(src: Source, d: Decl) -> set[str]:
     """The structure types whose word the head of `d` may carry: its type witness's, its allocation's (of one object or of an array) and the element type of an `fz_carr_E`."""
     named = {d.name[len(prefix):] for prefix in (ALLOC_PREFIX, ALLOC_PREFIX + "arr_", FZ_CARR_PREFIX) if d.name.startswith(prefix)}
+    # (a root word `v_x__N:<type>` of the `const` word list types a pointer local that a loop's written atom over `const` leaves names)
+    if CONST_LEAVES_TOKEN in src.comments[d.line - 1]:
+        named |= {m.group("type") for w in const_word_entries(src.comments[d.line - 1].strip()) or [] if (m := LEAF_ROOT_WORD_RE.match(w)) is not None}
     return {t for _r, t in witness_entries(src, d)} | named
 
 
@@ -12524,7 +12548,16 @@ def const_word_table(src: Source, decls: list[Decl], add: Callable[[int, str], N
             continue
         required = _const_required(src, d)
         seen: set[str] = set()
+        roots: dict[str, str] = {}
         for w in words:
+            if (rm := LEAF_ROOT_WORD_RE.match(w)) is not None:
+                # a pointer local's structure type, written for a loop's written atom over `const` leaves
+                root, t = rm.group("root"), rm.group("type")
+                declared = any(re.match(rf"^\s*var\s+{re.escape(root)}\s*:\s*Ref\s*$", src.code[n - 1]) for n in range(d.line, d.end_line + 1))
+                if not d.name.startswith(("f_", "fnptr_call_", "fnptr_ext_")) or d.name.endswith("__wf") or not declared or root in roots:
+                    add(lineno, f"the root word `{w}` of the `{CONST_LEAVES_TOKEN}` of `{d.name}` names no `Ref` local of a method with a body, or names it twice (record 0078 item 10)")
+                roots[root] = t
+                continue
             e = _leaf_entries(w)
             if e is None:
                 add(lineno, f"the `{CONST_LEAVES_TOKEN}` word `{w}` of `{d.name}` is not `<type>=<path>:<suffix>,...` (record 0078 item 13)")
@@ -12544,6 +12577,9 @@ def const_word_table(src: Source, decls: list[Decl], add: Callable[[int, str], N
             if first[0] != w:
                 add(lineno, f"the `{CONST_LEAVES_TOKEN}` word of `{t}` differs from the one on line {first[1]}: one type has one word (record 0078 item 13)")
             table.setdefault(t, tuple(entries))
+        for root, t in roots.items():
+            if t not in seen:
+                add(lineno, f"the root word of `{root}` names `{t}`, which has no `{CONST_LEAVES_TOKEN}` word on this head (record 0078 item 10)")
         on_head[lineno] = seen
     for d in heads.values():
         required = _const_required(src, d)
@@ -12792,6 +12828,315 @@ def _const_body(src: Source, decls: list[Decl], d: Decl, consts: ConstLeaves, me
                 consts.rewritten[n] = line
             else:
                 consts.taken[n] = (code, line)
+
+
+# ---------------------------------------------------------------------------
+# A loop's written atom over `const` leaves (record 0078 item 10, "A loop's written atom")
+# ---------------------------------------------------------------------------
+# Of a leaf under a `const` member a loop clause's `owns(*c)` takes what the function holds at the entry, at least the const share: the snapshot `aw_v<a>__<l> := perm(R.v_T)`, the entry's row
+# `perm(R.v_T) >= (write / 2)` (the flags likewise), at every back edge `perm(R.v_T) >= aw_v<a>__<l>` and the const share again, and an invariant that holds `R.v_T` at that snapshot.  A `const` array
+# member takes the amount of its first slot, `aw_av<a>__<l>`, with the same two rows, its marked rows and invariants at it, its amounts positive and its values kept under `aw_av<a>__<l> < write`.
+# Which leaves are `const` is the type's word, never an amount.  Which atom owes these rows is the word and the atom's kind, as the map's messages of its rows say it (`owns` against `reads`, whose
+# atoms are taken by `perm` too), never the rows that happen to stand.  A share row is `assert [G ==>] (perm(X) >= (write / 2))` and nothing else: the entry's before the atom's positivity row, the
+# back edge's two lines after the atom's `>= aw` row and under its guard, which is the atom's own; an array's is followed by the member's two marked rows, whose guard the older rules pin.
+# An accepted array part is rewritten to the form of a written part at full permission, which the older rules read: only the `acc`s of the member itself lose the amount.  Its rows of the const
+# share and of the amounts' positivity and its snapshots are blanked and their map entries are this rule's.
+AW_SNAP_RE = re.compile(r"^(?P<name>aw_(?P<arr>a?)(?P<k>[vd])[0-9]+__(?P<l>[0-9]+)):=(?P<e>.+)$")
+AW_NAMED_RE = re.compile(r"^aw_a?[vd][0-9]+__[0-9]+$")
+AW_PERM_RE = re.compile(r"^perm\((?P<x>.+\.[vd]_[\w$']+)\)$")
+AW_ARRAY_SLOT_RE = re.compile(r"^loc\(member\((?P<x>.+),(?P<j>[0-9]+)\),(?P<i>[^,]+)\)\.(?P<f>[vd]_[\w$']+)$")
+
+
+class WrittenConst(NamedTuple):
+    rewritten: dict[int, str]
+    rows: set[int]  # the blanked rows whose map entries are this rule's
+    base: list[str]  # the lines the rewrite was made of: a line that a later rule rewrote stays as that rule left it
+
+    def view(self, src: Source) -> Source:
+        if not self.rewritten:
+            return src
+        return Source([self.rewritten[n] if n in self.rewritten and c == self.base[n - 1] else c for n, c in enumerate(src.code, start=1)], src.comments)
+
+
+def _aw_row(line: str) -> tuple[str, str, str, str] | None:
+    """(the guard or "", X, the operator, the amount) of the squashed line `assert [G ==>] (perm(X) >= A)` or `== A` that asks nothing else; None for every other line.  The amount is compared whole: the const
+    share `(write/2)`, `write` or a snapshot's name."""
+    if not line.startswith("assert"):
+        return None
+    guard, sep, body = line[len("assert"):].rpartition("==>")
+    if sep and body.startswith("(") and _group_end(body, 0) == len(body) - 1:
+        body = body[1:-1]
+    if not body.startswith("perm("):
+        return None
+    end = _group_end(body, len("perm"))
+    if end < 0:
+        return None
+    op, amount = body[end + 1:end + 3], body[end + 3:]
+    if op not in (">=", "==") or not (amount in ("(write/2)", "write") or AW_NAMED_RE.match(amount)):
+        return None
+    return guard, body[len("perm("):end], op, amount
+
+
+def lint_written_const(src: Source, decls: list[Decl], consts: "ConstLeaves", entries: list[MapEntry], add: Callable[[int, str], None]) -> WrittenConst:
+    """See the block comment above.  Only a file that states a `const` word is read."""
+    out = WrittenConst({}, set(), list(src.code))
+    if not consts.table:
+        return out
+    gb_types = witness_global_types(src, decls)
+    messages: dict[int, list[str]] = {}
+    for e in entries:
+        messages.setdefault(e.vpr_line, []).append(e.message)
+    for d in decls:
+        if d.kind != "method" or not d.has_body or not d.name.startswith(("f_", "fnptr_call_", "fnptr_ext_")):
+            continue
+        _written_const_body(src, decls, d, consts, gb_types, messages, out, add)
+    return out
+
+
+def _written_const_body(src: Source, decls: list[Decl], d: Decl, consts: "ConstLeaves", gb_types: dict[str, str], messages: dict[int, list[str]], out: WrittenConst,
+                        add: Callable[[int, str], None]) -> None:
+    lines = {n: _squash(src.code[n - 1]) for n in range(d.body_line, d.end_line + 1)}
+    snaps = {n: m for n, t in lines.items() if (m := AW_SNAP_RE.match(t)) is not None}
+    if not snaps:
+        return
+    types = const_root_types(src, d, gb_types)
+    temps: dict[str, list[tuple[int, str]]] = {}
+    targets: collections.Counter = collections.Counter()
+    for n, t in lines.items():
+        raw = src.code[n - 1].strip()
+        if (m := FZ_TEMP_RE.match(raw)) is not None:
+            temps.setdefault(m.group("t"), []).append((n, _squash(m.group("e"))))
+        if ":=" in raw:
+            targets.update(x.strip() for x in raw.split(":=", 1)[0].split(","))
+
+    def resolve(e: str) -> str:
+        given = temps.get(e, [])
+        return given[0][1] if targets[e] == 1 and len(given) == 1 else e
+
+    def is_const(recv: str, suffix: str, member: int | None = None) -> bool:
+        place = const_place(recv, types, resolve, resolve)
+        if place is None:
+            return False
+        path = place[1] if member is None else (*place[1], member)
+        return consts.suffix(place[0], path) == suffix
+
+    # the loops: (the `while` line, its invariants' lines, the lines of its body)
+    loops = []
+    numbers = sorted(lines)
+    for w in numbers:
+        if not lines[w].startswith("while("):
+            continue
+        invs, at = [], w + 1
+        while at in lines and lines[at] != "{":
+            invs.append(at)
+            at += 1
+        body, depth = [], 0
+        while at in lines:
+            depth += lines[at].count("{") - lines[at].count("}")
+            body.append(at)
+            if depth == 0:
+                break
+            at += 1
+        loops.append((w, invs, body))
+
+    by_loop: dict[int, list[tuple[int, re.Match]]] = {}
+    for n, m in snaps.items():
+        later = [k for k, loop in enumerate(loops) if loop[0] > n]
+        if later:
+            by_loop.setdefault(min(later, key=lambda k: loops[k][0]), []).append((n, m))
+
+    for k, mine in by_loop.items():
+        w, invs, body = loops[k]
+        first = min(n for n, _m in mine)
+        pre = [n for n in numbers if first <= n < w]
+        amounts = {m.group("name"): (n, m.group("e")) for n, m in mine}
+        # the invariants' `acc`s: (the line, the receiver with its field, the amount)
+        accs = [(n, f"{recv}.{field}", amount) for n in invs for _a, _b, recv, field, amount in _const_accs(src.code[n - 1])]
+        rows = {n: r for n in (*pre, *body) if (r := _aw_row(lines[n])) is not None}
+        entry = {rows[n][1] for n in pre if n in rows and rows[n][2:] == (">=", "(write/2)")}
+        full = {rows[n][1] for n in pre if n in rows and rows[n][2:] == ("==", "write")}
+        place_half = {m.group("r") for n in invs if (m := re.match(r"^invariant\(?\(?(?P<r>loc\(member\(.+?\))==.+?\)==>\(\(k[vd]_[\w$']+>=\(write/2\)", lines[n])) is not None}
+        # cell atoms: `perm(X) >= aw` at the back edge of an atom whose snapshot is `perm`
+        back_amount: dict[str, tuple[int, str]] = {}
+        back_half: set[str] = set()
+        # whose atom a snapshot is, as the map's messages of the rows that name it say: an `owns` atom or a `reads` atom
+        owning: set[str] = set()
+        reading: set[str] = set()
+        for n in (*pre, *body):
+            for said, kind in (("without owning ", owning), ("the permission to read ", reading)):
+                if any(said in text for text in messages.get(n, ())):
+                    kind.update(name for name in amounts if re.search(rf"(?<![\w$']){name}(?![\w$'])", lines[n]))
+        for n in body:
+            if n in rows and rows[n][2] == ">=":
+                if rows[n][3] == "(write/2)":
+                    back_half.add(rows[n][1])
+                elif rows[n][3] in amounts:
+                    back_amount.setdefault(rows[n][1], (n, rows[n][3]))
+        for n, m in mine:
+            name, e = m.group("name"), m.group("e")
+            if m.group("arr") or (pm := AW_PERM_RE.match(e)) is None:
+                continue
+            x = pm.group("x")
+            held = [a for _n, y, a in accs if y == x]
+            if name not in held:
+                # (an amount of the flags or the value that no invariant holds on this cell is taken from another one)
+                if any(a == name for _n, _y, a in accs) or x in back_amount:
+                    add(n, f"the amount `{name}` of a loop's written atom is that of `{x}` and no invariant of the loop holds `{x}` at it (record 0078 item 10)")
+                continue
+        for _n, y, amount in accs:
+            if amount is None or not AW_NAMED_RE.match(amount) or amount.startswith("aw_a") or amount not in amounts:
+                continue
+            at, e = amounts[amount]
+            pm = AW_PERM_RE.match(e)
+            if pm is not None and pm.group("x") != y:
+                add(at, f"the amount `{amount}` of a loop's written atom is that of another cell than the one the loop's invariant holds at it, `{y}` (record 0078 item 10)")
+        # A cell atom taken at what the function holds: every `owns` atom whose snapshot is the cell's `perm` (the `reads` atoms take it so too and owe nothing here), so the kind and the word decide it, not
+        # whether a row of the const share stands.  A map that says neither: the rows decide
+        cells: dict[tuple[str, str], None] = {}
+        unnamed: set[tuple[str, str]] = set()
+        for _n, y, amount in accs:
+            if amount is None or amount not in amounts or amount.startswith("aw_a") or AW_PERM_RE.match(amounts[amount][1]) is None:
+                continue
+            if amount in owning or (amount not in reading and (y in entry or y in back_half or y.rsplit(".", 1)[0] in place_half)):
+                cells[y, amount] = None
+            # (all of a leaf's rows gone: nothing then says whose atom the invariant's amount is)
+            elif messages and amount not in reading:
+                unnamed.add((y, amount))
+        for y, amount in sorted(unnamed):
+            add(amounts[amount][0], f"a loop's invariant holds `{y}` at `{amount}`, which no row of the loop states of an `owns` or a `reads` atom (record 0078 item 10)")
+        if cells:
+            # the brace depth of each line: the loop's own rows stand in no block, at the entry beside the `while`, at the back edge in its body
+            depth, at = {}, 0
+            for n in numbers:
+                depth[n] = at
+                at += lines[n].count("{") - lines[n].count("}")
+        for y, name in cells:
+            line = amounts[name][0]
+            recv, field = y.rsplit(".", 1)
+            if not is_const(recv, field[2:]):
+                add(line, f"a loop's written atom takes what the function holds of `{y}`, a leaf that no `// {CONST_LEAVES_TOKEN}` word names: a cell that is not `const` is taken at `write` (record 0078 item 10)")
+                continue
+            # the atom's own positivity rows, `[G and the places ==>] ((aw_v > none) && (aw_d > none))`
+            key = name[len("aw_v"):]
+            tail = f"(aw_v{key}>none)&&(aw_d{key}>none)"
+            positive: dict[int, str] = {}
+            for n in (*pre, *body):
+                if lines[n] == "assert" + tail:
+                    positive[n] = ""
+                elif lines[n].startswith("assert") and lines[n].endswith(f"==>({tail})"):
+                    positive[n] = lines[n][len("assert"):-len(f"==>({tail})")]
+            top = depth[w]
+            # the entry's share row is the nearest one above the atom's positivity row, with rows alone between them (another atom over this cell has its own above it); the back edge's two lines after
+            # its `>= aw` row
+            asks = [n for n in pre if n in rows and rows[n][1:] == (y, ">=", "(write/2)") and depth[n] == top]
+            at_entry = sorted({n for p in positive if p < w and (above := [q for q in asks if q < p]) for n in [max(above)] if all(lines[q].startswith("assert") for q in range(n + 1, p))})
+            at_back = [n for n in body if n in rows and rows[n][1:] == (y, ">=", name) and depth[n] == top + 1]
+            share = [n + 2 for n in at_back if n + 2 in rows and rows[n + 2] == (rows[n][0], y, ">=", "(write/2)") and depth[n + 2] == top + 1]
+            if not at_entry:
+                add(line, f"a loop's written atom over the `const` leaf `{y}` has no `perm(..) >= (write / 2)` row where the loop is entered (record 0078 item 10)")
+            if not at_back:
+                add(line, f"a loop's written atom over the `const` leaf `{y}` has no `perm(..) >= {name}` row at the loop's back edge (record 0078 item 10)")
+            elif not share:
+                add(at_back[0], f"a loop's written atom over the `const` leaf `{y}` asks no const share, `perm(..) >= (write / 2)`, at the loop's back edge (record 0078 item 10)")
+            elif at_entry:
+                guard = rows[at_back[0]][0]
+                if any(rows[n][0] != guard for n in at_entry) or (guard and any(g != guard and not g.startswith(f"({guard}&&") for g in positive.values())):
+                    add(line, f"a loop's written atom over the `const` leaf `{y}` asks its rows under a guard that is not the atom's own (record 0078 item 10)")
+                # the invariant that holds the cell stands under the rows' guard too: a wrong guard written on every row of the atom is not the invariant's
+                if guard and not any(lines[n].startswith((f"invariant({guard}&&", f"invariant(({guard}&&", f"invariant({guard})==>", f"invariant{guard}==>")) for n, z, a in accs if z == y and a == name):
+                    add(line, f"a loop's written atom over the `const` leaf `{y}` asks its rows under a guard that its invariant does not stand under (record 0078 item 10)")
+        # a leaf taken by its `perm` whose entry row asks `write` and that no other atom holds at `write`: at a back edge it would ask less than the entry did
+        for y, amount in {(y, a) for _n, y, a in accs if a in amounts and AW_PERM_RE.match(amounts[a][1]) is not None and not a.startswith("aw_a")}:
+            recv, field = y.rsplit(".", 1)
+            if y in full and ((y, amount) not in cells or not is_const(recv, field[2:])) and not any(z == y and a in amounts and amounts[a][1] == "write" for _n, z, a in accs):
+                add(amounts[amount][0], f"a loop's written atom asks `write` of `{y}` where it is entered and takes it at `{amount}`: a leaf that is not `const` is taken at `write` (record 0078 item 10)")
+        _written_const_arrays(src, lines, snaps={n: m for n, m in mine if m.group("arr")}, amounts=amounts, pre=pre, invs=invs, body=body, is_const=is_const, out=out, add=add)
+
+
+def _written_const_arrays(src: Source, lines: dict[int, str], snaps: dict[int, re.Match], amounts: dict, pre: list[int], invs: list[int], body: list[int], is_const: Callable,
+                          out: WrittenConst, add: Callable[[int, str], None]) -> None:
+    """The `const` array members of one loop's written atoms: see the block comment above `lint_written_const`."""
+    if not snaps:
+        return
+    # (value name, flag name) per atom, with the slot the value's amount is taken of
+    pairs: dict[str, dict[str, tuple[int, re.Match]]] = {}
+    for n, m in snaps.items():
+        pairs.setdefault(m.group("name")[len("aw_av"):], {})[m.group("k")] = (n, m)
+    accs = [(n, a, b, recv, field, amount) for n in [*pre, *invs, *body] for a, b, recv, field, amount in _const_accs(src.code[n - 1])]
+    good: dict[str, tuple[str, str]] = {}  # amount name -> (the member's slot-free receiver, the field) whose `acc`s it is
+    blank: set[int] = set()
+    for key, two in pairs.items():
+        line = min(n for n, _m in two.values())
+        av, ad = f"aw_av{key}", f"aw_ad{key}"
+        why = None
+        slots = {}
+        for kind, name in (("v", av), ("d", ad)):
+            got = two.get(kind)
+            pm = None if got is None else AW_PERM_RE.match(got[1].group("e"))
+            sm = None if pm is None else AW_ARRAY_SLOT_RE.match(pm.group("x"))
+            if sm is None or sm.group("i") != "0" or sm.group("f")[0] != kind:
+                why = f"takes its `{name}` from no first slot of an array member (`{name} := perm(loc(member(X, j), 0).{kind}_T)`)"
+                break
+            slots[kind] = sm
+        if why is None and (slots["v"].group("x"), slots["v"].group("j"), slots["v"].group("f")[2:]) != (slots["d"].group("x"), slots["d"].group("j"), slots["d"].group("f")[2:]):
+            why = "takes its value's and its flag's amounts from two places"
+        if why is None and not is_const(slots["v"].group("x"), slots["v"].group("f")[2:], int(slots["v"].group("j"))):
+            why = f"is of a member that no `// {CONST_LEAVES_TOKEN}` word names: a member that is not `const` is held at `write`"
+        if why is None:
+            member = f"loc(member({slots['v'].group('x')},{slots['v'].group('j')}),"
+            need = f"({av}>=(write/2))&&({ad}>=(write/2))"
+            # the row is the share and nothing else, and the part's two marked rows are the next two lines: what guard the older rules pin on them is then the share's too
+            marked = {(n, field, amount) for n, _a, _b, recv, field, amount in accs if recv.startswith(member) and lines[n].startswith("assert")}
+            sfx = slots["v"].group("f")[2:]
+            asked_entry, asked_back = ([n for n in span if lines[n] == "assert" + need and (n + 1, "v_" + sfx, av) in marked and (n + 2, "d_" + sfx, ad) in marked] for span in (pre, body))
+            # (with no guard and no array place the row has no outer parentheses)
+            positive = [n for n in invs if lines[n].endswith(f"(({av}>none)&&({ad}>none))") or lines[n] == f"invariant({av}>none)&&({ad}>none)"]
+            if not asked_entry or not asked_back:
+                why = f"asks no const share (`({av} >= (write / 2)) && ({ad} >= (write / 2))`) " + ("where the loop is entered" if not asked_entry else "at the loop's back edge")
+            elif not positive:
+                why = f"states no `({av} > none) && ({ad} > none)` in the loop's invariant"
+            else:
+                for name, kind in ((av, "v_"), (ad, "d_")):
+                    over = [(n, amount) for n, _a, _b, recv, field, amount in accs if recv.startswith(member) and field == kind + slots["v"].group("f")[2:]]
+                    if any(amount != name for n, amount in over if n in invs):
+                        why = f"has an invariant that holds the member at another amount than `{name}`"
+                    elif not any(n in invs and amount == name for n, amount in over):
+                        why = f"has no invariant that holds the member at `{name}`"
+                    elif not any(n in pre and amount == name for n, amount in over) or not any(n in body and amount == name for n, amount in over):
+                        why = f"has no marked row at `{name}` where the loop is entered and at its back edge"
+                    if why:
+                        break
+            if why is None:
+                good[av], good[ad] = (member, "v_" + slots["v"].group("f")[2:]), (member, "d_" + slots["v"].group("f")[2:])
+                blank |= {two["v"][0], two["d"][0], *asked_entry, *asked_back, *positive}
+        if why is not None:
+            add(line, f"a loop's written `const` array member {why} (record 0078 item 10)")
+    if not good:
+        return
+    edits: dict[int, list[tuple[int, int]]] = {}
+    # only the member's own `acc`s lose its amount: any other cell held at it keeps it, and the older rules refuse that
+    for n, a, b, recv, field, amount in accs:
+        if amount in good and recv.startswith(good[amount][0]) and field == good[amount][1]:
+            edits.setdefault(n, []).append((a, b))
+    for n, spans in edits.items():
+        line = src.code[n - 1]
+        for a, b in sorted(spans, reverse=True):
+            line = line[:a] + line[b:]
+        out.rewritten[n] = line
+    for name in good:
+        for n in invs:
+            line = out.rewritten.get(n, src.code[n - 1])
+            # (with no guard and no array place the amount's test stands alone before the `forall`)
+            out.rewritten[n] = line.replace(f" && ({name} < write)", "").replace(f"invariant ({name} < write) ==> (forall", "invariant (forall")
+            if out.rewritten[n] == src.code[n - 1]:
+                del out.rewritten[n]
+    for n in blank:
+        out.rewritten[n] = ""
+        out.rows.add(n)
+    for n in sorted(blank):
+        opening = src.code[n - 2] if n >= 2 else ""
+        if re.match(r"^\s*if\s*\(.*\)\s*\{$", opening):
+            out.rewritten[n - 1], out.rewritten[n] = "", opening
 
 
 class FreezeView(NamedTuple):
@@ -36728,6 +37073,7 @@ def _lint_vpr_once(text: str, map_text: str | None, name: str = "<vpr>",
     src = least.view(src)
     consts = lint_const_leaves(src, decls, add)  # record 0078 item 10: the words of the `const` members; an accepted member half of a contract, `program_start` or a loop is read below without its amount
     src = consts.view(src)
+    written = lint_written_const(src, decls, consts, parse_map(map_text, "")[0] if map_text is not None else [], add)  # record 0078 item 10: a loop's written atom over `const` leaves; an accepted array part is read below as one held at `write`
     unviewed = src
     held_snaps = lint_held_snapshots(src, decls, add)  # question 657: the snapshots of a place beside a held group; an accepted line is read below in its group-free form
     src = held_snaps.view(src)
@@ -36749,7 +37095,7 @@ def _lint_vpr_once(text: str, map_text: str | None, name: str = "<vpr>",
     freezes = lint_freezes(src, decls, map_text, add, consts)  # record 0078 items 2 and 13: the freeze of a `const` local; an accepted row is read below without its amount, the freeze's own rows not at all
     # the pinned methods themselves, taken before the view blanks them: another declaration of the same name is no freeze and stays where the older rules read it
     freeze_decls = [d for d in decls if d.line in freezes.lines]
-    src = consts.taken_view(freezes.view(src))
+    src = written.view(consts.taken_view(freezes.view(src)))
     decls = [d for d in decls if d not in freeze_decls]
     args = lint_entry_args(src, decls, add)  # record 0075 items 17 and 18 (Part M): the entry's arguments; its thirteen rows of `program_start` are read here and blanked for the rules that read that method's clauses
     global _ENTRY_AMOUNTS, _ENTRY_AMT_LINES
@@ -36975,7 +37321,7 @@ def _lint_vpr_once(text: str, map_text: str | None, name: str = "<vpr>",
     lint_marked_kept_rows(src, decls, add)
 
     if map_text is None:
-        lint_quantified_rows(src, decls, None, add, user=quantified, view_lines=view_lines, literal_rows=lits.marked_returns | ro.marked_rows | freezes.rows | kept.marked)
+        lint_quantified_rows(src, decls, None, add, user=quantified, view_lines=view_lines, literal_rows=lits.marked_returns | ro.marked_rows | freezes.rows | written.rows | kept.marked)
         lint_block_site_bounds(src, decls, add)
         lint_member_ground_lines(src, decls, None, frozenset(), add)
         problems.append(f"{name}: no position map ({map_name or name + MAP_SUFFIX})")
@@ -36983,7 +37329,7 @@ def _lint_vpr_once(text: str, map_text: str | None, name: str = "<vpr>",
     entries, map_problems = parse_map(map_text, map_name or name + MAP_SUFFIX)
     problems += map_problems
     # (the two marked rows of K2's script `fold` are pinned by `lint_kept_walks`, whose lines this rule does not read)
-    lint_quantified_rows(src, decls, entries, add, map_name or name + MAP_SUFFIX, user=quantified, view_lines=view_lines, literal_rows=lits.marked_returns | ro.marked_rows | freezes.rows | kept.marked)
+    lint_quantified_rows(src, decls, entries, add, map_name or name + MAP_SUFFIX, user=quantified, view_lines=view_lines, literal_rows=lits.marked_returns | ro.marked_rows | freezes.rows | written.rows | kept.marked)
     # (after the quantifier's own verdicts: a row that no rule of the shape reads is refused by its bounds, one that a rule refuses says so first)
     lint_block_site_bounds(src, decls, add)
     lint_member_ground_lines(src, decls, entries, frozenset(e.vpr_line for e in entries if e.category == "check" and e.message == CHECK_FACT_MESSAGE), add)

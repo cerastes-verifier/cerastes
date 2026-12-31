@@ -1043,7 +1043,8 @@ private:
     // lowering states.  One word per structure type with such a leaf, `<type>=<path>:<suffix>,...` (the grammar of `cerastes:struct-leaves`: the object view, an array member one leaf, its
     // element cell's suffix, or the element structure's name), before every other word on the head line of the type's allocation and of each method whose witness names the type.  The allocation
     // of an array of the type carries it too where some function declares a local array of the type that is not `const` as a whole: that array is frozen in those leaves, and the word stands
-    // whether or not the freeze does.  A program without such a type changes by no byte
+    // whether or not the freeze does.  After the type words, the head of a method carries the pointer locals at which a written `owns` atom over such a leaf is rooted (`aw_note_leaf_root`), and the
+    // local's type word stands on that head too.  A program without such a type changes by no byte
     void const_leaf_words()
     {
         std::vector<std::pair<std::string, std::string>> words; // the type's name, its word
@@ -1119,20 +1120,33 @@ private:
         for (low::LMethod& m : out_.methods)
         {
             std::string add;
+            const auto found {const_leaf_roots_.find(m.name)};
+            const std::set<std::string> roots {found != const_leaf_roots_.end() ? found->second
+                                                                                : std::set<std::string> {}};
             for (const auto& [name, word] : words)
             {
+                // the type of a pointer local of the head's root words stands on that head too
+                const bool rooted {std::any_of(roots.begin(), roots.end(),
+                                               [&name](const std::string& r)
+                                               {
+                                                   return r.substr(r.find(':') + 1U) == name;
+                                               })};
                 // a witness entry `<ref>=<type>` ends a word of the head line
                 const std::string entry {"=" + name};
                 const std::string head {m.head_comment + " "};
                 if (m.name == "alloc_" + name || m.name == "fz_carr_" + name ||
                     (m.name == "alloc_arr_" + name && local_elements.count(name) != 0U) ||
-                    head.find(entry + " ") != std::string::npos)
+                    head.find(entry + " ") != std::string::npos || rooted)
                 {
                     add += " " + word;
                 }
             }
             if (!add.empty())
             {
+                for (const std::string& root : roots)
+                {
+                    add += " " + root;
+                }
                 m.head_comment = "cerastes:const-leaves" + add + (m.head_comment.empty() ? "" : " ") + m.head_comment;
             }
         }
@@ -3187,6 +3201,8 @@ private:
         std::vector<AtomGuard> guards;
         std::vector<int> lpath; // a struct atom's leaf: the member path from the slot
         std::string aq;         // the ghost Ref of `qb` (empty unless the atom loads)
+        // record 0078 item 10: an `owns` entry of a `const` leaf of its structure (Cell::is_const): the loop takes what the function holds of it at the entry, at least the const share
+        bool is_const {false};
     };
     // decision 0064 item 15 (Part D, step B): one ARRAY PART of a written `owns` atom of a loop invariant: the array leaf of `owns(*p)` on a structure with array members of scalars, or the member
     // of `owns(p->a)`.  The pointer is a variable (a pointer read through memory is refused by the checker).  Its conjuncts are a range place's (permission, flags, the type's range, the values
@@ -3210,6 +3226,12 @@ private:
         E g;                   // the atom's guard (null: true)
         E first;               // the part's first slot
         E na;                  // NOTAUTO: the part is none of the loop's automatic places (null: true)
+        // record 0078 item 10: the part is a `const` array member (ArrLeaf::is_const): `av` and `ad` are the amounts of its value and flag cells at the loop's entry, at least the const share
+        bool is_const {false};
+        // a call of the loop takes the field's const share and does not say what it leaves (LoopWrites::unsaid): no values are kept
+        bool unsaid {false};
+        std::string av;
+        std::string ad;
     };
     std::vector<WArr> wars_; // written_atoms fills it for the loop being lowered
     // A written `owns_block` site of a loop invariant (decision 0054 item 4): a whole-block carrier keyed on the CURRENT value of the pointer.
@@ -17809,6 +17831,10 @@ private:
     std::map<int, const StructType*> fq_leaf_types_;
     // and the roots of those reads that are pointer locals (a `check`'s or a loop invariant's), each `<Viper name>:<structure>`, which the Viper lint cannot type from the method's own lines
     std::set<std::string> fq_leaf_roots_;
+    // record 0078 item 10, "The nets": the pointer locals, each `<Viper name>:<structure>`, at which a written `owns` atom over a `const` leaf or a `const` array member of the method being built
+    // is rooted (nothing else of the method's lines says of which type `*c` is); and, per method name, those of the methods built
+    std::set<std::string> aw_leaf_roots_;
+    std::map<std::string, std::set<std::string>> const_leaf_roots_;
     // the copies of the places of a body whose arguments are replaced by the site's (`fq_resolve`)
     std::deque<Expr> fq_arena_;
     std::map<std::pair<const Expr*, const Expr*>, const Expr*> fq_subst_;
@@ -18272,6 +18298,29 @@ private:
             fq_leaf_roots_.insert(var_name(*root.var) + ":" + struct_suffix(st));
         }
     }
+    // Record 0078 item 10, "The nets": the root of the address `address` of a written atom over a `const` leaf of its structure, where that root is a pointer local by the test of
+    // `fq_note_leaf_root`.  The structure is the one the local's type points to, read from the declaration
+    void aw_note_leaf_root(const Expr& address)
+    {
+        const Expr* root {&address};
+        while ((root->kind == Expr::Kind::MemberAddr || root->kind == Expr::Kind::ElemAddr) && root->a != nullptr)
+        {
+            root = root->a;
+        }
+        if (root->kind != Expr::Kind::Local || root->var == nullptr || root->var->is_param_copy || !root->type.is_ptr())
+        {
+            return;
+        }
+        const Type* pointee {&*root->type.pointee};
+        while (pointee->is_array() && pointee->element != nullptr)
+        {
+            pointee = &*pointee->element;
+        }
+        if (pointee->is_struct())
+        {
+            aw_leaf_roots_.insert(var_name(*root->var) + ":" + struct_suffix(*pointee->struct_type));
+        }
+    }
     // Record 0082 item 11 (3): the structure of a member read at the address `address` that stands in a quantifier's text at no binder goes into the method's leaf table
     void fq_note_member_read(const Expr* address)
     {
@@ -18566,6 +18615,11 @@ private:
         }
         fq_leaf_types_.clear();
         fq_leaf_roots_.clear();
+        if (!aw_leaf_roots_.empty())
+        {
+            const_leaf_roots_[m.name] = std::move(aw_leaf_roots_);
+        }
+        aw_leaf_roots_.clear();
     }
 
     // `forall(f, args...)` in a contract (record 0061 items 3, 6 and 7): the value is `forall q0, q1.. :: { loc(block_of(base_j), q_j).. } range(i) && q_j == offset_of(base_j) +
@@ -34052,6 +34106,15 @@ private:
                         WArr w {make(al.element, al.count, al.text)};
                         w.part = pi++;
                         w.lpt = qa.type;
+                        if (al.is_const)
+                        {
+                            w.is_const = true;
+                            w.unsaid = writes.unsaid.count(elem_cell_suffix(al.element)) != 0U;
+                            const std::string tag {std::to_string(wars_.size()) + "__" + std::to_string(loop_number)};
+                            w.av = "aw_av" + tag;
+                            w.ad = "aw_ad" + tag;
+                            aw_note_leaf_root(*site.atom->a);
+                        }
                         wars_.push_back(std::move(w));
                     }
                 }
@@ -34113,6 +34176,11 @@ private:
                     a.vs = "aw_s" + tag;
                 }
                 a.reach = ek != AtomKind::Live && (writes.fields.count(a.sfx) != 0U || !writes.cells.empty());
+                a.is_const = ek == AtomKind::Owns && leaf.is_const;
+                if (a.is_const)
+                {
+                    aw_note_leaf_root(*site.atom->a);
+                }
                 // record 0078 item 10: no value is kept of a cell of a field that a call of the loop takes and does not say (the pointer's object may be `const` whatever its type says)
                 if (writes.unsaid.count(a.sfx) != 0U)
                 {
@@ -34370,13 +34438,29 @@ private:
                             meta("permission", where, msg));
             }
             std::vector<low::LStmt> rows;
+            if (a.is_const && !back)
+            {
+                // the amounts stand outside the atom's guard: a later iteration's rows may read them where the entry's guard was false
+                fn_.snapshots.push_back(low::LVar {a.av, low::LType::Perm});
+                fn_.snapshots.push_back(low::LVar {a.ad, low::LType::Perm});
+                assign(out, a.av, value_perm(a.first, et));
+                assign(out, a.ad, flag_perm(a.first, et));
+            }
+            if (a.is_const)
+            {
+                emit_assert(rows,
+                            low::and_(low::bin(BinOp::Ge, low::var(a.av), const_share()),
+                                      low::bin(BinOp::Ge, low::var(a.ad), const_share())),
+                            meta("permission", where, msg));
+            }
             for (const char* field : {"v_", "d_"})
             {
+                const E amount {!a.is_const ? E() : low::var(std::string(field) == "v_" ? a.av : a.ad)};
                 emit_marked_row(rows,
                                 warr_quant(a,
                                            [&](const E& slot)
                                            {
-                                               return low::acc(slot, std::string(field) + sfx);
+                                               return low::acc(slot, std::string(field) + sfx, amount);
                                            }),
                                 meta("permission", where, msg));
             }
@@ -34448,15 +34532,24 @@ private:
                     at));
             }
             const E nv {low::and_(a.g, a.na)};
+            if (a.is_const)
+            {
+                // the amounts may be `none` where the entry's guard was false, and the flags below are read under the `acc`s: state that they are positive, as the cells do
+                out.push_back(auto_invariant(
+                    low::implies(nv, low::and_(low::bin(low::BinOp::Gt, low::var(a.av), low::no_perm()),
+                                               low::bin(low::BinOp::Gt, low::var(a.ad), low::no_perm()))),
+                    at));
+            }
             for (const char* field : {"v_", "d_"})
             {
-                out.push_back(auto_invariant(low::implies(nv, warr_quant(a,
-                                                                         [&](const E& slot)
-                                                                         {
-                                                                             return low::acc(slot,
-                                                                                             std::string(field) + sfx);
-                                                                         })),
-                                             at));
+                const E amount {!a.is_const ? E() : low::var(std::string(field) == "v_" ? a.av : a.ad)};
+                out.push_back(auto_invariant(
+                    low::implies(nv, warr_quant(a,
+                                                [&](const E& slot)
+                                                {
+                                                    return low::acc(slot, std::string(field) + sfx, amount);
+                                                })),
+                    at));
             }
             out.push_back(auto_invariant(low::implies(nv, warr_quant(a,
                                                                      [&](const E& slot)
@@ -34475,15 +34568,18 @@ private:
                                                 })),
                     at));
             }
-            if (!a.moved && !a.reach)
+            // a `const` array part is held below `write` unless the function owns the block: its values are kept where a write of the field cannot reach them
+            if (!a.moved && !a.unsaid && (!a.reach || a.is_const))
             {
+                const E kept {!a.reach ? nv
+                                       : low::and_(nv, low::bin(low::BinOp::Lt, low::var(a.av), low::write_perm()))};
                 out.push_back(auto_invariant(
-                    low::implies(nv, warr_quant(a,
-                                                [&](const E& slot)
-                                                {
-                                                    return low::bin(low::BinOp::Eq, cell_value(slot, et),
-                                                                    low::old_(cell_value(slot, et), label));
-                                                })),
+                    low::implies(kept, warr_quant(a,
+                                                  [&](const E& slot)
+                                                  {
+                                                      return low::bin(low::BinOp::Eq, cell_value(slot, et),
+                                                                      low::old_(cell_value(slot, et), label));
+                                                  })),
                     at));
             }
         }
@@ -34523,6 +34619,39 @@ private:
         }
         return r;
     }
+    // Whether an object of type `t` holds one of structure `s` by value
+    static bool holds_struct(const Type& t, const StructType* s)
+    {
+        if (t.is_array())
+        {
+            return holds_struct(*t.element, s);
+        }
+        return t.is_struct() &&
+               (t.struct_type == s || std::any_of(t.struct_type->members.begin(), t.struct_type->members.end(),
+                                                  [&](const StructMember& m)
+                                                  {
+                                                      return holds_struct(m.type, s);
+                                                  }));
+    }
+    // The liveness cells that the loop's array places carry and into which the pointer of a written `owns` atom without a cell of its own (a structure with array members only) may
+    // point: a structure local, or a parameter's copy, that has no cell either, so no place of `places` carries its liveness
+    std::vector<E> written_array_roots(const WAtom& a)
+    {
+        std::vector<E> out;
+        if (a.kind != AtomKind::Live || a.atom->atom != AtomKind::Owns || wb_ctx_.arrays == nullptr)
+        {
+            return out;
+        }
+        for (const ArrayPlace& ap : *wb_ctx_.arrays)
+        {
+            if (ap.live && ap.global == nullptr && ap.root_global < 0 && ap.var->type.is_struct() &&
+                holds_struct(ap.var->type, a.pt.struct_type))
+            {
+                out.push_back(ap_ref(ap));
+            }
+        }
+        return out;
+    }
     // NOTAUTO for the liveness cell: its block is no automatic place's (a true `gl`), nor an earlier atom's (a true guard).
     E written_notauto_l(const std::vector<WAtom>& w, size_t j, const std::vector<Place>& places)
     {
@@ -34535,6 +34664,10 @@ private:
             {
                 r = low::and_(r, low::implies(pl.gl, low::bin(BinOp::Ne, live_cell(a.lq), live_cell(lv_of(pl)))));
             }
+        }
+        for (const E& root : written_array_roots(a))
+        {
+            r = low::and_(r, low::bin(BinOp::Ne, live_cell(a.lq), live_cell(root)));
         }
         for (size_t k {0U}; k < j; ++k)
         {
@@ -34573,6 +34706,13 @@ private:
                 if (pl.live && a.first)
                 {
                     case_split(out, low::bin(BinOp::Eq, live_cell(ln(a)), live_cell(lv_of(pl))));
+                }
+            }
+            if (a.first)
+            {
+                for (const E& root : written_array_roots(a))
+                {
+                    case_split(out, low::bin(BinOp::Eq, live_cell(ln(a)), live_cell(root)));
                 }
             }
             for (size_t k {0U}; k < j; ++k)
@@ -34614,8 +34754,18 @@ private:
             {
                 fn_.snapshots.push_back(low::LVar {a.av, low::LType::Perm});
                 fn_.snapshots.push_back(low::LVar {a.ad, low::LType::Perm});
-                assign(out, a.av, a.kind == AtomKind::Owns ? low::write_perm() : read_amount(a, value_perm(a.q, a.pt)));
-                assign(out, a.ad, a.kind == AtomKind::Owns ? low::write_perm() : read_amount(a, flag_perm(a.q, a.pt)));
+                if (a.is_const)
+                {
+                    assign(out, a.av, value_perm(a.q, a.pt));
+                    assign(out, a.ad, flag_perm(a.q, a.pt));
+                }
+                else
+                {
+                    assign(out, a.av,
+                           a.kind == AtomKind::Owns ? low::write_perm() : read_amount(a, value_perm(a.q, a.pt)));
+                    assign(out, a.ad,
+                           a.kind == AtomKind::Owns ? low::write_perm() : read_amount(a, flag_perm(a.q, a.pt)));
+                }
             }
             if (!a.first)
             {
@@ -34695,10 +34845,12 @@ private:
                     {
                         continue;
                     }
-                    const E hold {owns ? low::and_(low::bin(BinOp::Eq, low::var(pl.kv), write),
-                                                   low::bin(BinOp::Eq, low::var(pl.kd), write))
-                                       : low::and_(low::bin(BinOp::Gt, low::var(pl.kv), none),
-                                                   low::bin(BinOp::Gt, low::var(pl.kd), none))};
+                    const E hold {a.is_const ? low::and_(low::bin(BinOp::Ge, low::var(pl.kv), const_share()),
+                                                         low::bin(BinOp::Ge, low::var(pl.kd), const_share()))
+                                  : owns     ? low::and_(low::bin(BinOp::Eq, low::var(pl.kv), write),
+                                                         low::bin(BinOp::Eq, low::var(pl.kd), write))
+                                             : low::and_(low::bin(BinOp::Gt, low::var(pl.kv), none),
+                                                         low::bin(BinOp::Gt, low::var(pl.kd), none))};
                     out.push_back(auto_invariant(
                         low::implies(low::and_(low::and_(a.g, pl.gv), low::bin(BinOp::Eq, a.q, pl.recv)), hold), at));
                 }
@@ -34763,12 +34915,18 @@ private:
                     add(low::bin(BinOp::Ge, value_perm(a.q, a.pt), low::var(a.av)));
                     add(low::bin(BinOp::Ge, flag_perm(a.q, a.pt), low::var(a.ad)));
                 }
-                else if (owns)
+                // a `const` leaf: at least the const share at the entry and at every back edge, since the amount of an entry whose guard was false may be smaller
+                if (a.is_const)
+                {
+                    add(low::bin(BinOp::Ge, value_perm(a.q, a.pt), const_share()));
+                    add(low::bin(BinOp::Ge, flag_perm(a.q, a.pt), const_share()));
+                }
+                else if (!back && owns)
                 {
                     add(low::bin(BinOp::Eq, value_perm(a.q, a.pt), write));
                     add(low::bin(BinOp::Eq, flag_perm(a.q, a.pt), write));
                 }
-                else
+                else if (!back)
                 {
                     add(low::bin(BinOp::Gt, value_perm(a.q, a.pt), none));
                     add(low::bin(BinOp::Gt, flag_perm(a.q, a.pt), none));
@@ -40848,6 +41006,7 @@ private:
         list_exm_.clear();
         fq_leaf_types_.clear();
         fq_leaf_roots_.clear();
+        aw_leaf_roots_.clear();
         fn_.f = &f;
         fn_.method = method_name(f);
         for (const auto& v : f.locals())
@@ -42990,6 +43149,7 @@ private:
         list_exm_.clear();
         fq_leaf_types_.clear();
         fq_leaf_roots_.clear();
+        aw_leaf_roots_.clear();
         fn_.f = &f;
         fn_.method = method_name(f);
         self_apps_.clear();
@@ -43539,6 +43699,7 @@ private:
         list_exm_.clear();
         fq_leaf_types_.clear();
         fq_leaf_roots_.clear();
+        aw_leaf_roots_.clear();
         fn_.f = &f;
         fn_.method = method_name(f);
         const FnAtoms& fa {atoms_of(f)};

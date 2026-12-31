@@ -1,0 +1,10 @@
+S15 session 7 (2026-12-29/30): Part W of record 0078 item 10 (cerastes_owns(*c) over a structure with a const member in a loop clause) and the row's close.
+- auditor-report-1.md: Audit W; auditor-wl-report-1.md, auditor-wl2-report-1.md: the lint's audits; counsel-report-1.md: before Commit 11
+- il-analyst-W-report-1.md: the three open points of session 6; test-mutator-report-1.md, -2.md; lint-owner-report-1.md, -2.md
+- held/: programs whose const array member no automatic place of the loop holds (g*, y_*: right; w*, half_m, x_*: wrong; r9_*: two objects from calls, one in the clause: exit 3, older)
+- g803_cur_again.c, nc_g803_cur_again.c, htag.c: older limits (internal/notes/m8.md, "From S15 session 7")
+- mutation-w-unkilled.txt.xz: the lane's groups that no test kills (not sorted one by one: test-mutator-report-2.md)
+- tools/: proofpar.sh (the whole-tree proof, its steps side by side), lintsuites.sh (both lint suites in shards), cut.sh (a commit object, checked in a clean checkout), hand.py and value.py (rows of a written atom dropped one kind at a time).
+  They name build/s15/s7: re-point them. The other tools: internal/pending/s15/s6/tools/.
+- programs.tar.xz: the programs of Audits W, WL and WL2, il-analyst-W's probes, test-mutator's 89 with their table; lint/: right programs whose Viper the lint refuses (older)
+- shard.py (internal/pending/s15/s6/tools), which lintsuites.sh calls, mixes the classes of a suite in one process; scripts/run_selftests.py does not (one test depends on the order: internal/notes/m4.8.md, "From S15 session 7")

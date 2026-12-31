@@ -1,0 +1,111 @@
+32	not.wellformed	internal	t.c	4	3	internal check: well-formedness of the contract of `walk`
+33	not.wellformed	internal	t.c	4	3	internal check: well-formedness of the contract of `walk`
+34	not.wellformed	internal	t.c	8	3	internal check: well-formedness of the contract of `walk`
+35	not.wellformed	internal	t.c	11	3	internal check: well-formedness of the contract of `walk`
+35	postcondition.violated	internal	t.c	11	3	internal check: Silicon's own check of the postcondition of `walk`
+59	assert.failed	lifetime	t.c	13	3	uses the pointer after the object it points to may have ended
+97	assert.failed	permission	t.c	22	3	enters this loop without owning `c->id`, which its invariant needs
+98	assert.failed	permission	t.c	22	3	enters this loop without owning `c->id`, which its invariant needs
+99	assert.failed	permission	t.c	22	3	enters this loop without owning `c->id`, which its invariant needs
+100	assert.failed	permission	t.c	22	3	enters this loop without owning `c->id`, which its invariant needs
+101	assert.failed	permission	t.c	22	3	enters this loop without owning `c->id`, which its invariant needs
+102	assert.failed	permission	t.c	22	3	enters this loop without owning `c->id`, which its invariant needs
+103	assert.failed	permission	t.c	22	3	enters this loop without owning `c->id`, which its invariant needs
+104	assert.failed	permission	t.c	22	3	enters this loop without owning `c->id`, which its invariant needs
+105	assert.failed	permission	t.c	22	3	enters this loop without owning `c->id`, which its invariant needs
+106	assert.failed	permission	t.c	22	3	enters this loop without owning `c->id`, which its invariant needs
+107	assert.failed	permission	t.c	22	3	enters this loop without owning `c->count`, which its invariant needs
+108	assert.failed	permission	t.c	22	3	enters this loop without owning `c->count`, which its invariant needs
+109	assert.failed	permission	t.c	22	3	enters this loop without owning `c->count`, which its invariant needs
+110	assert.failed	permission	t.c	22	3	enters this loop without owning `c->count`, which its invariant needs
+111	assert.failed	permission	t.c	22	3	enters this loop without owning `c->count`, which its invariant needs
+113	invariant.not.established	internal	t.c	48	3	internal check: automatic range invariant of `i`
+113	invariant.not.preserved	internal	t.c	48	3	internal check: automatic range invariant of `i`
+114	invariant.not.established	internal	t.c	48	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+114	invariant.not.preserved	internal	t.c	48	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+115	invariant.not.established	internal	t.c	48	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+115	invariant.not.preserved	internal	t.c	48	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+116	invariant.not.established	internal	t.c	48	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+116	invariant.not.preserved	internal	t.c	48	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+117	invariant.not.established	internal	t.c	48	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+117	invariant.not.preserved	internal	t.c	48	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+118	invariant.not.established	internal	t.c	48	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+118	invariant.not.preserved	internal	t.c	48	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+119	invariant.not.established	internal	t.c	48	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+119	invariant.not.preserved	internal	t.c	48	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+120	invariant.not.established	internal	t.c	48	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+120	invariant.not.preserved	internal	t.c	48	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+121	invariant.not.established	internal	t.c	48	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+121	invariant.not.preserved	internal	t.c	48	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+122	invariant.not.established	internal	t.c	48	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+122	invariant.not.preserved	internal	t.c	48	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+123	invariant.not.established	internal	t.c	48	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+123	invariant.not.preserved	internal	t.c	48	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+124	invariant.not.established	internal	t.c	48	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+124	invariant.not.preserved	internal	t.c	48	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+125	invariant.not.established	internal	t.c	48	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+125	invariant.not.preserved	internal	t.c	48	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+126	invariant.not.established	internal	t.c	48	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+126	invariant.not.preserved	internal	t.c	48	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+127	invariant.not.established	internal	t.c	48	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+127	invariant.not.preserved	internal	t.c	48	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+128	invariant.not.established	internal	t.c	48	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+128	invariant.not.preserved	internal	t.c	48	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+129	invariant.not.established	internal	t.c	48	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+129	invariant.not.preserved	internal	t.c	48	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+130	invariant.not.established	internal	t.c	48	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+130	invariant.not.preserved	internal	t.c	48	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+131	invariant.not.established	internal	t.c	48	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+131	invariant.not.preserved	internal	t.c	48	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+132	invariant.not.established	internal	t.c	48	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+132	invariant.not.preserved	internal	t.c	48	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+133	invariant.not.established	internal	t.c	48	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+133	invariant.not.preserved	internal	t.c	48	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+134	invariant.not.established	internal	t.c	48	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+134	invariant.not.preserved	internal	t.c	48	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+135	invariant.not.established	internal	t.c	48	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+135	invariant.not.preserved	internal	t.c	48	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+136	invariant.not.established	internal	t.c	48	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+136	invariant.not.preserved	internal	t.c	48	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+137	invariant.not.established	invariant-entry	t.c	42	3	this loop invariant may not hold on entry
+137	invariant.not.preserved	invariant-preserved	t.c	42	3	this loop invariant may not be preserved by an iteration
+138	invariant.not.established	overflow	t.c	45	3	signed `int` subtraction may overflow
+138	invariant.not.preserved	overflow	t.c	45	3	signed `int` subtraction may overflow
+139	termination.failed	termination	t.c	46	3	the measure of this loop may not decrease, or may not be bounded below by zero
+146	assert.failed	null-dereference	t.c	18	3	dereferences `c`, which may be null
+148	assert.failed	permission	t.c	18	3	writes `c->count` without owning it: the object it points to may have ended, or `c` may be one past the end of its object
+151	assert.failed	overflow	t.c	35	3	signed `int` addition may overflow
+153	assert.failed	permission	t.c	48	3	an iteration of this loop ends without the permission to `p->id` that it began with
+154	assert.failed	permission	t.c	48	3	an iteration of this loop ends without the permission to `p->id` that it began with
+155	assert.failed	permission	t.c	48	3	an iteration of this loop ends without the permission to `p->count` that it began with
+156	assert.failed	permission	t.c	48	3	an iteration of this loop ends without owning `c->id`, which its invariant needs
+157	assert.failed	permission	t.c	48	3	an iteration of this loop ends without owning `c->id`, which its invariant needs
+158	assert.failed	permission	t.c	48	3	an iteration of this loop ends without owning `c->id`, which its invariant needs
+159	assert.failed	permission	t.c	48	3	an iteration of this loop ends without owning `c->id`, which its invariant needs
+160	assert.failed	permission	t.c	48	3	an iteration of this loop ends without owning `c->id`, which its invariant needs
+161	assert.failed	permission	t.c	48	3	an iteration of this loop ends without owning `c->id`, which its invariant needs
+162	assert.failed	permission	t.c	48	3	an iteration of this loop ends without owning `c->id`, which its invariant needs
+163	assert.failed	permission	t.c	48	3	an iteration of this loop ends without owning `c->id`, which its invariant needs
+164	assert.failed	permission	t.c	48	3	an iteration of this loop ends without owning `c->id`, which its invariant needs
+165	assert.failed	permission	t.c	48	3	an iteration of this loop ends without owning `c->id`, which its invariant needs
+166	assert.failed	permission	t.c	48	3	an iteration of this loop ends without owning `c->id`, which its invariant needs
+167	assert.failed	permission	t.c	48	3	an iteration of this loop ends without owning `c->id`, which its invariant needs
+168	assert.failed	permission	t.c	48	3	an iteration of this loop ends without owning `c->count`, which its invariant needs
+169	assert.failed	permission	t.c	48	3	an iteration of this loop ends without owning `c->count`, which its invariant needs
+170	assert.failed	permission	t.c	48	3	an iteration of this loop ends without owning `c->count`, which its invariant needs
+171	assert.failed	permission	t.c	48	3	an iteration of this loop ends without owning `c->count`, which its invariant needs
+172	assert.failed	permission	t.c	48	3	an iteration of this loop ends without owning `c->count`, which its invariant needs
+184	assert.failed	permission	t.c	51	3	returns without owning `*p`, which its contract promises	t.c:11:this is the postcondition
+185	assert.failed	internal	t.c	51	3	internal check: WF of a pointer parameter
+186	assert.failed	internal	t.c	51	3	internal check: a pointer parameter points into its block
+187	assert.failed	permission	t.c	51	3	returns without owning `*p`, which its contract promises	t.c:11:this is the postcondition
+188	assert.failed	permission	t.c	51	3	returns without owning `*p`, which its contract promises	t.c:11:this is the postcondition
+189	assert.failed	permission	t.c	51	3	returns without owning `*p`, which its contract promises	t.c:11:this is the postcondition
+190	assert.failed	permission	t.c	51	3	returns without owning `*p`, which its contract promises	t.c:11:this is the postcondition
+191	assert.failed	permission	t.c	51	3	returns without owning `*p`, which its contract promises	t.c:11:this is the postcondition
+192	assert.failed	permission	t.c	51	3	returns without owning `*p`, which its contract promises	t.c:11:this is the postcondition
+193	assert.failed	permission	t.c	51	3	returns without owning `*p`, which its contract promises	t.c:11:this is the postcondition
+194	assert.failed	permission	t.c	51	3	returns without owning `*p`, which its contract promises	t.c:11:this is the postcondition
+195	assert.failed	permission	t.c	51	3	returns without owning `*p`, which its contract promises	t.c:11:this is the postcondition
+201	not.wellformed	internal	t.c	4	3	internal check: well-formedness of the contract of `walk (well-formedness)`
+202	not.wellformed	internal	t.c	4	3	internal check: well-formedness of the contract of `walk (well-formedness)`
