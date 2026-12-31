@@ -7,7 +7,7 @@ plan (`.claude/plans/`), `internal/handoff.md` and the record items its plan nam
 row's notes (`internal/notes/<session>.md`).
 
 This file holds what is live, at most about 45 KB; `CLAUDE.md` names it without importing it (owner, 2026-12-04), so
-planning sessions and the orchestrator read it and agents do not. The last change is S15's session 6 (2026-12-29: row 8), after its planning (the Done table and four finished rows moved to `internal/notes/done.md`), after the owner's session rules of the same day; the changes before it are in `git log -- plan.md`, and the long rows and lists that left this
+planning sessions and the orchestrator read it and agents do not. The last change is the close of M4.8 (2026-12-31: rows 8, 9 and 14 to 16 done and moved to `internal/notes/done.md`; new rows S23 and S24, S22 beside them); the changes before it are in `git log -- plan.md`, and the long rows and lists that left this
 file are in `internal/notes/`. Earlier states: `git show ba090a85:plan.md` (before the planning of M4.6), `git show
 2bd31a32:plan.md` (before the re-plan of 2026-12-04), `git show 840576e6:plan.md` (before the re-plan of 2026-12-01),
 `git show 1fcc43b:plan.md` (the finished milestones' plans and appendices). The milestones were renumbered on 2026-10-20
@@ -128,24 +128,21 @@ they stood before 2026-12-04 are there too.
 
 **The order of what is left** (the re-plan of 2026-12-04; before it, the re-plan of 2026-12-01,
 `.claude/plans/m4-replan-order-and-homes.md`). Estimates are execution sessions, the likely figure in brackets; each
-row also needs a planning session first. Rows 1, 2, 4 to 7 and 10 (M4.6, M4.7, S11 to S14, S16) and M4.5f2, M4.5f4, M4.5f5 and M4.5f3 are done (the Done table; their
+row also needs a planning session first. Rows 1, 2, 4 to 10 and 14 to 16 (M4.6, M4.7, S11 to S16, M4.8 with S19 to S21) and M4.5f2, M4.5f4, M4.5f5 and M4.5f3 are done (the Done table; their
 rows and scope sentences as they stood: `internal/notes/done.md`).
 
 | # | Session | Needs | Estimate (likely) |
 |---|---|---|---|
-| 3 | **S10 Security evaluation** | row 9: **the last row of M4** (deferred, the owner, 2026-12-24) | 1, and one for its fixes |
-| 8 | **S15 `const` objects** | M4.6 (before row 9) | **sessions 1 to 5 of 5 (likely 6) are built** (2026-12-25 to 12-28; `.claude/plans/s15-const-objects.md`, record 0078; what they built: `done.md`). **Session 6 built Part E** (2026-12-29, `.claude/plans/s15-session-6-const-member-arrays.md`; questions 1546 (a), 1551, 1552, 1560): arrays of structures with `const` members; on the branch `s15`, its full check owed. **Session 7** (same plan): Part W, `cerastes_owns(*c)` over such a structure in a loop, written but not proved or audited; then the row closes. 6 used |
-| 9 | **M4.8 C parity close-out** | session 1: done sessions only; its last session: rows 14 to 16, S15 and the C++ library row's session 3 | **planned again 2026-12-29 as four flat rows that run beside each other** (rows 9 and 14 to 16; `.claude/plans/m4-8-c-parity-close-out.md`; the owner's 2200 to 2203; `internal/notes/m4.8-triage.md`, section 12): 3 (4), its section §6, record 0088; **2 used** (2026-12-30: Parts P and N, lanes V, A and M; lane F: `internal/notes/m4.8-s2.md`); the last session joins the four branches and hosts the one full check |
-| 14 | **S19 Repairs at calls** | done sessions only | 3 (4); the same plan, §3; branch `s19`; record 0086 |
-| 15 | **S20 Loop values** | done sessions only | 2 (3); §4; branch `s20`; record 0085 |
-| 16 | **S21 Loop owners** | done sessions only | 2 (3); §5; branch `s21`; record 0087 |
+| 3 | **S10 Security evaluation** | done sessions only (M4.8 is done): **the last row of M4** (deferred, the owner, 2026-12-24) | 1, and one for its fixes |
+| 17 | **S23 Live pointers in annotations** | with S10 | not sized; the owner, 2235 (b): every annotation asks that a pointer it uses points to a live object (today a known gap on the annotations page, not fail-closed), and, 2354 (a), an ordering that its two pointers are not both null; `internal/notes/s10.md`, "From S19 session 1" |
+| 18 | **S24 Arrays of wide structures** | done sessions only | 1 (2); the owner, 2242 (b): three cheaper texts for the same checks, a trusted contract among them, so a record and an audit; `internal/notes/m8.md`, "From S19 session 2" |
 
 **Rows 11 to 13 and M5b "keep what was written" are done:** M5b's pin move (2026-12-26; EDG `9a224d16f2` then), S17 Contracts
 that also run (2026-12-24; record 0008, "Amended by S17"), S18 (2026-12-27/28; records 0076 items 25 to 30, 0073 item 19),
 "keep what was written" (2026-12-28; record 0084; the EDG pin `9613577df0`). Their paragraphs as they stood:
 `internal/notes/done.md`, "Moved from `plan.md` by the planning of S15's session 6".
 
-**The C++ library that the build links** (owner, 2026-12-26, question 1615): 5 (likely 6), 2 used (`.claude/plans/cxx-library.md`, branch `cxx-library`, record 0083). **Session 1 is done (2026-12-28; in `main`; its full check, one with S15's session 4: green):** `--stdlib=`, vlibc's `<cstdlib>`, the `-I` rule (2129). **Session 2 is done (2026-12-28; one full check with S15, M5b and M4.5e3):** Linux reads libstdc++ by default, the success line names the library, a program that reads vlibc's headers is read once more as its build has it (2156). **Next: session 3:** the refusal of 1615 ends (half B is closed) and `--compiler=` (session 4); **its sessions 1 to 3 before M5 verifies a program over a library class,** its session 4 beside M5 (`internal/notes/cxx-library.md`). **Open from session 2: the macros on which GCC and Clang differ** (2040, 2154, unsound, older; built and not approved): question 2157, the owner's (a): session 3 begins with the names, a session 5, beside M5 and before S10, closes the rest.
+**The C++ library that the build links** (owner, 2026-12-26, question 1615): 5 (likely 6), 4 used (`.claude/plans/cxx-library.md`, branch `cxx-library`, record 0083). **Sessions 1 and 2 are done (2026-12-28; in `main`):** `--stdlib=`, vlibc's `<cstdlib>`, the `-I` rule (2129); Linux reads libstdc++ by default, the success line names the library (2156). **Session 3 is done (2026-12-30; joined on `m4.8`, in `main` with it):** `sizeof` of a library class (the refusal of 1615 ends), names on which the compilers' headers differ (2157), every template argument list judged as written (2043, 2160; record 0084 C9). **M5 may verify a program over a library class; its duties: `internal/notes/m5.md`, "From the C++ library row, session 3".** **Session 4 is done (2026-12-30; in `main` with M4.8's join):** `--compiler=<program>`, and the line `CERASTES_BUILT_WITH_LIBSTDCXX(16);` that holds a build to the verified library. **Next: session 5** (its planning first), beside M5 and before S10: the macros that the compilers' headers write differently (2040, 2154; unsound, older).
 
 Any time, blocking nothing: the vlibc
 `<stdlib.h>` shim session, the vlibc `<string.h>` side session of M4.6 (`.claude/plans/m4-6-vlibc-string.md`: done, on
@@ -158,12 +155,7 @@ item 17); the row freeze stays parked (`internal/notes/s9.md`).
 
 | Session | Scope (the full lists: `internal/notes/<session>.md`) |
 |---|---|
-| **S15 `const` objects** | question 78's model, everything the row names (the owner, 1501, 1504): every `const` object held below `write` (locals, static storage, members, arrays of every element kind); then record 0040 item 2's rules go (`(int *)cp`, contracts and `owns`/`owning` across `const`); a string atom on a result (`strchr`); not: compound literals, a string table (its plan; `internal/notes/s15.md`) |
 | **S10 Security evaluation** | a Claude Mythos 5.2 agent evaluates the whole application, the analysis of pointers and memory management first; after M4.8; its findings are fixed in a session of their own, which closes M4. Candidate outside reference: Krebbers' C semantics (CH2O), whose example programs could be ported as tests (`internal/notes/references.md`) |
-| **M4.8 C parity close-out** | session 1: the order of two pointers into members of one object (question 529, the owner's 2201), the driver's note for an internal check that fails beside the user's own error (1709), the VeriFast C differential set (`internal/differential.md`), the measurement of Silicon's flags (1707), the M4 mutation run (record 0067's check over the whole corpus); the last session: the join of rows 9 and 14 to 16, the messages that name M4.8, the Memory and ownership page complete, the deferred list for M8, M4's acceptance |
-| **S19 Repairs at calls** | the amounts a call lends, named, bound and capped (ten calls over one list, a structure lent whole (1528), three internal errors on right calls); internal errors of calls with quantified contracts, and `cerastes_forall` under `\|\|`, in a `?:` arm, left of `\|\|` and in a `do … while (0)` invariant (2200); a diagnostic for a by-value structure too large; the table of costs |
-| **S20 Loop values** | question 318's false alarm, whole (1706 (d)): a loop's store reaches only the object and the member it can write, a call only the local it is given, and for an array of structures stored at a growing index the elements below it keep their values (2202); the crash of a function that holds only an array member of a structure |
-| **S21 Loop owners** | the false alarms of questions 212, 216 and 215 (1706 (d)): a block site whose pointer the loop may write, a structure copy that holds an `int`, a written site on an address-taken owner; three internal errors of loops (a literal's pointer beside a heap call, a loop after a callee kept a share of a `const` array, a `must_init` filler) |
 
 **Reference: VerCors** (owner, 2026-10-20). VerCors (University of Twente) verifies C through Viper, and its pointer
 encoding is the reference for M4.5. Ideas only: VerCors is MPL-2.0 and its pointer prelude rests on axioms; cerastes
