@@ -535,7 +535,9 @@ destination must be owned whole. It may also be passed and returned by value, an
 all: a larger one is rejected as a parameter, a result or an argument passed by
 value, and in C as a compound literal used as a value (a copy has no such limit).
 A structure of more than 256 values, the members of nested structures counted, is rejected as a parameter or a result of a function,
-declared or called: pass a pointer, and own the members that the function uses (`cerastes_reads(p->total)`). From about 2,000 values on, `cerastes verify` cannot handle the structure through a pointer either (a known limit, for a later milestone). From a few dozen values on, a structure
+declared or called: pass a pointer, and own only the members that the function uses (`cerastes_reads(p->total)`). `cerastes_owns(*p)` of the whole structure takes about 50 seconds
+for 50 values and may not finish within the time limit for 100; from about 450 values on it crashes `cerastes verify`, and from about 2,000 on the ownership of a single member does
+(known limits, for a later milestone; the program is never reported as verified for them). From a few dozen values on, a structure
 passed by value already takes minutes.
 In pass:[C++], a temporary of such a structure may be the whole initializer of a variable
 (`+S s = S{{1, 2}, 3};+`), and an element of it is a value like `f().data[i]` (`+S{{1, 2}, 3}.data[i]+`); as the argument
@@ -1865,6 +1867,12 @@ two halves are read in the two ways. An ordering in an annotation does not say t
 lives: it compares two places, and only code that uses a pointer is checked for that. A function without a body whose `ensures` states an ordering is
 believed by its callers, as everything a trusted contract states is.
 
+*Known gap: an annotation about two null pointers can be proved although it is false in pass:[C++].* An ordering in an
+annotation is false where a pointer is null, also `+p <= q+` and `+p >= q+` of two null pointers, which pass:[C++] calls true. So
+`+CERASTES_CHECK(!(p <= q))+` and `+CERASTES_ENSURES(!(p <= q))+` are reported as verified there. In code the same comparison
+is an error (xref:error-messages.adoc#_pointer_comparison[`pointer-comparison`]). Where a pointer may be null, say so
+in the annotation: `p != NULL && !(p <= q)`.
+
 A difference `q - p` in an annotation is the number of elements from `p` to
 `q`. Where it is written the two must be known to point into one object, which
 an ordering before it says (`+p <= q && q - p == k+`); otherwise the annotation is
@@ -2314,7 +2322,7 @@ lend a place of its own parameter to a callee: `cerastes_owns(*p)`, a range, a r
 a row or a member of it, also through a pointer local initialized from it, never assigned and whose
 address is never taken (`+int *r = p;+`). Known limits end in a tool failure ("internal check: ...
 cerastes bug", exit status 3) instead of a verdict, beside a literal or a `const` global: lending a
-place reached through a loaded or global pointer, a structure with an array member as a whole, or a
+place reached through a loaded or global pointer, or a
 pointer local that copies the parameter but is assigned, has its address taken or is copied again;
 lending an owned range to a callee that only reads it while the function also reads another cell of
 the same type; lending to a callee that only needs `cerastes_live`; lending a pointer that a call returned to a function that itself reads
@@ -2594,6 +2602,8 @@ an ordinary `static const` array, and a contract may speak of its entries:
 include::example$memory/const_table.c[tag=source]
 ----
 
+A table of a few hundred structures takes about a minute to verify, and one of a thousand may end without a verdict (exit status 3).
+
 An index must be shown to be inside the table, as in any array:
 
 [source,c]
@@ -2748,7 +2758,8 @@ A call that keeps what it is lent takes only from the caller's own share of that
 object. A known limit: from the third such call over one object on, and for some
 calls where one parameter holds two places, the caller can still be refused with
 xref:error-messages.adoc#_permission[`permission`] where it returns, although it never
-lent what the message names.
+lent what the message names. And a function that calls another one twice for a result that it then owns, gives one result away and
+returns the other may end in a tool failure ("cerastes bug", exit status 3).
 
 *Contracts without a body.* A function declared without a body is trusted, and a
 contract nothing verifies must not promise a right its caller may already hold,
@@ -2871,7 +2882,9 @@ that folds or unfolds a predicate, or calls a function whose contract holds one,
 write counts against every object of its type. A block that the function holds from
 `malloc` keeps a value only when no write by a member or through a pointer, and no
 call, writes a value of its type. An array or a range that the function holds
-through a pointer is forgotten by every write by name to a global variable.
+through a pointer is forgotten by every write by name to a global variable. A loop that writes a global variable by name,
+in a function that holds the variable only through a pointer parameter (`q == &g` in its `requires`), ends in a tool failure ("cerastes
+bug", exit status 3), also when the program is correct: write through the parameter, `*q = i`.
 +
 The following loop writes by name and through a pointer to a structure:
 +
@@ -2966,7 +2979,8 @@ loop does not hold before that atom"). Write the permission that gives the objec
 read before every `owns_block`, wherever they stand: it cannot read an object that only an `owns_block` gives, nor one
 that the loop holds through an `owning` pointer that is global or whose address is taken. Write `owns_block` in its
 place there. (Through a local whose address is taken, `+cerastes_owns_block(w->m)+` needs `m` to be `owning`.) A `live`
-has no such spelling yet; it is planned.
+has no such spelling yet; it is planned. An invariant whose condition holds while its owner is null, or whose `cerastes_reads`
+becomes true only in a later iteration, can end in a tool failure ("cerastes bug", exit status 3) in place of an error.
 
 [#leaving]
 == Leaving a block
@@ -4400,10 +4414,7 @@ These are rejected with a diagnostic, never approximated
   n)`, `&table[2]`, `table + i`), one element of either as an atom; as the argument of a quantifier or a `pure` function
   a `const` array with static storage and the array members that <<quantifiers-members>> lists; a structure value holding more than 7 array
   elements passed or returned by value; an array compound literal in pass:[C++];
-* false alarms listed for array members (<<array-members>>): a loop that writes a
-  member of a structure by name (an element of an array member, or a member of the
-  element's type, such as `t.n` beside `int a[4]`) cannot keep any array member of
-  that element type unchanged; a function that reads an element of
+* false alarms listed for array members (<<array-members>>): a function that reads an element of
   `+p->data+` in its `requires` and its `ensures` (with `+cerastes_reads(p->data)+`)
   cannot use that the two reads are equal; a function that returns the address of
   an element of its `static` local structure's array member cannot promise

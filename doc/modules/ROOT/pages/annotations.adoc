@@ -1447,7 +1447,7 @@ annotations: `owns`, `reads`, `live`, `old`, `forall`, `owns_range`, `reads_rang
 are never defined, so a program cannot call one. cerastes recognizes them by the
 declarations in `<cerastes.h>`: written `cerastes::old(x)`, or `old(x)` after
 `using namespace cerastes;` or `using cerastes::old;`, or as a template-id
-(`old<int>(x)`). A function of your own with the same name, called qualified
+(`old<int>(x)`, which `cerastes verify` then refuses in a contract: leave the list out). A function of your own with the same name, called qualified
 with your own namespace (`algo::forall`, `mine::old`), is ordinary code, also
 inside a template, and so is any such call in a file that does not include
 `<cerastes.h>`. Inside a template, an *unqualified* call `old(x)` (or `owns`,

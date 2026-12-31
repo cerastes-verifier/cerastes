@@ -224,7 +224,7 @@ rejected. A pure function that an annotation calls, or that carries a `requires`
 functions verified (xref:annotations.adoc#pure-functions[Pure functions]); so is a getter, the
 pure function that reads a value inside a predicate (xref:annotations.adoc#getters[Getters]). Its
 calls in annotations are checked where they stand. The body of a pure function that nothing calls
-and that has no contract is not verified. A predicate has nothing to verify in its body (its block
+and that has no contract is not verified, a `CERASTES_CHECK` in it included. A predicate has nothing to verify in its body (its block
 atom, its null test, the instance over its link and its comparisons hold no operation that can fail):
 what it means is checked where its instances are used, folded and unfolded, in contracts, statements
 and loop invariants (xref:annotations.adoc#predicates[Predicates]); the body of a predicate that
@@ -528,7 +528,7 @@ midpoint_overflow.cpp:10: error: overflow: signed `int` addition may overflow
 
 The file is written as you gave it on the command line (or as the include
 resolved, for a header), the line is the line of the C or pass:[C++] source,
-and the category is one of twenty-two names that
+and the category is one of twenty-three names that
 xref:error-messages.adoc[Error messages] explains. Errors are sorted by file,
 then line, then category, and each is printed once. A program with errors
 exits with status 1.
@@ -602,7 +602,7 @@ Here the invariant `s == 2 * i` and the bound `+i <= n+` give `s == 2 * n` when
 the loop ends, and the measure `n - i` shows that it ends. A loop with no
 `CERASTES_INVARIANT` is verified with only the facts the verifier derives
 automatically (that each variable the loop assigns stays in the range of its
-type), which is rarely enough to prove anything about the result.
+type, and that what no write of the loop can reach keeps its value), which is rarely enough to prove anything about the result.
 
 A recursive function needs a measure too, written after its parameter list. It
 is compared from the entry of the function to every call of a function in the
@@ -677,7 +677,7 @@ of the function, whether or not the `switch` is reached, and in pass:[C++] they
 may name constants (<<constants>>). A `switch` on an enumeration must also pass
 the compilers' `-Wswitch` rules (xref:integer-semantics.adoc#enumerations[Enumerations]).
 A label may jump past a declaration without an initializer: the variable has no
-value there until it is assigned (<<uninitialized>>). cerastes rejects a `case` or `default` label that is not directly
+value there until it is assigned (<<uninitialized>>, which names the exceptions: `const` objects). cerastes rejects a `case` or `default` label that is not directly
 inside the braces of its `switch` (as in Duff's device), a GNU case range
 (`case 1 ... 3:`), a statement other than a declaration without an initializer
 before the first label, a declaration with an initializer that a later label
@@ -705,7 +705,7 @@ either `goto`, where `result` is still -1, and from the subtraction, which
 cannot overflow because `+0 <= y <= x+` holds there.
 
 A `goto` may jump past a declaration without an initializer; the variable has
-no value at the label until it is assigned (<<uninitialized>>). cerastes rejects
+no value at the label until it is assigned (<<uninitialized>>, which names the exceptions: `const` objects). cerastes rejects
 a `goto` that jumps backward (write the loop as `while`, `for` or `do`), one that
 jumps into a block, an `if` branch, a loop or the body of a `switch`, one that
 jumps past a declaration with an initializer that is still in scope at the
@@ -737,7 +737,7 @@ argument, the old value in `x += 1` or `pass:[x++]`, and an annotation such as
 the next iteration of a loop for example, the variable has no value again. A
 `goto` or a `case` label may jump past a declaration without an initializer, as
 C and pass:[C++] allow; the variable then has no value at the label until it
-is assigned. (Not past a `const` array or structure, or a structure with a `const` member: xref:memory.adoc#const-objects[`const` objects].) A `const` local without an initializer is rejected, since it can
+is assigned. (Not past a `const` array or structure, a structure with a `const` member, or an array of such structures: xref:memory.adoc#const-objects[`const` objects].) A `const` local without an initializer is rejected, since it can
 never be given a value. cerastes is stricter than pass:[C++] in two cases:
 copying an indeterminate `unsigned char` is allowed there and an error here,
 and an expression statement that only names the variable (`x;` or
@@ -1490,7 +1490,8 @@ A condition that calls a function (`std::numeric_limits<int>::max()`), uses a
 type trait (`std::is_integral_v<int>`, `+__is_integral(int)+`) or a concept
 (`std::integral<int>`), or names a variable of a system header, is
 not checked by cerastes in this version: the compiler checks it, and nothing at
-run time depends on it. The same holds for one that names
+run time depends on it. In the body of a pure function that `cerastes verify` reads, a condition that names a variable of a
+system header (`std::is_integral_v<int>` is one) is rejected: write the assertion outside the function. The same holds for one that names
 an enumerator of a system header (`IPPROTO_TCP == 6`). Type traits are planned before generic templates. The
 types it names are still checked, as everywhere (<<not-supported>>):
 `std::is_same_v<char[4], char[4]>` is rejected for its array type.
@@ -2323,7 +2324,7 @@ include::example$verifying/enum_arithmetic_rejected.c[tag=source]
   xref:annotations.adoc#pure-functions[Pure functions] (mutual recursion among them), every
   `cerastes::forall` (write `cerastes_forall`), and the forms and positions of `forall` that
   xref:annotations.adoc#forall[forall] lists as rejected: a quantifier inside another, under `!` (except as the
-  right operand of `||` in a pure function's `ensures`), on the left of `||`, in a measure, and an `E` whose index or reads it does not accept yet; and the forms of
+  right operand of `||` in a pure function's `ensures`), in the condition of `?:`, in a measure, and an `E` whose index or reads it does not accept yet; and the forms of
   ghost sequences and ghost code that xref:annotations.adoc#sequences[Ghost sequences] and
   xref:annotations.adoc#ghost-code[Ghost code] list as rejected (`cerastes-sequence`, `cerastes-ghost`).
 * *Values computed while the program is compiled.* cerastes's front end computes constants itself, and your build may give
@@ -2341,7 +2342,7 @@ Where the front end computed a number and kept nothing of what was written, the 
 +
 *Known gap: a wrong program can be reported as verified.* A macro with one value can be written in two ways, `INT_MAX` as `0x7fffffff` by GCC and as `2147483647` by Clang. A program that pastes it with `+##+` sees the difference, and cerastes reads it as Clang writes it. <<config-macros,Macros your build defines>> has the list to check your program against.
 +
-In pass:[C++] a header of the library can bring in functions of the C library that another library's does not (`toupper` behind `<stdexcept>` with pass:[libstdc++]), so a call of a function of yours with such a name depends on the library: cerastes judges it by the one that it reads (<<cxx-library>>).
+In pass:[C++] a header of the library can bring in functions of the C library that another library's does not (`toupper` behind `<stdexcept>` with pass:[libstdc++]), so a call of a function of yours with such a name depends on the library: cerastes judges it by the one that it reads (<<cxx-library>>). Built with the other library, the program can call another function than the verified one.
 * *`+_Generic+` in C.* It picks an expression by a type, and compilers do not always agree on that type (the operand may be a bit-field), so it is rejected, whatever it picks, under `sizeof` too.
 * *The type of what stands under `sizeof`, `+__typeof__+` or `decltype`.* Nobody runs that expression: what counts is the type that a compiler gives it, and compilers do not always agree. `+sizeof(*(1 ? (void *)(0 && a) : p))+` is 4 for
   cerastes's front end and 1 for GCC and Clang, which do not take `0 && a` for a null pointer. cerastes accepts what all three read alike: names, members, elements, `*p`, `&x`, functions, literals, arithmetic, comparisons, `?:` over arms of one type, a cast, a compound literal,
