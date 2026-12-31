@@ -38986,6 +38986,46 @@ private:
                            });
     }
 
+    // Whether `x` or a node below it is of `kind`
+    static bool forall_argument_holds(const Expr* x, Expr::Kind kind)
+    {
+        if (x == nullptr)
+        {
+            return false;
+        }
+        if (x->kind == kind)
+        {
+            return true;
+        }
+        for (const Expr* y : {x->a, x->b, x->c})
+        {
+            if (forall_argument_holds(y, kind))
+            {
+                return true;
+            }
+        }
+        return std::any_of(x->args.begin(), x->args.end(),
+                           [kind](const Expr* y)
+                           {
+                               return forall_argument_holds(y, kind);
+                           });
+    }
+
+    // Whether `x`, a pointer argument, is an array member of a structure that is reached through a pointer (`p->a`, `(*p).a`, `p->in.a`): its chain of members and
+    // elements ends in a pointer's value, not in a named object (`s.a`, `g.v[1].a`)
+    static bool forall_argument_through_pointer(const Expr* x)
+    {
+        bool member {false};
+        while (x != nullptr && (x->kind == Expr::Kind::MemberAddr || x->kind == Expr::Kind::ElemAddr ||
+                                x->kind == Expr::Kind::ReportAt || x->kind == Expr::Kind::Convert))
+        {
+            member = member || x->kind == Expr::Kind::MemberAddr;
+            x = x->a;
+        }
+        return member && x != nullptr && x->type.is_ptr() && x->kind != Expr::Kind::AddrOf &&
+               x->kind != Expr::Kind::GlobalAddr;
+    }
+
     // Whether `x` uses the value of a pointer, to an object or to a function: compares it, converts it or passes it on.  `address`: `x` stands where a load takes it, or
     // is itself a pointer argument, so that its own value is not used.  A null constant is no object's pointer
     static bool forall_uses_pointer(const Expr* x, bool address)
@@ -39541,6 +39581,29 @@ private:
                     cx_.contract
                         ? "a quantifier on the left of `||` with an argument that compares or converts a pointer (`p != NULL`) (M8, record 0086 item 8: write the plain condition first, `g || cerastes_forall(...)`)"
                         : "a quantifier under `||`, in a `?:` arm or in the invariant of a `do ... while (0)` with an argument that compares or converts a pointer (`p != NULL`) (M8, record 0086 item 8: in the invariant of a `while` or `for` loop it stands as a top-level `&&` conjunct)");
+                return nullptr;
+            }
+            // record 0086 item 8 (question 2243, the owner's (c)): in an opened position no pointer argument is computed from a pointer's value (`p + c`, `&p[c]`: an
+            // element's address; `p->a`: a member array reached through a pointer) and no argument holds `cerastes_strlen` (`StrRest` is its form behind a result).
+            // Either may name a pointer whose object has ended while nothing is read through it, over no elements or with the length on entry
+            const bool moved {opened && pm.type.is_ptr() &&
+                              (forall_argument_holds(x, Expr::Kind::ElemAddr) || forall_argument_through_pointer(x))};
+            const bool measured {opened && (forall_argument_holds(x, Expr::Kind::StrLen) ||
+                                            forall_argument_holds(x, Expr::Kind::StrRest))};
+            if (moved || measured)
+            {
+                const std::string where {
+                    cx_.contract
+                        ? "a quantifier on the left of `||`"
+                        : "a quantifier under `||`, in a `?:` arm or in the invariant of a `do ... while (0)`"};
+                const std::string what {
+                    moved
+                        ? " with a pointer argument that is `p + c`, `&p[c]` or an array member reached through a pointer (`p->a`)"
+                        : " with `cerastes_strlen` in an argument"};
+                const std::string way {cx_.contract ? "write the plain condition first, `g || cerastes_forall(...)`"
+                                       : moved ? "give it a pointer variable set to that address before the clause"
+                                               : "give it a variable that holds the length, set before the clause"};
+                reject(Diag::unsupported_annotation, at, where + what + " (M8, record 0086 item 8: " + way + ")");
                 return nullptr;
             }
             if (reads_memory(x))

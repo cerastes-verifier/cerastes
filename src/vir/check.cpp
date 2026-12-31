@@ -8719,6 +8719,48 @@ private:
         return false;
     }
 
+    // whether `x` or a node below it is of `kind` (encode.cpp's forall_argument_holds, mirrored)
+    static bool forall_argument_holds(const Expr* x, Expr::Kind kind)
+    {
+        if (x == nullptr)
+        {
+            return false;
+        }
+        if (x->kind == kind)
+        {
+            return true;
+        }
+        for (const Expr* y : {x->a, x->b, x->c})
+        {
+            if (forall_argument_holds(y, kind))
+            {
+                return true;
+            }
+        }
+        for (const Expr* y : x->args)
+        {
+            if (forall_argument_holds(y, kind))
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    // whether a pointer argument is an array member of a structure reached through a pointer (encode.cpp's forall_argument_through_pointer, mirrored)
+    static bool forall_argument_through_pointer(const Expr* x)
+    {
+        bool member {false};
+        while (x != nullptr && (x->kind == Expr::Kind::MemberAddr || x->kind == Expr::Kind::ElemAddr ||
+                                x->kind == Expr::Kind::ReportAt || x->kind == Expr::Kind::Convert))
+        {
+            member = member || x->kind == Expr::Kind::MemberAddr;
+            x = x->a;
+        }
+        return member && x != nullptr && x->type.is_ptr() && x->kind != Expr::Kind::AddrOf &&
+               x->kind != Expr::Kind::GlobalAddr;
+    }
+
     static bool mentions_forall(const Expr* e)
     {
         if (e == nullptr)
@@ -9720,6 +9762,28 @@ private:
                 err(e.loc,
                     "a quantifier on the left of `||` whose body uses a pointer argument's value or an element's address (record 0086 item 8: M8)");
                 return;
+            }
+            // question 2243: no pointer argument computed from a pointer's value (an element's address, a member array reached through a pointer) and no
+            // `cerastes_strlen` in an argument
+            for (const Expr* x : e.args)
+            {
+                if (x != nullptr && x->type.is_ptr() &&
+                    (forall_argument_holds(x, Expr::Kind::ElemAddr) || forall_argument_through_pointer(x)))
+                {
+                    err(e.loc,
+                        loop_site
+                            ? "a quantifier under `||`, in a `?:` arm or in the invariant of a `do ... while (0)` with a pointer argument that is an element's address or an array member reached through a pointer (record 0086 item 8: M8)"
+                            : "a quantifier on the left of `||` with a pointer argument that is an element's address or an array member reached through a pointer (record 0086 item 8: M8)");
+                    return;
+                }
+                if (forall_argument_holds(x, Expr::Kind::StrLen) || forall_argument_holds(x, Expr::Kind::StrRest))
+                {
+                    err(e.loc,
+                        loop_site
+                            ? "a quantifier under `||`, in a `?:` arm or in the invariant of a `do ... while (0)` with `cerastes_strlen` in an argument (record 0086 item 8: M8)"
+                            : "a quantifier on the left of `||` with `cerastes_strlen` in an argument (record 0086 item 8: M8)");
+                    return;
+                }
             }
         }
         if (!e.type.is_bool() || e.bound_type == nullptr || e.bound_type->is_enum || e.bound_type->is_fn ||

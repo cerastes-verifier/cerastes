@@ -1677,7 +1677,7 @@ on either side of `||`, or as an arm of `?:`. A loop that searches says with `||
 include::example$annotations/forall_positions.c[tag=search]
 ----
 
-Five rules go with `||` and `?:`:
+Six rules go with `||` and `?:`:
 
 * Beside a `forall` on the left of `||`, the right side holds no second `forall`, no ownership or reading annotation and no
   predicate. What the right side computes is checked where the `forall` holds too, although C would not evaluate it there:
@@ -1688,6 +1688,9 @@ Five rules go with `||` and `?:`:
   no pointer element or member (`p[i] != NULL`) and does not use a pointer argument as a value (`q != NULL`), and no argument compares one. The same holds in
   the invariant of a `do … while (0)`; there, moreover, the elements are not members of structures
   (`a[i].x`) and no argument reads memory (`*n`, `s->len`).
+* In the same places the array argument is a pointer variable, a parameter, a named array or (not in a `do … while (0)`) a member array of a named object (`s.a`), not
+  `p + 1`, `&p[1]` or `p->a`, and no argument holds `cerastes_strlen`. Set a variable to the address or to the length before the clause and
+  use that; in a contract, write the plain condition first: `n == 0 || cerastes_forall(f, p + 1, n - 1)`.
 * In `g || (cerastes_forall(f, a, n) && x)`, `x` is checked as if the `forall` were not there. Where `x` needs it, write `x` as a condition of its own.
 * In the `requires` of a pure function it stands as a conjunct only.
 
