@@ -41,7 +41,7 @@ int silicon_prover_count(unsigned hardware_threads);
 bool vpr_declares_predicate(const std::string& vpr);
 
 // The arguments of the Silicon run on `vpr` (the file is named `vpr_name` in its directory), `java` first:
-//     <java> -Xss128m -jar <jar> --z3Exe <z3> --numberOfErrorsToReport 0 --numberOfParallelVerifiers <provers>
+//     <java> -Xss256m -jar <jar> --z3Exe <z3> --numberOfErrorsToReport 0 --numberOfParallelVerifiers <provers>
 //     [--exhaleMode=2] <vpr_name>
 // `--exhaleMode=2` (Silicon's "more complete exhale on demand": a consume that the greedy mode cannot match is
 // retried in the complete mode) comes exactly when `vpr_declares_predicate(vpr)`, between the prover count and the
@@ -50,7 +50,7 @@ std::vector<std::string> silicon_arguments(const SiliconTools& tools, const std:
                                            const std::string& vpr_name, int provers);
 
 // Writes `vpr` as program.vpr in a new private temporary directory, runs
-//     java -Xss128m -jar <jar> --z3Exe <z3> --numberOfErrorsToReport 0 --numberOfParallelVerifiers <n> [--exhaleMode=2] program.vpr
+//     java -Xss256m -jar <jar> --z3Exe <z3> --numberOfErrorsToReport 0 --numberOfParallelVerifiers <n> [--exhaleMode=2] program.vpr
 // (n = silicon_prover_count(hardware threads): at most 16, decision 0011 item 11; the option: silicon_arguments)
 // there with a clean environment, and removes the directory.  `timeout_seconds` is a wall-clock limit for the
 // whole process group (0 kills it at once); it is killed, with Z3, when the limit passes.

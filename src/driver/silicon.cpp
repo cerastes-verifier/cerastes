@@ -76,7 +76,7 @@ std::vector<std::string> silicon_arguments(const SiliconTools& tools, const std:
                                            const std::string& vpr_name, int provers)
 {
     std::vector<std::string> args {tools.java,
-                                   "-Xss128m",
+                                   "-Xss256m",
                                    "-jar",
                                    tools.jar,
                                    "--z3Exe",

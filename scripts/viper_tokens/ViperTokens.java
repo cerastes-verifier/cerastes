@@ -2,7 +2,7 @@
 // order, so that scripts/lint_viper.py can check that what its rules match on is
 // what Silicon tokenizes (record 0067, item 17).
 //
-// Run: $CERASTES_JAVA -Xss128m -cp $SILICON_JAR:build/tools/viper-tokens.jar ViperTokens <file | @list>...
+// Run: $CERASTES_JAVA -Xss256m -cp $SILICON_JAR:build/tools/viper-tokens.jar ViperTokens <file | @list>...
 // (@list names a file holding one file name per line)
 // Build: scripts/viper_tokens/build.sh
 //

@@ -619,7 +619,7 @@ Decision 0002 fixed the integration: EDG's front end compiled into our binary, w
     | `fold` | a `fold` may not satisfy a value clause of its predicate, such as a list's bound on its length (record 0070 item 14) | the `fold`, with a note at the clause |
     | `function-type` | a function converted to a pointer does not satisfy the pointer's function type: a call through the pointer could ask of it what the type does not grant, or rely on what it does not promise (record 0076 item 5); the message holds the failing row's own category in brackets | the first conversion of that function to that type, with the row's own note |
 
-11. **Silicon** is run as `java -Xss128m -jar silicon.jar --z3Exe <z3> --numberOfErrorsToReport 0 <file.vpr>`
+11. **Silicon** is run as `java -Xss256m -jar silicon.jar --z3Exe <z3> --numberOfErrorsToReport 0 <file.vpr>`
     (the same command the harness uses for `.vpr` tests), from a private temporary directory. Its verdict is
     read as `scripts/run_tests.py` reads it ("finished verification successfully" with exit 0, or "found N
     errors" with exit 1 and N entries). Each error's Viper position is looked up in the position map, which

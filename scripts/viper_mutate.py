@@ -930,7 +930,7 @@ def silicon_env() -> dict[str, str]:
 
 def run_silicon(path: Path, env: dict[str, str], timeout: int = 300, jvm_opts: list[str] | None = None) -> Run:
     """One Silicon run on `path` (the harness's command line with one prover thread, and `--exhaleMode=2` when the file declares a predicate: record 0071 item 13, the same helper); the CPU is the process tree's user+system time."""
-    cmd = [env["CERASTES_JAVA"], *(JVM_OPTS if jvm_opts is None else jvm_opts), "-Xss128m", "-jar", env["SILICON_JAR"], "--z3Exe", env["Z3_EXE"], "--numberOfErrorsToReport", "0",
+    cmd = [env["CERASTES_JAVA"], *(JVM_OPTS if jvm_opts is None else jvm_opts), "-Xss256m", "-jar", env["SILICON_JAR"], "--z3Exe", env["Z3_EXE"], "--numberOfErrorsToReport", "0",
            "--numberOfParallelVerifiers", "1", *rt.silicon_exhale_args(path), str(path)]
     t0 = time.monotonic()
     with tempfile.TemporaryFile() as out:

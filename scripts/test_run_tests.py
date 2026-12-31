@@ -277,7 +277,7 @@ class SiliconProverCapTests(unittest.TestCase):
 
     def test_the_rest_of_the_command_is_unchanged(self):
         cmd = self.command(8)
-        self.assertEqual(cmd[:8], ["java", "-Xss128m", "-jar", "s.jar", "--z3Exe", "z3", "--numberOfErrorsToReport", "0"])
+        self.assertEqual(cmd[:8], ["java", "-Xss256m", "-jar", "s.jar", "--z3Exe", "z3", "--numberOfErrorsToReport", "0"])
         self.assertEqual(cmd[-1], "t.vpr")
 
     def test_run_silicon_runs_that_command(self):
@@ -1193,7 +1193,7 @@ class SiliconExhaleModeTests(unittest.TestCase):
     `run_silicon` runs carries it; the option is one definition (`SILICON_EXHALE_MODE_OPTION`) read by `silicon_command` and by viper_mutate.py's `run_silicon`."""
 
     ENV = {"CERASTES_JAVA": "java", "SILICON_JAR": "s.jar", "Z3_EXE": "z3"}
-    BASE = ["java", "-Xss128m", "-jar", "s.jar", "--z3Exe", "z3", "--numberOfErrorsToReport", "0", "--numberOfParallelVerifiers", "4"]
+    BASE = ["java", "-Xss256m", "-jar", "s.jar", "--z3Exe", "z3", "--numberOfErrorsToReport", "0", "--numberOfParallelVerifiers", "4"]
 
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
@@ -20336,7 +20336,7 @@ class ClassifyRealSiliconTests(unittest.TestCase):
         for name, minimum in (("fail_kinds.vpr", 10), ("termination_kinds.vpr", 6)):
             with self.subTest(name):
                 fixture = REAL_ROOT / "tests" / "viper-smoke" / name
-                run = subprocess.run([env["CERASTES_JAVA"], "-Xss128m", "-jar", env["SILICON_JAR"],
+                run = subprocess.run([env["CERASTES_JAVA"], "-Xss256m", "-jar", env["SILICON_JAR"],
                                       "--z3Exe", env["Z3_EXE"], "--numberOfErrorsToReport", "0", str(fixture)],
                                      capture_output=True, text=True, env=env, timeout=rt.SILICON_TIMEOUT_S)
                 output = run.stdout + run.stderr
