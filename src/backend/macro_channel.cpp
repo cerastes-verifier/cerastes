@@ -1210,6 +1210,33 @@ void report_file_queries_of_the_program(const std::set<std::pair<std::string, un
     }
 }
 
+namespace {
+
+// Whether record `i`, or one that it lies in, is the invocation of a platform alias (record 0011 (6)) that the program does not define
+bool through_alias(Tree& tree, a_macro_invocation_record_index i, const NameReads& target)
+{
+    for (unsigned long guard {0U}; guard <= il_header.max_macro_invocation_depth + 1U; ++guard)
+    {
+        a_macro_invocation_record_ptr r {tree.at(i)};
+        if (r == nullptr || r->assoc_macro == nullptr)
+        {
+            return false;
+        }
+        if (target.alias(macro_name_of(r->assoc_macro)) && !is_program_defined(r->assoc_macro))
+        {
+            return true;
+        }
+        if (r->parent_macro_index == NO_PARENT_MACRO_INVOCATION)
+        {
+            return false;
+        }
+        i = r->parent_macro_index;
+    }
+    return false;
+}
+
+} // namespace
+
 // Decision 0011 item 4, "No configuration macro read in a verified file" (M4.6 session 10, questions 667 and 672).  The text routes come from
 // annotation_checks.cpp (`config_macro_text_reads`); the fourth route is read here from the front end's macro invocation records: a record of
 // a listed macro whose outermost invocation lies in a verified file (the same predicate as the text scan's: not a system file, a library file and a
@@ -1285,7 +1312,7 @@ void collect_name_reads(const std::vector<ConfigRead>& reads, const NameReads& t
             break;
         }
         const std::string name {listed_macro(r->assoc_macro)};
-        if (name.empty())
+        if (name.empty() || (target.alias && through_alias(tree, i, target)))
         {
             continue;
         }
@@ -1293,6 +1320,10 @@ void collect_name_reads(const std::vector<ConfigRead>& reads, const NameReads& t
         if (root == 0)
         {
             break;
+        }
+        if (target.build_check_expansion && target.build_check_expansion(root))
+        {
+            continue; // record 0083 item 6: the expansion of a build check
         }
         a_macro_invocation_record_ptr top {tree.at(root)};
         if (top == nullptr)
@@ -1321,7 +1352,8 @@ void collect_name_reads(const std::vector<ConfigRead>& reads, const NameReads& t
             continue; // a system file's own text: trusted for what it says
         }
         const DiagPos at {place_of(top->start)};
-        if (!lines.insert(line_of(at, name)).second)
+        // before the line is taken: an excused read must not hide another name of the line
+        if ((target.excused && target.excused(name, at)) || !lines.insert(line_of(at, name)).second)
         {
             continue;
         }
@@ -1334,24 +1366,515 @@ void collect_name_reads(const std::vector<ConfigRead>& reads, const NameReads& t
     }
 }
 
-bool report_config_macro_reads()
+namespace {
+
+// Where `text` holds `name(N)`, in no directive, N one decimal literal without a suffix, at the line and at the column as the front
+// end counts it (1-based, in characters): the name's column as the text scan counts it (in bytes).  Nothing otherwise.
+std::optional<unsigned long> written_build_check(const std::string& text, unsigned long line, unsigned long column,
+                                                 const std::string& name, bool cplusplus)
 {
-    const size_t before {reported_count()};
-    NameReads target;
-    for (const ConfigMacro& m : config_macros())
+    const std::optional<PpTextTokens> read {pp_text_tokens(text, cplusplus)};
+    if (!read)
     {
-        target.names.insert(m.name);
+        return std::nullopt;
     }
-    target.clause = [](const std::string& n)
+    unsigned long at_line {1U};
+    // neither counts a byte order mark
+    std::size_t line_start {text.compare(0U, 3U, "\xEF\xBB\xBF") == 0 ? 3U : 0U};
+    std::size_t seen {0U};
+    const std::vector<PpTextToken>& tokens {read->tokens};
+    for (std::size_t k {0U}; k + 3U < tokens.size(); ++k)
     {
-        const ConfigMacro* m {find_config_macro(n)};
-        return m != nullptr ? std::string(config_group_clause(m->group)) : std::string();
+        for (; seen < tokens[k].offset; ++seen)
+        {
+            if (text[seen] == '\n')
+            {
+                ++at_line;
+                line_start = seen + 1U;
+            }
+        }
+        if (at_line != line || tokens[k].offset < line_start)
+        {
+            continue;
+        }
+        // the characters before it on its line: every byte but the continuation bytes of UTF-8
+        const auto characters {std::count_if(text.begin() + static_cast<std::ptrdiff_t>(line_start),
+                                             text.begin() + static_cast<std::ptrdiff_t>(tokens[k].offset),
+                                             [](char b)
+                                             {
+                                                 return (static_cast<unsigned char>(b) & 0xC0U) != 0x80U;
+                                             })};
+        if (static_cast<unsigned long>(characters) + 1U != column)
+        {
+            continue;
+        }
+        if (tokens[k].text != name || tokens[k].directive != 0U || tokens[k + 1U].text != "(" ||
+            !tokens[k + 2U].text.empty() || text[tokens[k + 3U].offset] != ')')
+        {
+            return std::nullopt;
+        }
+        std::size_t i {tokens[k + 2U].offset};
+        const std::size_t end {tokens[k + 3U].offset};
+        if (text[i] < '1' || text[i] > '9')
+        {
+            return std::nullopt;
+        }
+        while (i < end && text[i] >= '0' && text[i] <= '9')
+        {
+            ++i;
+        }
+        // between the digits and the `)`: blanks, spliced lines and comments alone
+        while (i < end)
+        {
+            if (std::isspace(static_cast<unsigned char>(text[i])) != 0)
+            {
+                ++i;
+            }
+            else if (text.compare(i, 2U, "\\\n") == 0)
+            {
+                i += 2U;
+            }
+            else if (text.compare(i, 2U, "/*") == 0)
+            {
+                const std::size_t close {text.find("*/", i + 2U)};
+                if (close == std::string::npos)
+                {
+                    return std::nullopt;
+                }
+                i = close + 2U;
+            }
+            else if (text.compare(i, 2U, "//") == 0)
+            {
+                const std::size_t newline {text.find('\n', i)};
+                i = newline == std::string::npos ? end : newline;
+            }
+            else
+            {
+                return std::nullopt;
+            }
+        }
+        return tokens[k].offset - line_start + 1U;
+    }
+    return std::nullopt;
+}
+
+// The line of a condition that names __CERASTES__ of a conditional group, at any depth, that holds line `line` of `text`, the
+// conditions of its `#elif` and `#else` branches included; 0 where the text cannot be read, and nothing where there is none
+std::optional<unsigned long> cerastes_condition(const std::string& text, unsigned long line, bool cplusplus)
+{
+    std::vector<std::vector<PpDirective>> readings;
+    std::string why;
+    if (!pp_directives(text, cplusplus, readings, why))
+    {
+        return 0UL;
+    }
+    for (const std::vector<PpDirective>& reading : readings)
+    {
+        // of each open group: whether it opened before the line, and the first of its conditions that names the macro, or 0
+        std::vector<std::pair<bool, unsigned long>> open;
+        for (const PpDirective& d : reading)
+        {
+            const bool opens {d.name == "if" || d.name == "ifdef" || d.name == "ifndef"};
+            if (opens)
+            {
+                open.emplace_back(d.line < line, 0UL);
+            }
+            if (open.empty())
+            {
+                continue;
+            }
+            if (opens || d.name == "elif" || d.name == "elifdef" || d.name == "elifndef")
+            {
+                if (open.back().second == 0UL && (std::ranges::count(d.words, "__CERASTES__") != 0 ||
+                                                  std::ranges::count(d.line_words, "__CERASTES__") != 0))
+                {
+                    open.back().second = d.line;
+                }
+            }
+            else if (d.name == "endif")
+            {
+                if (open.back().first && open.back().second != 0UL && line < d.line)
+                {
+                    return open.back().second;
+                }
+                open.pop_back();
+            }
+        }
+    }
+    return std::nullopt;
+}
+
+// The records of the include tree from `node` down to `want`; false when `want` is not below `node`
+bool include_chain(a_source_file_ptr node, a_source_file_ptr want, std::vector<a_source_file_ptr>& path)
+{
+    path.push_back(node);
+    if (node == want)
+    {
+        return true;
+    }
+    for (a_source_file_ptr c {node->first_child_file}; c != nullptr; c = c->next)
+    {
+        if (include_chain(c, want, path))
+        {
+            return true;
+        }
+    }
+    path.pop_back();
+    return false;
+}
+
+// Why line `line` of the inclusion `f` is not taken to be read by the compilers of the build: a group that holds it, or that holds
+// an `#include` that leads to `f` from the primary file, has a condition that names __CERASTES__; or one of those places is not
+// known.  "" otherwise
+std::string unread_by_the_build(a_source_file_ptr f, unsigned long line, bool cplusplus)
+{
+    const std::string unknown {"the build's check is not accepted here: where its file is included is not known"};
+    std::vector<a_source_file_ptr> path;
+    if (il_header.primary_source_file == nullptr || !include_chain(il_header.primary_source_file, f, path))
+    {
+        return unknown;
+    }
+    for (std::size_t i {path.size()}; i-- > 0U;)
+    {
+        const a_source_file_ptr at {path[i]};
+        if (at->full_name == nullptr)
+        {
+            return unknown;
+        }
+        std::ifstream in(at->full_name, std::ios::binary);
+        const std::string text((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+        if (!in)
+        {
+            return unknown;
+        }
+        if (const std::optional<unsigned long> condition {cerastes_condition(text, line, cplusplus)})
+        {
+            return "the build's check is not accepted in a group whose condition names __CERASTES__, nor in a file that "
+                   "such a group includes (line " +
+                   std::to_string(*condition) + " of " + (at->file_name != nullptr ? at->file_name : at->full_name) +
+                   "): a compiler of your build may not read the line there";
+        }
+        if (i == 0U)
+        {
+            break;
+        }
+        // the line before the first one of a file holds the `#include` that opens it
+        if (at->included_by_preinclude || at->first_seq_number <= 1U)
+        {
+            return unknown;
+        }
+        const Where w {physical_where(at->first_seq_number - 1U)};
+        if (w.file != path[i - 1U])
+        {
+            return unknown;
+        }
+        line = w.line;
+    }
+    return "";
+}
+
+// Whether line `line` of `text` stands in a conditional group of its own file
+bool in_conditional_group(const std::string& text, unsigned long line, bool cplusplus)
+{
+    std::vector<std::vector<PpDirective>> readings;
+    std::string why;
+    if (!pp_directives(text, cplusplus, readings, why) || readings.empty())
+    {
+        return false;
+    }
+    unsigned long open {0U};
+    for (const PpDirective& d : readings.front())
+    {
+        if (d.line >= line)
+        {
+            break;
+        }
+        if (d.name == "if" || d.name == "ifdef" || d.name == "ifndef")
+        {
+            ++open;
+        }
+        else if (d.name == "endif" && open != 0U)
+        {
+            --open;
+        }
+    }
+    return open != 0U;
+}
+
+// The column as the front end counts it (1-based, in characters) of the text scan's column (1-based, in bytes) of line `line`
+unsigned long character_column(const std::string& text, unsigned long line, unsigned long column)
+{
+    std::size_t start {text.compare(0U, 3U, "\xEF\xBB\xBF") == 0 ? 3U : 0U};
+    for (unsigned long at {1U}; at < line && start < text.size(); ++at)
+    {
+        const std::size_t newline {text.find('\n', start)};
+        start = newline == std::string::npos ? text.size() : newline + 1U;
+    }
+    unsigned long characters {1U};
+    for (std::size_t i {start}; i + 1U < start + column && i < text.size(); ++i)
+    {
+        characters += (static_cast<unsigned char>(text[i]) & 0xC0U) != 0x80U ? 1U : 0U;
+    }
+    return characters;
+}
+
+// Record 0083 item 6, the exemption of the build's check from `config_macro_read`.  An invocation is exempt when all of this holds:
+// its macro is one of the two as <cerastes.h> defines it; it stands in the program's text itself (no parent record) and in a
+// verified file; the text there is `NAME(N)` outside every directive, N one decimal literal; no other macro's invocation spans it
+// (an argument that is expanded before it is substituted has no parent); every macro that its expansion invokes is one the program
+// did not define.  And the build reads the line as cerastes does: neither the line nor an `#include` that leads to its file stands
+// in a group whose condition names __CERASTES__, and no verified file defines or undefines a macro that a build check of the program
+// reads.
+// The text scan reads a file once, so that a place is exempt only when every inclusion of it is.
+struct BuildChecks
+{
+    using Place = std::tuple<std::string, unsigned long, unsigned long, std::string>; // (file, line, column, name)
+    std::set<a_macro_invocation_record_index> records;
+    std::set<Place> places;
+    std::map<Place, std::string> refused; // a check written as one is, with why it is not exempt
+    std::set<std::pair<std::string, unsigned long>>
+        expanded; // (file, line) of every line that a macro's invocation covers
+};
+
+// `unread_by_the_build` of the inclusions of the file of path `full_name` at or below `node`: the first that gives a reason
+std::string unread_in_an_inclusion(a_source_file_ptr node, const std::string& full_name, unsigned long line,
+                                   bool cplusplus)
+{
+    if (node->full_name != nullptr && node->full_name == full_name)
+    {
+        const std::string why {unread_by_the_build(node, line, cplusplus)};
+        if (!why.empty())
+        {
+            return why;
+        }
+    }
+    for (a_source_file_ptr c {node->first_child_file}; c != nullptr; c = c->next)
+    {
+        const std::string why {unread_in_an_inclusion(c, full_name, line, cplusplus)};
+        if (!why.empty())
+        {
+            return why;
+        }
+    }
+    return "";
+}
+
+// Why the check named at `at`, of which no invocation is known to be refused, is not exempt where it is written as a check is, in a
+// conditional group and on a line that no macro's invocation covers: the preprocessor skips the group.  "" otherwise
+std::string skipped_check(const BuildChecks& checks, const std::string& name, const DiagPos& at)
+{
+    if (checks.expanded.count({at.full_name, at.line}) != 0U)
+    {
+        return "";
+    }
+    std::ifstream in(at.full_name, std::ios::binary);
+    const std::string text((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+    const bool cplusplus {il_header.source_language != sl_C};
+    if (!in || !in_conditional_group(text, at.line, cplusplus) ||
+        !written_build_check(text, at.line, character_column(text, at.line, at.col), name, cplusplus))
+    {
+        return "";
+    }
+    // a group that names __CERASTES__ is not one for another platform
+    if (il_header.primary_source_file != nullptr)
+    {
+        const std::string unread {
+            unread_in_an_inclusion(il_header.primary_source_file, at.full_name, at.line, cplusplus)};
+        if (!unread.empty())
+        {
+            return unread;
+        }
+    }
+    return "the line stands in a group that the preprocessor skips here, and a check is accepted only where it is read; the "
+           "line for another platform belongs into a header that is included from that group";
+}
+
+BuildChecks exempt_build_checks()
+{
+    BuildChecks out;
+    Tree tree {il_header.root_macro_invocation_record_block, ""};
+    const a_macro_invocation_record_index count {il_header.num_macro_invocation_records};
+    std::map<a_macro_ptr, bool> checks;
+    std::vector<a_macro_invocation_record_index> candidates;
+    for (a_macro_invocation_record_index i {1}; i < count && tree.problem.empty(); ++i)
+    {
+        a_macro_invocation_record_ptr r {tree.at(i)};
+        if (r == nullptr || r->assoc_macro == nullptr || r->parent_macro_index != NO_PARENT_MACRO_INVOCATION ||
+            r->start.seq == 0U)
+        {
+            continue;
+        }
+        auto it {checks.find(r->assoc_macro)};
+        if (it == checks.end())
+        {
+            it = checks.emplace(r->assoc_macro, is_build_check_macro(r->assoc_macro)).first;
+        }
+        if (it->second && seq_in_verified_file(r->start.seq))
+        {
+            candidates.push_back(i);
+        }
+    }
+    auto before = [](const a_simple_source_position& a, const a_simple_source_position& b)
+    {
+        return std::make_pair(a.seq, a.column) < std::make_pair(b.seq, b.column);
     };
-    collect_name_reads(config_macro_text_reads(), target,
+    for (a_macro_invocation_record_index i {1}; i < count && tree.problem.empty(); ++i)
+    {
+        a_macro_invocation_record_ptr r {tree.at(i)};
+        if (r == nullptr || r->assoc_macro == nullptr || r->start.seq == 0U || !seq_in_verified_file(r->start.seq))
+        {
+            continue;
+        }
+        const Where first {physical_where(r->start.seq)};
+        const Where last {r->end.seq == 0U ? first : physical_where(r->end.seq)};
+        if (first.file == nullptr || first.file->full_name == nullptr)
+        {
+            continue;
+        }
+        for (a_line_number line {first.line}; line <= (last.file == first.file ? last.line : first.line); ++line)
+        {
+            out.expanded.insert({first.file->full_name, line});
+        }
+    }
+    std::vector<a_macro_ptr> used;
+    for (const a_macro_invocation_record_index candidate : candidates)
+    {
+        used.push_back(tree.at(candidate)->assoc_macro);
+    }
+    const std::optional<std::string> change {candidates.empty() ? std::nullopt
+                                                                : own_macro_change(build_check_names(used))};
+    for (const a_macro_invocation_record_index candidate : candidates)
+    {
+        a_macro_invocation_record_ptr c {tree.at(candidate)};
+        const Where w {physical_where(c->start.seq)};
+        if (w.file == nullptr || w.file->full_name == nullptr)
+        {
+            continue;
+        }
+        std::ifstream in(w.file->full_name, std::ios::binary);
+        const std::string text((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+        const std::string name {macro_name_of(c->assoc_macro)};
+        const unsigned long column {static_cast<unsigned long>(c->start.column)};
+        const std::optional<unsigned long> written {
+            written_build_check(text, w.line, column, name, il_header.source_language != sl_C)};
+        if (!in || !written)
+        {
+            continue;
+        }
+        bool alone {true};
+        for (a_macro_invocation_record_index i {1}; alone && i < count && tree.problem.empty(); ++i)
+        {
+            a_macro_invocation_record_ptr r {tree.at(i)};
+            if (r == nullptr || r->assoc_macro == nullptr || i == candidate)
+            {
+                continue;
+            }
+            if (root_of(tree, i) == candidate)
+            {
+                alone = !is_program_defined(r->assoc_macro);
+            }
+            else if (r->start.seq != 0U && r->end.seq != 0U)
+            {
+                alone = !(before(r->start, c->start) && !before(r->end, c->start));
+            }
+        }
+        if (!alone || !tree.problem.empty())
+        {
+            continue;
+        }
+        const BuildChecks::Place place {w.file->full_name, w.line, *written, name};
+        const std::string unread {unread_by_the_build(w.file, w.line, il_header.source_language != sl_C)};
+        if (!unread.empty())
+        {
+            out.refused[place] = unread;
+        }
+        else if (change)
+        {
+            out.refused[place] = "no build's check is accepted in a program that defines or undefines a macro that the "
+                                 "line reads, here " +
+                                 *change + ": a build in which the name is defined otherwise could pass the line";
+        }
+        else
+        {
+            out.records.insert(candidate);
+            out.places.insert(place);
+        }
+    }
+    for (const auto& [place, why] : out.refused)
+    {
+        out.places.erase(place);
+    }
+    return out;
+}
+
+// Sets the exemption on the targets (the records' problems are the pass's own, which reports them)
+void exempt_in(NameReads& target, const BuildChecks& checks)
+{
+    target.build_check = [&checks](const std::string& name, const DiagPos& at)
+    {
+        return checks.places.count({at.full_name, at.line, at.col, name}) != 0U;
+    };
+    target.build_check_refusal = [&checks](const std::string& name, const DiagPos& at)
+    {
+        const auto found {checks.refused.find({at.full_name, at.line, at.col, name})};
+        return found == checks.refused.end() ? skipped_check(checks, name, at) : found->second;
+    };
+    target.build_check_expansion = [&checks](long record)
+    {
+        return checks.records.count(static_cast<a_macro_invocation_record_index>(record)) != 0U;
+    };
+}
+
+} // namespace
+
+bool report_config_macro_reads(const IlEntities& entities)
+{
+    // The written groups' reads are reported here.  What the measured groups (record 0011 (6)) alone refuse is kept for the
+    // driver, so that a program that another rule refuses too keeps that rule's error
+    const size_t before {reported_count()};
+    const BuildChecks checks {exempt_build_checks()};
+    NameReads written {config_macro_targets(false)};
+    exempt_in(written, checks);
+    collect_name_reads(config_macro_text_reads(written), written,
                        [](const DiagPos& at, const std::string& what, const std::string&)
                        {
                            report_at(Diag::config_macro_read, at, {what});
                        });
+    if (reported_count() != before)
+    {
+        return true;
+    }
+    NameReads measured {config_macro_targets(true)};
+    exempt_in(measured, checks);
+    std::vector<ConfigRead> reads {config_macro_text_reads(measured)};
+    for (ConfigRead& r : config_macro_condition_reads())
+    {
+        reads.push_back(std::move(r));
+    }
+    // each error once, in the order in which reported ones are printed
+    std::set<std::tuple<unsigned long, unsigned long, unsigned long, std::string>> kept;
+    std::set<std::pair<std::string, unsigned long>> lines;
+    collect_name_reads(reads, measured,
+                       [&](const DiagPos& at, const std::string& what, const std::string&)
+                       {
+                           if (at.known)
+                           {
+                               lines.insert({at.full_name, at.line});
+                           }
+                           kept.insert({at.seq, at.line, at.col, rendered_error(Diag::config_macro_read, at, {what})});
+                       });
+    for (const ConfigRead& r : config_macro_program_reads(entities))
+    {
+        if (!r.at.known || lines.insert({r.at.full_name, r.at.line}).second)
+        {
+            kept.insert({r.at.seq, r.at.line, r.at.col, rendered_text_error(Diag::config_macro_read, r.at, r.what)});
+        }
+    }
+    for (const auto& error : kept)
+    {
+        verify_config().out.kept_reads += std::get<3>(error);
+        ++verify_config().out.kept_reads_count;
+    }
     return reported_count() != before;
 }
 

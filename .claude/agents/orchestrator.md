@@ -117,6 +117,12 @@ work at once.
   what is already settled, the files it owns, what to read, the plan's rules
   for every agent, and the file its report goes to
   (`build/<session>/<role>-report-<n>.md`, as well as the hand-back).
+- **Processes are stopped only through `stopours.sh`** (copy
+  `internal/pending/cxx-library/s3/tools/stopours.sh` into the session's tools
+  first of all, and name it in every briefing); a background task of the
+  harness by its task id. Never `kill`, `pkill` or `killall`, nor on what
+  `pgrep` or `ps` printed (2026-12-29: an empty id ended the owner's desktop
+  and every session).
 - **Agents' contexts are the largest cost of a session** (measured
   2026-12-28): every call reads the whole context again. Each agent keeps a
   state file. Replace it at about 300,000 tokens with a fresh one that starts

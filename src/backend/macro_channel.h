@@ -25,6 +25,8 @@ namespace cerastes {
 // encoder and only when nothing else was reported (decision 0011 item 4: the last gate before the Viper is written).
 bool report_program_macros_in_protected_files();
 
+struct IlEntities;
+
 // Record 0075 item 10 (l) (question 647): reports `unsupported_expression` for every evaluation of `__has_embed`, `__has_include`
 // or `__has_include_next` that is not a system file's own, read from the macro invocation records, however the operator was
 // formed (a paste, a macro of the program or of the command line, a system macro the program invokes, a macro of the program in
@@ -38,7 +40,7 @@ void report_file_queries_of_the_program(const std::set<std::pair<std::string, un
 // command line or the front end that reaches one, by a name the preprocessor can form, or through an expansion that the program's text starts (read
 // from the macro invocation records), a line once, and returns whether it reported anything.  Verify mode only (the caller checks); called after the
 // encoder and item 4's channel check, only when nothing else was reported.  An inconsistent invocation tree is an internal error (exit status 3).
-bool report_config_macro_reads();
+bool report_config_macro_reads(const IlEntities& entities);
 
 // The reads of `reads` (name_reads) and those that the macro invocation records show, each given to `sink`: a line once, or with
 // `target.every_read` a line once for each name; a read with no position once.

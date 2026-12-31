@@ -636,3 +636,18 @@ From the C++ library row's session 1: [probe with the driver up to the encoder, 
 - **A limit that is put to the owner is a sentence that the next audit is told to refute.** Question 2308's first class was too narrow, and an audit that was asked for anything else would not have shown it.
 - **Give each item a commit of its own from the start.** F4 waited behind F3 for four rounds, and what was finished waited with it.
 - **List every expectation that a change touches by running the whole suites once on a scratch copy before the owner is asked:** 2304's list was read from the code and missed one fixture (2309).
+## From the C++ library row, session 3 (2026-12-30)
+
+- **An allow-list has two sides:** what it lets through and where it looks at all. The rule for template arguments was right after its third draft, and three re-reads more found lists that it never looked at. Write the second side the other way round: everything is judged unless a reason not to is shown.
+- **A fix that a later part leans on lands before that part.** A hole that `main` has too does not block a commit; a program around it that `main` refuses and the later part accepts does. Ask an auditor for both.
+- **A comparison that finds nothing is worth its distinct texts:** two runs of the front-end comparison read one usage message 296 times. The tools print the number of distinct texts now.
+- **When the code changes, stop the proof that runs on the old one** and tell the agents that test it: the run on the final build is the only one that counts.
+- **Static stages, proofs and test lists run side by side** (`internal/pending/cxx-library/s3/tools/static.sh`: 15 stages); only builds and the stages that rebuild `build/` stand alone.
+- **Stop only through a guarded tool** (`stopours.sh` beside it; the accident of 2026-12-29: `internal/status.md`).
+
+## From the C++ library row, session 4 (2026-12-30)
+
+- **A check that stands in the user's program is attacked from the build's side too:** the first audit asked what the exemption lets a program read; the two that found something asked in which build the line passes although it should not.
+- **A measurement sees the branches of its own machine only.** 1,794 names tried on Linux missed the one switch that works on macOS alone; a list of every name that the headers' `#if` lines test, read by hand against the result, took a minute and showed it.
+- **A name that the library defines itself on another platform** refuses every ordinary build there: look for the `#define` of each name before it goes on a list.
+- **An orchestrator's sentence in a briefing is no rule text:** "one line for each library under `#ifdef __linux__` stays accepted" contradicted the record; the agent that wrote the test asked, which was right.

@@ -19,6 +19,8 @@
   (the default of item 2, items 5 and 8) in session 2; S (item 7) in session 3; C (item 3) and B (item 6) in session
   4. **Until a part's commit, the older records are what cerastes does.** In particular Linux reads libc++ by default
   until session 2, and record 0020's refusal of a library class's size stands until session 3.
+  **Built whole** (2026-12-30): T and P, W, S, C (`86e5dd1317`), B (`eda9284d4d`). Session 4's text, filed before its code: item 3's paragraph on what the answer shows (2163) and
+  item 6 from "As session 4 builds it" (2164). Left of the row: session 5, which this record does not hold (2040, 2154).
 - **Amends,** each with the commit of its part: 0011 items 2 and 3 (items 1 to 3 here), item 4 (item 8 here), item 9
   (item 5 here) and item 4's "Not on the list, on purpose" (item 10 here); 0046 items 2 to 4 (item 4 here); 0020, "Amendment (2026-12-26 ...)", item 6 (ended by item 7 here);
   0084 C1's "one excuse by position" (item 7 here); 0001, 0030 item 3, 0031 item 3, 0053 item 1 (item 8 here). No
@@ -79,6 +81,23 @@ and a success line that names it.
    table:** `--compiler=` chooses a row by asking. A library that no check of items 4 and 7 ever ran on is refused.
    *Stated:* the compiler is asked without the build's own options and in cerastes's environment; what a build adds
    (`-stdlib=`, `--gcc-install-dir=`, `-isystem`, `-I`, `CPLUS_INCLUDE_PATH`) is not seen.
+   *(2163, Audit C)* **What the answer itself shows is read.** (a) *A switch of the library:* the answer's macros are those of the
+   compiler with its own configuration (a clang configuration file, a wrapper, `CCC_OVERRIDE_OPTIONS`), so a switch that it sets is
+   there: an answer that defines a name of item 6's closed list which is undefined by default, or gives a name of that list
+   that the library always defines another value than its default, is refused. The driver holds the list once, and from
+   part B on a self-test compares it with the one of `<cerastes.h>`. Not in the list, because every ordinary answer holds them: `_GLIBCXX_ASSERTIONS`
+   (the question has no `-O`) and libc++'s hardening mode. (b) *A framework directory* holds headers that
+   a program or the library includes by a plain name (`<tbb/tbb.h>` is looked for in `tbb.framework/Headers`, and libstdc++ 16's
+   `c++config.h` asks for it), so on Linux an answer that lists one is refused, wherever it stands. On macOS, whose compiler always lists
+   its own last, one is left out of the comparison only behind the last C directory, and only where the line with those words is an
+   absolute path that names nothing (a plain directory can have such a name); any other is refused. (c) An entry of the
+   answer, or a C directory of cerastes, that does not exist is refused, never compared. (d) A version macro that is
+   defined twice is refused. The program runs in cerastes's environment but for the language of its messages.
+   *Stated:* the answer shows a switch as it stands behind `<version>`: a configuration that sets one, includes a header and takes it
+   back, or that sets it only under `-O`, is not seen. Any other macro or option of the configuration is not compared; the list of
+   switches is completed by 2136's measurement. A GCC that has an `include-fixed` directory lists it among its C directories and is
+   refused. The option has not been run on macOS; there, by reading, a framework directory that a configuration adds behind the last C
+   directory is left out with the compiler's own, and a header in it goes unseen.
 4. **The search order does not change; vlibc changes so that every route ends in the shim and adds nothing.**
    (a) *(2131, 2139)* The shim directory gets `cstdlib` with exactly these directive lines:
 
@@ -200,7 +219,8 @@ and a success line that names it.
    part B's self-test runs each one. Known beside the names above: libc++'s `_LIBCPP_ABI_BOUNDED_ITERATORS`,
    `..._IN_STRING`, `..._IN_VECTOR`, `..._IN_STD_ARRAY`, `_LIBCPP_ABI_BOUNDED_UNIQUE_PTR` and
    `_LIBCPP_ABI_OPTIMIZED_FUNCTION`, each of which changes a size while `_LIBCPP_ABI_VERSION` stays 1. *Stated limits:* a
-   name tested by its spelling passes when the build defines it as itself or undefines it before the line; the line names
+   name tested by its spelling passes when the build defines it as itself or undefines it before the line, and any tested name when the
+   build defines it as a name that the program declares (`-D_GLIBCXX_USE_CXX11_ABI=abi` beside `constexpr int abi = 1;`); the line names
    the major version only. Under another library the version macro is no name and the file does not compile; under
    another version or with a switch the assertion fails (so does a library configured with the old ABI as its default:
    stated); before any library header it does not compile. In cerastes those are the front end's own errors. **Exempt
@@ -209,6 +229,37 @@ and a success line that names it.
    decimal literal. Every other read of the two names (without arguments, in `#if`, `#ifdef`, in a replacement list, as
    another macro's argument, stringized, pasted) stays refused; so does `#define static_assert(c, m) int v = (c)` before
    the line. Opt-in (2103).
+   *As session 4 builds it:* the spelling that is tested is that of `name()`, so that a build that defines the name as a function-like
+   macro (`-D'_GLIBCXX_DEBUG()'` turns debug mode on) is seen; the comparison is `::__builtin_strcmp`, from the global scope, so that a
+   function of that name in a namespace around the line is not called in its place. "Outside every other macro's invocation" includes
+   the macros below it: an expansion in which a macro of the program takes part is not exempt. A line in a group that the preprocessor
+   skips is refused (nothing is expanded there, so nothing shows what stands around it); a program for two
+   platforms puts the other platform's line into a header that it includes from that group. *(Audit B)* Not exempt either, because the line could then pass in a build that it is there to stop:
+   (i) a line in a group of which a condition names `__CERASTES__`, or in a file that is included from such a group, at any depth (a compiler
+   of the build may not read it); (ii) every such line of a program whose verified files hold, in a skipped group too, a `#define`, an
+   `#undef`, or a `#pragma push_macro` or `pop_macro`, of a name that the line's expansion reads: a name that it tests, `static_assert`,
+   `__builtin_strcmp`, the check's macro and its helpers. A `#define` with the value that the name has already changes nothing for cerastes and
+   no other rule refuses it, but it hides the build's own value. A header without a guard that is included twice, once from such a group, is
+   refused for both: a place in the text does not tell the two apart. *The list, measured (2136):* 1,794 names that the headers of libstdc++ 16 and 15 and libc++ 21 test, each set on
+   the command line; where the preprocessed text of a header changed, against the 13,000 values of item 7, 47 mangled names and the
+   layouts that g++ and clang print. On it is what the library offers a build as a switch of its ABI, whether or not a measured value
+   moves: beside the names above `_GLIBCXX_USE_POSIX_SEMAPHORE` (libstdc++ 15: `std::binary_semaphore` of 32 bytes for 4; its header
+   says that it alters the ABI), and of libc++ every `_LIBCPP_ABI_*` that changes a header's text when a build sets it, and
+   `_LIBCPP_DEPRECATED_ABI_DISABLE_PAIR_TRIVIAL_COPY_CTOR`: 5 names and 28, one of them read in the header and not measured
+   (`_LIBCPP_ABI_NO_RANDOM_DEVICE_COMPATIBILITY_LAYOUT`: on macOS alone `std::random_device` has 1 byte for 4 with it). On
+   FreeBSD libc++ sets the `_LIBCPP_DEPRECATED_` name itself, so the line refuses every build there. *Left out:* `_LIBCPP_ABI_ALTERNATE_STRING_LAYOUT`, which
+   libc++ sets itself on Apple's 64-bit Arm, so that the line and `--compiler=` would refuse every ordinary build there (no size
+   changes with it, `std::string().max_size()` does, which no accepted program can read today: `internal/notes/m5.md`); names that are no switch (what the library computes from the platform and defines
+   for itself, `_GLIBCXX_NOTHROW` and its kin); `_LIBCPP_HARDENING_MODE`, `_GLIBCXX_ASSERTIONS` and the options that add or remove
+   declarations (`_LIBCPP_REMOVE_TRANSITIVE_INCLUDES`, `_LIBCPP_ENABLE_*`), with which no measured size or value changed: a class or a name is
+   there or not, and `std::hash`'s empty base has another name. *No line sees* a compiler's option
+   that has no macro (`-fpack-struct`, `-fshort-enums`: they change sizes). The names of libc++ on macOS, 20 and 22 are not measured.
+   The driver's list for `--compiler=` (item 3, 2163) and this one are compared by the driver's self-test. *Stated:* a clang
+   build of a program that brings an own `__builtin_strcmp`, a reserved name, into the global scope by a using-declaration or an inline
+   namespace runs that function. A line that a build leaves out for another reason (a macro of the program's that is set for cerastes
+   alone) checks nothing there. Neither does cerastes judge what it does not read: an `#undef` in a header that is included under `#ifndef __CERASTES__`
+   disarms the line in the build, and the number in the header of the other platform is checked where that header is read. In a template that nothing instantiates no compiler evaluates the line: cerastes refuses templates
+   today, and the session that accepts them must not exempt a line inside one (`internal/notes/m5.md`).
 7. **The refusal of a library class's size ends** (0020, amendment of 2026-12-26, item 6). A size, an alignment, a
    type's width, an enumerator or a macro that comes from the library is the value *of the library that the success line
    names*. What supports it:
@@ -257,6 +308,44 @@ and a success line that names it.
      another type in a g++ build; Audit P, F7);
    - a macro that a compiler's features decide (group F's compiler part: `__cpp_lib_modules`,
      `__cpp_lib_is_layout_compatible`, `__cpp_lib_is_pointer_interconvertible` today; M8).
+   *(Completed before its code, session 3, 2026-12-29; read by the advisor, whose corrections are in it.)*
+   (a) **What is accepted from now on:** `sizeof` and `alignof` whose operand is a *type*: a class of the C++ library by (c), or a reference to one, by its name or through an alias (not a `decltype(e)` that the program wrote, whose type the library's overloads pick; one in the library's own text is not refused by this item, though 0084 C7 still refuses the operand where it reads it: `std::ranges::iterator_t<std::string>`), in code, in an annotation, in an array's bound, as a
+   `case` label, an enumerator's value (of an enumeration without a fixed type) or a `constexpr` variable's initializer. A template argument list that the program writes in it, or in an alias of its own on the way, is judged as written by record 0084 C9: without that clause
+   `sizeof(std::pair<short, std::conditional_t<noexcept(abs(k)), int, char>>)` verified as 4 and is 8 for both compilers. The value is the front end's over the chosen row, for a build in `-std=c++20` with the target's default options (0011 item 4).
+   (b) **What stays refused, each by its own rule:** an operand whose *expression* has a library class as its type, a cast, `T(e)` and `T{e}` to one among them (0084 C7: `sizeof(*p)`, `sizeof(std::string("a"))`); an object, a parameter or a
+   member of a library class (M7), so also `sizeof` of a program's class that holds one; an array of them (0063 item 14); a template instance with a non-type template argument, a default one too (`std::array<int, 3>`, `std::span<int>`: 0024 item 6);
+   a call under `sizeof` (0020 item 5) and in a bound (0084 C4); in a bound, a `sizeof` of one nested in an expression operand (C4's reader; refused although right); `noexcept` of a library call (0084 C6); an enumerator that no verified
+   file declares (0084 C1, 2033). **`reject_library_size` stays for four operands:** a class that (f) names, the program's own `decltype(e)` or `typeof` over a library class (`alignof` of one through a reference: the front end drops the word, so there every `alignof` of the class is refused in a program that has such a `decltype`), and two that no row of the check stands behind: `__datasizeof` of a library class (g++ has no such operator), and `sizeof` or `alignof` of a class of another system
+   file, or of the program, that holds one as a member or a base (the second leans on M7's refusal otherwise, and would open in silence with M7).
+   (c) **Whose a class is.** `library_class_in` stays, for 0084's C4, C6 and C7, and goes by the file as well as by the namespace: a class is the library's when it is declared in `std` or inside it, **or in a file under the chosen row's own
+   directories** (`of_cxx_library`, item 5's list). By the namespace alone `std::vector<int>::iterator` was the library's over libc++ (`std::__1::__wrap_iter`) and not over libstdc++ (`__gnu_cxx::__normal_iterator`). The position asked is the class's
+   definition, or, where it has none, its first declaration; of an instance, that of its template or partial specialization, never the place that made it; a declaration that the program adds does not move it. This refuses more, never less.
+   (d) **The check** (`scripts/stdlib_values.py`, in `check.sh`'s static stage, over every row of the table that has a compiler of its library on the machine). Its rows are a list kept in the repository: `sizeof`, `alignof`, a value, a type equality
+   (`std::is_same`), an enumeration's size and its enumerators' values. The list holds session 1's 948 rows and, for every name that the library's own module export list gives (libstdc++'s `bits/std.cc`, libc++'s `std/*.inc`), what can be
+   asked of it: of a class that is no template its size and alignment, of a template the same over one or two ordinary argument lists and over a structure of alignment 1, 4, 8 and 16, of an alias of a scalar type which fundamental type it is,
+   of an enumeration its size, signedness and enumerators; and every library class whose definition has `alignas`, an `aligned`, `packed` or `mode` attribute, `[[no_unique_address]]` or a bit-field. A class that the front end alone lays out wrongly ((f)) is no row: only its must-fail test holds it, so nothing turns red when the front end is mended. Measured on x86-64 Linux alone, for libstdc++ 16 and 15 and libc++ 21: macOS's libc++, libstdc++ 14 and libc++ 20 and 22 (CI's other profiles) have not been read. The compilers print the values in
+   `-std=c++20`, each with `-O0` and `-O2`; g++, clang and the front end (by the driver's own command line for the row) then read every printed line as a static assertion. *Which pairs are vouched:* libstdc++ *N* by g++-*N* and by clang, libc++ by clang
+   alone (a g++ build over libc++: stated); a row that one compiler alone compiles is listed with it. **Red:** a row that g++ and clang print differently over one library (no value of the front end's can then be right for both); a row on which the
+   front end's verdict differs from a compiler's; a row that no longer compiles where it did. A row may be listed as known only as this item says above (a library *call* that the front end folds, by its text and its bug's
+   number); a row over which g++ and clang differ only with a must-fail test in which cerastes refuses it.
+   (e) **What supports a name that is not on the list:** nothing but that the front end reads the library's headers as the compilers do: the macros it predefines, the builtins and traits it answers, the constants it folds in the library's own text, the
+   specialization and overload it picks there, and the ABI's layout. So also for a template over a type of the program beyond (d)'s structures, and for the library after a `#define` of one of its switches in the program's text (session 4, 2136). The
+   check is a sample, wide but not complete.
+   (f) **A library class whose layout leans on reused tail padding in an uncertain way is refused** (Audit S, Fable, its re-read, and the wide sweep that followed; each program below verified in a build of this session and has another size in a compiler's, and `main` refused it). Four things were shown. *One:* whether what follows a base or a `[[no_unique_address]]` member may
+   stand in its tail padding depends on whether its class is a "POD for the purpose of layout", and g++ and clang do not agree on that word (`sizeof(std::ranges::in_found_result<std::ranges::in_found_result<int*>>)` is 16 for g++ and 24 for clang over one libstdc++). *Two:* the front end itself is wrong where such a member's
+   class ends in a bit-field (`in_out_result<char, std::formatter<int>>`: 20 for it, 16 for all three compilers). *Three:* a library class can take the size of a type that does not stand in it (`std::list`'s node holds `unsigned char[sizeof(T)]`).
+   *Four:* two subobjects of one empty type must have two addresses, and the front end does not look into a union for this: `std::optional<std::optional<char>>` over libc++ is 3 for it and 4 for clang++ (`struct S {}; struct In : S { char x; }; struct St { union { In v; char n; }; bool b; }; struct P : St, S {};`: 2, and 3 for all compilers).
+   So every class is asked that `sizeof` or `alignof` of a library class can lean on: **the class itself, its bases, its members' classes and arrays' elements, the type arguments of every instance on the way, behind pointers and references too, and the classes around it,** at any depth; one that is not complete is passed by
+   where it is reached by an argument alone, because no size of it was taken. For each such class: **a `[[no_unique_address]]` member's class is empty or has no tail padding, and the front end gives it no more than its size; a base is empty, or has no tail padding, or is certainly a POD for layout or certainly none, and the front end's own size of it as a base is the one that this reading gives** (it takes some classes for a POD that are none)**; and the empty parts of the class stand where all compilers put them.**
+   Refused too (re-read RS2): a virtual base in which a `[[no_unique_address]]` member stands at any depth (24 for the front end, 16 for all compilers), and a `[[no_unique_address]]` member declared behind a bit-field of its class (g++ 4, clang++ 8; one inside an anonymous union or structure does not count, there all readers agree).
+   *The empty parts* are the empty classes among its bases, members and arrays' elements, at any depth and through unions, one with an `alignas` too. Refused is a class in which two of one type that are not alternatives of one union stand at one place; one of which a part ends past the class; one with a base of which a part stands behind the end of its data;
+   and one with two parts of one type anywhere, an empty base or `[[no_unique_address]]` member that the ABI moved off offset 0, and a bit-field (over libstdc++ an explicit alignment too, which g++ and clang++ treat differently there). *Empty:* every data member a `[[no_unique_address]]` one and empty
+   itself, every base empty, no virtual function or base, size 1. *No tail padding:* the end of its data (a bit-field: its last bit) is its size, a base or `[[no_unique_address]]` member in it taken with the smallest data size that a reading gives. *Certainly none:* a base class, a virtual function, a constructor that is user-provided, a destructor
+   that is user-provided, the only one that the class declares and has no `requires`, a non-public data member with a name, or an ordinary member whose class is certainly none. *Certainly one:* an aggregate without any of these, without a declared special member, a default member initializer, a reference member, an unnamed bit-field that is not public, an explicit alignment, or a
+   `[[no_unique_address]]` member at any depth, whose members' classes are certainly ones; a lambda's type is neither. Everything else is refused, `unsupported_expression`, "a class of the library whose layout GCC, Clang and the front end may compute differently". No tail padding of a `[[no_unique_address]]` member is ever leaned on.
+   The rule asks the class, not a list, so one that no row names is judged too, and it is asked in C++ of a class of any file that is not verified, a third-party header's or the system's, whose layout the front end computes with the same faults; no test had one that falls.
+   *Measured:* every exported class of the libraries in 40 wrappers and nested in them: 486 types over libstdc++ 16, 476 over 15 and 248 over libc++ 21 on which some reader differs, and all are refused; of the generators' random classes (the builder's, and the auditor's with 61,452) none that is accepted differs once the refusals of RS2 are in, as long as no attribute stands in them; the auditor's dump of every nameable class of a wide program (3,260 over libstdc++ 16, 4,430 over libc++) has one that differs, and it is refused. The everyday classes (strings, containers, `pair`, `tuple`, `optional`, `variant`, `function`, smart pointers, `chrono`) are accepted.
+   *The price:* over libc++ `std::optional` around another `optional`, a `variant`, or a pair or tuple that holds an `optional`, though most of these sizes agree because padding hides the fault; over libstdc++ a `tuple` of two empty classes (`std::tuple<std::less<int>, std::greater<int>>`). So too, though its own size is certain, a class that only names such a type (`std::vector<R>`, `std::unique_ptr<R>`), where the program makes R complete elsewhere; alone it is accepted, since nothing took R's size. Mending the front end (a fork session: a member whose class ends in a bit-field, an empty base behind a union) ends most of it; g++ against clang++ stays. **M7 owes the same rule** to a program's own classes and to objects of the library's; for a program's own class it is simpler and safer to refuse virtual bases, `[[no_unique_address]]` members of class type, packed classes, a bit-field wider than its type and a base that holds only an array of length 0 at the declaration (of 10,494 random classes with attributes 61 were accepted here and differ), and to leave this walk to the library's.
 8. **Texts that become false are corrected with the switch:** `config_macros.cpp`'s "cerastes reads libc++, and a build
    may read libstdc++" (group C: the macro names the C++ library, and the program would read another under another
    library), group H's sentence on libstdc++, 0011 item 4's "the SDK, libc++", and 0030, 0031 item 3, 0053 item 1, 0001.

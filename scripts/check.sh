@@ -2,10 +2,10 @@
 # Part of cerastes, under the Apache License v2.0 with LLVM Exceptions.
 # SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 #
-# Build, lint and test everything.  Must be green at the end of every session.
+# Build, lint and test everything.  Must be green before code reaches main.
 # Requires a prior scripts/bootstrap.sh.
 #
-# CERASTES_CHECK_BASE unset or empty (the default, and what every session ends with): the full
+# CERASTES_CHECK_BASE unset or empty (the default): the full
 # check.  CI's pull requests and pushes set it to the commit they are compared with (decision 0016
 # item 14): the PR tier, in which both test runs below make Silicon runs only for the tests changed
 # since that commit, the doc examples and a fixed sample; the nightly CI run is the full check.
@@ -138,6 +138,8 @@ if runs lint; then
   python3 -m py_compile scripts/*.py
   # every tracked path, the submodules' too, can be checked out on Windows and on a case-insensitive file system (decision 0068 item 3)
   python3 scripts/check_paths.py
+  # the measured part of record 0011's closed list is what the script writes from the committed measurement
+  python3 scripts/config_macros_table.py --check
   python3 scripts/run_tests.py --check-headers
   python3 scripts/check_doc_examples.py
   # the contracts vlibc's headers trust are the committed list (decision 0046 item 8): a pin move that changes one
@@ -162,6 +164,8 @@ if runs "edg configuration"; then
   python3 scripts/shim_fingerprint.py --all
   # the macros behind every standard header of every C++ library are the ones its build defines (decision 0083 item 8)
   python3 scripts/stdlib_macros.py
+  # the sizes, values and types of every C++ library are the ones its compilers give (decision 0083 item 7)
+  python3 scripts/stdlib_values.py
 fi
 
 step "harness self-test"

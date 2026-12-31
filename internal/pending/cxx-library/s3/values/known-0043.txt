@@ -1,0 +1,34 @@
+value std::basic_string_view<wchar_t>(w_hi).compare(std::basic_string_view<wchar_t>(w_lo))
+value std::basic_string_view<wchar_t>(w_hi) < std::basic_string_view<wchar_t>(w_lo)
+value (std::basic_string_view<wchar_t>(w_hi) <=> std::basic_string_view<wchar_t>(w_lo)) < 0
+value std::char_traits<wchar_t>::compare(w_hi, w_lo, 1)
+value std::basic_string<wchar_t>(w_hi).compare(w_lo)
+value std::basic_string_view<wchar_t>(w_lo).compare(std::basic_string_view<wchar_t>(w_hi))
+value std::basic_string_view<wchar_t>(w_lo) < std::basic_string_view<wchar_t>(w_hi)
+value (std::basic_string_view<wchar_t>(w_lo) <=> std::basic_string_view<wchar_t>(w_hi)) < 0
+value std::char_traits<wchar_t>::compare(w_lo, w_hi, 1)
+value std::basic_string<wchar_t>(w_lo).compare(w_hi)
+value std::basic_string_view<wchar_t>(w_ff).compare(std::basic_string_view<wchar_t>(w_lo))
+value std::basic_string_view<wchar_t>(w_ff) < std::basic_string_view<wchar_t>(w_lo)
+value (std::basic_string_view<wchar_t>(w_ff) <=> std::basic_string_view<wchar_t>(w_lo)) < 0
+value std::char_traits<wchar_t>::compare(w_ff, w_lo, 1)
+value std::basic_string<wchar_t>(w_ff).compare(w_lo)
+value std::basic_string_view<wchar_t>(w_lo).compare(std::basic_string_view<wchar_t>(w_ff))
+value std::basic_string_view<wchar_t>(w_lo) < std::basic_string_view<wchar_t>(w_ff)
+value (std::basic_string_view<wchar_t>(w_lo) <=> std::basic_string_view<wchar_t>(w_ff)) < 0
+value std::char_traits<wchar_t>::compare(w_lo, w_ff, 1)
+value std::basic_string<wchar_t>(w_lo).compare(w_ff)
+value std::basic_string_view<wchar_t>(w_hi).compare(std::basic_string_view<wchar_t>(w_mx))
+value std::basic_string_view<wchar_t>(w_hi) < std::basic_string_view<wchar_t>(w_mx)
+value (std::basic_string_view<wchar_t>(w_hi) <=> std::basic_string_view<wchar_t>(w_mx)) < 0
+value std::char_traits<wchar_t>::compare(w_hi, w_mx, 1)
+value std::basic_string<wchar_t>(w_hi).compare(w_mx)
+value std::basic_string_view<wchar_t>(w_mx).compare(std::basic_string_view<wchar_t>(w_hi))
+value std::basic_string_view<wchar_t>(w_mx) < std::basic_string_view<wchar_t>(w_hi)
+value (std::basic_string_view<wchar_t>(w_mx) <=> std::basic_string_view<wchar_t>(w_hi)) < 0
+value std::char_traits<wchar_t>::compare(w_mx, w_hi, 1)
+value std::basic_string<wchar_t>(w_mx).compare(w_hi)
+value std::char_traits<wchar_t>::compare(w_ab, w_ah, 2)
+value std::char_traits<wchar_t>::compare(w_ah, w_ab, 2)
+value std::basic_string_view<wchar_t>(w_ah).compare(std::basic_string_view<wchar_t>(w_ab))
+value std::basic_string_view<wchar_t>(w_ab).compare(std::basic_string_view<wchar_t>(w_ah))

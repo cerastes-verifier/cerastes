@@ -1,0 +1,5 @@
+The generators of scripts/stdlib_values.txt (C++ library row, session 3): il-analyst-A's *.py and group.py of test-mutator-T. No rows or pickles here.
+Order: cands.py, phase1.py <lib>, phase2, phase3, extra_attr, pstruct, mkrows, compare, trim (writes rows.txt); libs s16, s15, libcxx.
+Then `group.py <that directory> <out>`: it reads rows.txt, known-0043.txt and ../test-mutator-T/hdr-times.txt (made by hdr.sh over headers.txt).
+The scripts hold absolute paths of that session's worktree (W): change them first. compare.py needs the front end's words (cerastes --cerastes_print_edg_command).
+The six std::__arm_array_cookie rows are deleted by hand after group.py (the front end refuses the class's text); keep them out.

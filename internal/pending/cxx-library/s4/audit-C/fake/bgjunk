@@ -1,0 +1,2 @@
+#!/bin/sh
+cat /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-C/ans/g16.out; cat /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-C/ans/g16.err >&2; (sleep 2.71828; echo '#define _LIBCPP_VERSION 210108') & exit 0

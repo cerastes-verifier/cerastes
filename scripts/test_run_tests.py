@@ -17573,6 +17573,115 @@ class StdlibHeaderTests(unittest.TestCase):
                           rt.library_canary_text(library, "15"))
 
 
+def compiler_header(*options, outcome="verified", rest=()):
+    return "\n".join([f"// expect: {outcome}", f"// verify-options: {' '.join(options)}", *rest]) + "\n"
+
+
+class CompilerHeaderTests(unittest.TestCase):
+    """`// verify-options: --compiler=<name>` in a test's header."""
+
+    def test_the_driver_gets_the_path_of_the_fixture(self):
+        for name, library in (("gxx_like", "libstdc++"), ("clangxx_libcxx_like", "libc++")):
+            with self.subTest(name):
+                exp = rt.parse_header(compiler_header(f"--compiler={name}"), ".cpp")
+                self.assertEqual((exp.verify_options, rt.compiler_fixture(exp), rt.tied_library(exp), exp.modes),
+                                 ([f"--compiler={rt.COMPILER_FIXTURE_DIR / name}"], name, library, ["c++20"]))
+                self.assertEqual(rt.tie_name(exp), f"--compiler={name}, which answers {library}")
+        both = rt.parse_header(compiler_header("--strict-init", "--stdlib=libstdc++", "--compiler=clangxx_libcxx_like"), ".cpp")
+        self.assertEqual((rt.tied_library(both), rt.tie_name(both)), ("libstdc++", "--stdlib=libstdc++"))
+        self.assertIsNone(rt.compiler_fixture(rt.parse_header("// expect: verified\n", ".cpp")))
+
+    def test_no_path_and_no_compiler_of_the_host(self):
+        for name in ("", "g++", "g++-16", "clang++", "/usr/bin/g++", "./gxx_like", "../compiler_fixture/gxx_like",
+                     str(rt.COMPILER_FIXTURE_DIR / "gxx_like"), "gxx_like/", "_answer.py", "absent", "wrong_sleeps"):
+            with self.subTest(name), self.assertRaisesRegex(rt.HeaderError, "never a path or a compiler of the host"):
+                rt.parse_header(compiler_header(f"--compiler={name}"), ".cpp")
+        with self.assertRaisesRegex(rt.HeaderError, "does not allow"):
+            rt.parse_header(compiler_header("--compiler"), ".cpp")
+
+    def test_one_compiler_and_a_test_that_runs_in_cxx_alone(self):
+        with self.assertRaisesRegex(rt.HeaderError, "names two compilers"):
+            rt.parse_header(compiler_header("--compiler=gxx_like", "--compiler=clangxx_libcxx_like"), ".cpp")
+        for suffix, mode in ((".c", []), (".c", ["// mode: c23, c++20"]), (".cpp", ["// mode: c23"])):
+            with self.subTest((suffix, mode)), self.assertRaisesRegex(rt.HeaderError, "must run in c\\+\\+20 only"):
+                rt.parse_header(compiler_header("--compiler=gxx_like", rest=mode), suffix)
+
+    def test_the_tie_skips_and_leaves_the_second_pass(self):
+        exp = rt.parse_header(compiler_header("--compiler=gxx_like"), ".cpp")
+        self.assertIsNone(rt.unavailable_library(exp, {"CERASTES_CXX_LIBRARIES": "libstdc++ libc++"}))
+        self.assertEqual(rt.unavailable_library(exp, {"CERASTES_CXX_LIBRARIES": "libc++"}), "libstdc++")
+        self.assertIn("tied to --compiler=gxx_like, which answers libstdc++, which is not installed here",
+                      rt.library_skip_reason("libstdc++", {"CERASTES_CXX_LIBRARIES": "libc++"}, rt.tie_name(exp)))
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "t.cpp"
+            path.write_text("#include <string_view>\n")
+            self.assertFalse(rt.in_second_pass(path, exp))
+            self.assertTrue(rt.in_second_pass(path, rt.parse_header("// expect: verified\n", ".cpp")))
+
+    def test_every_listed_fixture_is_an_executable_of_the_directory(self):
+        for name in rt.COMPILER_FIXTURE_LIBRARIES:
+            with self.subTest(name):
+                self.assertTrue(os.access(rt.COMPILER_FIXTURE_DIR / name, os.X_OK))
+
+def refused_header(*lines, expect="driver-refused no such thing"):
+    return "\n".join([f"// expect: {expect}", *(lines or ["// verify-options: --strict-init"])]) + "\n"
+
+
+class DriverRefusedTests(unittest.TestCase):
+    """`// expect: driver-refused <substring>`: the driver refuses the command line."""
+
+    def test_the_header(self):
+        exp = rt.parse_header(refused_header(), ".cpp")
+        self.assertEqual((exp.kind, exp.refused, exp.modes), ("driver-refused", "no such thing", ["c++20"]))
+        self.assertTrue(rt.expects_failure(exp))
+        self.assertTrue(rt.is_verify_test(Path("t.cpp"), exp))
+        self.assertFalse(rt.vpr_expected(exp))
+
+    def test_what_is_refused(self):
+        for why, lines, expect, suffix, message in (
+                ("no options", ["// mode: c++20"], None, ".cpp", "needs a `// verify-options:` line"),
+                ("native-ok", ["// expect: native-ok", "// verify-options: --strict-init"], None, ".cpp", "only outcome line"),
+                ("twice", ["// expect: driver-refused more", "// verify-options: --strict-init"], None, ".cpp",
+                 "more than one refusal line"),
+                ("with an outcome", ["// expect: verified", "// verify-options: --strict-init"], None, ".cpp", "mix"),
+                ("a warning", ["// expect: frontend-warning x @ L3", "// verify-options: --strict-init"], None, ".cpp", "mix"),
+                ("vpr", ["// verify-options: --strict-init"], None, ".vpr", "does not apply to .vpr"),
+                ("no substring", ["// verify-options: --strict-init"], "driver-refused", ".cpp", "cannot parse")):
+            with self.subTest(why), self.assertRaisesRegex(rt.HeaderError, message):
+                rt.parse_header(refused_header(*lines, **({} if expect is None else {"expect": expect})), suffix)
+
+    def test_the_verdict(self):
+        exp = rt.parse_header(refused_header(), ".cpp")
+        line = "cerastes: error: there is no such thing here (decision 0083 item 3)\n"
+
+        def problems(code, out="", err=line):
+            return rt.evaluate_verify(rt.ToolRun(code, out, err), exp, None, "t.cpp")
+
+        self.assertEqual(problems(2), [])
+        for why, run in (("verified", problems(0)), ("errors", problems(1)), ("a tool failure", problems(3)),
+                         ("stdout", problems(2, out="x\n")), ("no line", problems(2, err="")),
+                         ("two lines", problems(2, err=line + line)),
+                         ("another line", problems(2, err="x: error: no such thing\n")),
+                         ("a front end's rejection", problems(2, err='"t.cpp", line 1: error #1: no such thing\n')),
+                         ("another refusal", problems(2, err="cerastes: error: something else\n")),
+                         ("a crash", problems(-11)),
+                         ("a timeout", rt.evaluate_verify(rt.ToolRun(None, error="timed out"), exp, None, "t.cpp"))):
+            with self.subTest(why):
+                self.assertNotEqual(run, [])
+
+    def test_the_harness_runs_the_driver_for_it(self):
+        exp = rt.parse_header(refused_header(), ".cpp")
+        path = rt.ROOT / "tests" / "scalar" / "negative" / "t.cpp"
+        self.assertIn("CERASTES_VERIFY", rt.required_env({path: exp}))
+        self.assertTrue(rt.needs_edg_tools({path: exp}))
+        refusal = rt.ToolRun(2, "", "cerastes: error: no such thing (decision 0083 item 3)\n")
+        for run, problems in ((refusal, False), (rt.ToolRun(0, "t.cpp: verified (x)\n", ""), True)):
+            with self.subTest(run.returncode), mock.patch.object(rt, "run_tool", return_value=run) as tool:
+                outcomes = rt.run_one(path, exp, {"CERASTES_VERIFY": "cerastes"}, rt.RunOptions())
+                self.assertEqual([bool(o.problems) for o in outcomes], [problems])
+                self.assertIn("--strict-init", tool.call_args.args[0])
+
+
 class StdlibSelectionTests(unittest.TestCase):
     """Which tests the second pass runs: a C++ run, an `#include <name>` without `.h` in the file's own text, no tie."""
 
@@ -21193,8 +21302,8 @@ class SystemFixtureTests(unittest.TestCase):
     so that tests/memory and tests/scalar hold system headers of the shapes the rule refuses or keeps.  The directory holds
     exactly the listed headers, and each is included by a test of its area: tests/scalar for `sysfix_own_condition*.h`,
     `sysfix_stdint_*.h`, `sysfix_nonascii_*.h` and `sysfix_raw_*.h` (record 0011 item 4, rules (c), (d), (f) and (i), are
-    scalar rules) and for `sysfix_computed.h`, `sysfix_generic.h` and `sysfix_pop_macro.h` (record 0084 C1 and C6,
-    question 2014), tests/memory for the others.  Each case has a twin
+    scalar rules) and for `sysfix_computed.h`, `sysfix_generic.h`, `sysfix_pop_macro.h` and `sysfix_template_namespaces.h`
+    (record 0084 C1, C6 and C9, question 2014), tests/memory for the others.  Each case has a twin
     that differs in one thing: the same program without the option, or a program whose file query the program does or does not steer."""
 
     HOOK = SYSTEM_FIXTURE_HOOK
@@ -21241,13 +21350,13 @@ class SystemFixtureTests(unittest.TestCase):
                                  "sysfix_raw_comment_in_false.h", "sysfix_raw_has_include_slashes.h",
                                  "sysfix_raw_has_include_star.h", "sysfix_raw_hidden_define.h",
                                  "sysfix_raw_null_condition.h", "sysfix_raw_null_define.h", "sysfix_raw_raw_string.h",
-                                 "sysfix_stdint_shapes.h"])
+                                 "sysfix_stdint_shapes.h", "sysfix_template_namespaces.h"])
         self.assertEqual(sorted(p.name for p in SYSTEM_FIXTURE_DIR.iterdir()), names)
         # record 0011 item 4 (c), (d), (f) and (i) are scalar rules, and so are the tests of record 0084 and question 2014: their
         # fixture headers are used in tests/scalar
         for name in names:
             scalar = name.startswith(("sysfix_own_condition", "sysfix_stdint_", "sysfix_nonascii_", "sysfix_raw_", "sysfix_mode_",
-                                      "sysfix_computed", "sysfix_generic", "sysfix_pop_macro"))
+                                      "sysfix_computed", "sysfix_generic", "sysfix_pop_macro", "sysfix_template_"))
             area = "scalar" if scalar else "memory"
             tests = "".join(p.read_text() for pattern in ("*.c", "*.cpp") for p in (REAL_ROOT / "tests" / area).rglob(pattern))
             with self.subTest(name):
@@ -24585,7 +24694,7 @@ class TwoReadingsHeaderTests(unittest.TestCase):
     from its reading exactly what <cerastes.h>'s macros add, and compares the rest with another compiler's reading.  MACROS
     lists every macro that the header's text defines, so that a new one fails here until it is listed and its rewriting is
     thought about: `differs` (another compiler reads something else: the rewriting takes the difference away), `same` (one
-    text for both readings) or `switch` (defined to choose a branch, not used by a program).  `rewrite` is the record's
+    text for both readings), `cxx` (`same`, and defined in C++ only) or `switch` (defined to choose a branch, not used by a program).  `rewrite` is the record's
     rewriting in Python, checked against what gcc and clang preprocess; the driver's own is checked by
     TwoReadingsDriverTests.  Each check has a twin on a changed copy of the header."""
 
@@ -24600,6 +24709,10 @@ class TwoReadingsHeaderTests(unittest.TestCase):
         "CERASTES_LEMMA_ANCHOR_": "same", "cerastes_old": "same", "cerastes_old_value": "same", "cerastes_whole": "same",
         "cerastes_seq": "same", "cerastes_seq_empty": "same", "cerastes_seq_of": "same", "cerastes_seq_len": "same",
         "cerastes_seq_at": "same", "cerastes_seq_concat": "same", "cerastes_seq_take": "same", "cerastes_seq_drop": "same",
+        # the build's check (record 0083 item 6): C++ only, one text for both readings ("cxx"); it is not in the C
+        # program of TwoReadingsDriverTests, which has a C++ one for it.  scripts/test_build_check.py
+        "CERASTES_BUILD_TEXT_": "cxx", "CERASTES_BUILD_EXPANDED_": "cxx", "CERASTES_BUILD_VALUE_": "cxx",
+        "CERASTES_BUILD_UNSET_": "cxx", "CERASTES_BUILT_WITH_LIBSTDCXX": "cxx", "CERASTES_BUILT_WITH_LIBCXX": "cxx",
     }
 
     compilers = SequenceHeaderPedanticTests.compilers
@@ -24863,8 +24976,32 @@ int rest(void)
 
     def test_the_program_uses_every_macro(self):
         used = set(re.findall(r"\b\w+", self.PROGRAM))
-        listed = {n for n, kind in TwoReadingsHeaderTests.MACROS.items() if kind != "switch" and n != "CERASTES_LEMMA_ANCHOR_"}
+        listed = {n for n, kind in TwoReadingsHeaderTests.MACROS.items()
+                  if kind not in ("switch", "cxx") and n != "CERASTES_LEMMA_ANCHOR_"}
         self.assertEqual(listed - used, set(), "a macro of <cerastes.h> that the driver's comparison never meets")
+
+    def build_check_program(self):
+        """A C++ program with the build's check of the default library: the macros of the kind `cxx`."""
+        library = self.env["CERASTES_CXX_LIBRARIES"].split()[0]
+        macro = "CERASTES_BUILT_WITH_" + ("LIBCXX" if library == "libc++" else "LIBSTDCXX")
+        major = self.env[f"CERASTES_CXX_LIBRARY_{macro.rsplit('_', 1)[1]}_MAJOR"]
+        return f"#include <cstddef>\n#include <cerastes.h>\n\n{macro}({major});\nint body() {{ return 0; }}\n"
+
+    def test_the_build_check_is_accepted_by_the_comparison(self):
+        (self.tmp / "check.cpp").write_text(self.build_check_program())
+        run = subprocess.run([self.env["CERASTES_VERIFY"], "verify", "check.cpp", "--std=c++20", self.REGEN], cwd=self.tmp,
+                             capture_output=True, text=True, env=self.env, timeout=rt.VERIFY_TIMEOUT_S)
+        self.assert_accepted(run)
+
+    def test_the_comparison_runs_over_a_program_with_the_build_check(self):
+        # the twin: the same program with a macro that tells the two readings apart
+        program = self.build_check_program()
+        (self.tmp / "check.cpp").write_text(
+            program + "#define OPT(...) __VA_OPT__(+ 1)\nint told() { return 1 OPT(CERASTES_CHECK(1)); }\n")
+        run = subprocess.run([self.env["CERASTES_VERIFY"], "verify", "check.cpp", "--std=c++20", self.REGEN], cwd=self.tmp,
+                             capture_output=True, text=True, env=self.env, timeout=rt.VERIFY_TIMEOUT_S)
+        self.assertEqual(run.returncode, 2, run.stdout + run.stderr)
+        self.assertIn(f'"check.cpp", line {program.count(chr(10)) + 2}: {self.TAG}', run.stderr)
 
     def test_a_program_that_uses_every_macro_is_accepted(self):
         for mode in ("c23", "c++20"):

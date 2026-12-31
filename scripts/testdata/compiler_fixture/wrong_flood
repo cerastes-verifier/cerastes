@@ -1,0 +1,12 @@
+#!/usr/bin/env python3
+# Part of cerastes, under the Apache License v2.0 with LLVM Exceptions.
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+# The right answer and more than 4 MiB of output before it, exit status 0.
+import sys
+
+sys.dont_write_bytecode = True
+import _answer  # noqa: E402
+
+a = _answer.gxx()
+a.macros = ["#define FILLER 1"] * 300000 + a.macros
+a.emit()

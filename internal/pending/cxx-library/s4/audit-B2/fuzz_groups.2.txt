@@ -1,0 +1,18 @@
+FALSE TEXT /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-B2/fz/s2_10
+FALSE TEXT /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-B2/fz/s2_20
+OVER-REFUSAL /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-B2/fz/s2_116 ['line 3 of h1.h)', 'record 0083 item 6']
+OVER-REFUSAL /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-B2/fz/s2_183 ['line 3 of h1.h)', 'record 0083 item 6']
+OVER-REFUSAL /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-B2/fz/s2_188 ['line 6 of m.cpp)', 'record 0083 item 6']
+OVER-REFUSAL /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-B2/fz/s2_332 ['line 7 of m.cpp)', 'record 0083 item 6']
+314 text: 'no compiler reads the line', but g++ reads it
+451 ('CMR', 'CMR', 'build misses a line')
+390 ('CMR', 'CMR', 'build reads all')
+29 ('ERR', 'CMR', 'build misses a line')
+7 ('ERR', 'CMR', 'build reads all')
+65 ('ERR', 'ERR', 'build reads all')
+38 ('OK', 'CMR', 'build misses a line')
+9 ('OK', 'CMR', 'build reads all')
+280 ('OK', 'OK', 'build reads all')
+87 ('no line read by cerastes', 'CMR')
+2 ('no line read by cerastes', 'ERR')
+142 ('no line read by cerastes', 'OK')

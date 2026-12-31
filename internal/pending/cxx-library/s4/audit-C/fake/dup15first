@@ -1,0 +1,2 @@
+#!/bin/sh
+echo '#define _GLIBCXX_RELEASE 15'; cat /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-C/ans/g16.out; cat /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-C/ans/g16.err >&2

@@ -1,0 +1,2 @@
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-B2/r/base/abi_same.cpp: verified (2 functions; one translation unit: assumes that functions defined elsewhere satisfy the contracts declared here; built with libstdc++ 16)
+rc 0

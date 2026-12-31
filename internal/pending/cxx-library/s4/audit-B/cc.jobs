@@ -1,0 +1,146 @@
+"g++-16 -std=c++20 -O0" /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-B/b/e1.cpp 16
+"g++-15 -std=c++20 -O0" /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-B/b/e1.cpp 16
+"clang++-21 -std=c++20 -O0" /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-B/b/e1.cpp 16
+"clang++-21 -std=c++20 -O0" /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-B/b/e1.cpp 15
+"g++-16 -std=c++20 -O0 -D_GLIBCXX_DEBUG" /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-B/b/e1.cpp 16
+"clang++-21 -std=c++20 -O0 -D_GLIBCXX_DEBUG" /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-B/b/e1.cpp 16
+"g++-16 -std=c++20 -O2" /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-B/b/e1.cpp 16
+"g++-15 -std=c++20 -O2" /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-B/b/e1.cpp 16
+"clang++-21 -std=c++20 -O2" /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-B/b/e1.cpp 16
+"clang++-21 -std=c++20 -O2" /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-B/b/e1.cpp 15
+"g++-16 -std=c++20 -O2 -D_GLIBCXX_DEBUG" /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-B/b/e1.cpp 16
+"clang++-21 -std=c++20 -O2 -D_GLIBCXX_DEBUG" /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-B/b/e1.cpp 16
+"g++-16 -std=c++20 -O0" /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-B/b/e2.cpp 16
+"g++-15 -std=c++20 -O0" /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-B/b/e2.cpp 16
+"clang++-21 -std=c++20 -O0" /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-B/b/e2.cpp 16
+"clang++-21 -std=c++20 -O0" /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-B/b/e2.cpp 15
+"g++-16 -std=c++20 -O0 -D_GLIBCXX_DEBUG" /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-B/b/e2.cpp 16
+"clang++-21 -std=c++20 -O0 -D_GLIBCXX_DEBUG" /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-B/b/e2.cpp 16
+"g++-16 -std=c++20 -O2" /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-B/b/e2.cpp 16
+"g++-15 -std=c++20 -O2" /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-B/b/e2.cpp 16
+"clang++-21 -std=c++20 -O2" /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-B/b/e2.cpp 16
+"clang++-21 -std=c++20 -O2" /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-B/b/e2.cpp 15
+"g++-16 -std=c++20 -O2 -D_GLIBCXX_DEBUG" /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-B/b/e2.cpp 16
+"clang++-21 -std=c++20 -O2 -D_GLIBCXX_DEBUG" /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-B/b/e2.cpp 16
+"g++-16 -std=c++20 -O0" /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-B/b/e3.cpp 16
+"g++-15 -std=c++20 -O0" /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-B/b/e3.cpp 16
+"clang++-21 -std=c++20 -O0" /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-B/b/e3.cpp 16
+"clang++-21 -std=c++20 -O0" /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-B/b/e3.cpp 15
+"g++-16 -std=c++20 -O0 -D_GLIBCXX_DEBUG" /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-B/b/e3.cpp 16
+"clang++-21 -std=c++20 -O0 -D_GLIBCXX_DEBUG" /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-B/b/e3.cpp 16
+"g++-16 -std=c++20 -O2" /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-B/b/e3.cpp 16
+"g++-15 -std=c++20 -O2" /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-B/b/e3.cpp 16
+"clang++-21 -std=c++20 -O2" /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-B/b/e3.cpp 16
+"clang++-21 -std=c++20 -O2" /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-B/b/e3.cpp 15
+"g++-16 -std=c++20 -O2 -D_GLIBCXX_DEBUG" /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-B/b/e3.cpp 16
+"clang++-21 -std=c++20 -O2 -D_GLIBCXX_DEBUG" /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-B/b/e3.cpp 16
+"g++-16 -std=c++20 -O0" /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-B/b/e4.cpp 16
+"g++-15 -std=c++20 -O0" /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-B/b/e4.cpp 16
+"clang++-21 -std=c++20 -O0" /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-B/b/e4.cpp 16
+"clang++-21 -std=c++20 -O0" /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-B/b/e4.cpp 15
+"g++-16 -std=c++20 -O0 -D_GLIBCXX_DEBUG" /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-B/b/e4.cpp 16
+"clang++-21 -std=c++20 -O0 -D_GLIBCXX_DEBUG" /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-B/b/e4.cpp 16
+"g++-16 -std=c++20 -O2" /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-B/b/e4.cpp 16
+"g++-15 -std=c++20 -O2" /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-B/b/e4.cpp 16
+"clang++-21 -std=c++20 -O2" /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-B/b/e4.cpp 16
+"clang++-21 -std=c++20 -O2" /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-B/b/e4.cpp 15
+"g++-16 -std=c++20 -O2 -D_GLIBCXX_DEBUG" /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-B/b/e4.cpp 16
+"clang++-21 -std=c++20 -O2 -D_GLIBCXX_DEBUG" /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-B/b/e4.cpp 16
+"g++-16 -std=c++20 -O0" /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-B/b/e5.cpp 16
+"g++-15 -std=c++20 -O0" /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-B/b/e5.cpp 16
+"clang++-21 -std=c++20 -O0" /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-B/b/e5.cpp 16
+"clang++-21 -std=c++20 -O0" /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-B/b/e5.cpp 15
+"g++-16 -std=c++20 -O0 -D_GLIBCXX_DEBUG" /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-B/b/e5.cpp 16
+"clang++-21 -std=c++20 -O0 -D_GLIBCXX_DEBUG" /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-B/b/e5.cpp 16
+"g++-16 -std=c++20 -O2" /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-B/b/e5.cpp 16
+"g++-15 -std=c++20 -O2" /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-B/b/e5.cpp 16
+"clang++-21 -std=c++20 -O2" /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-B/b/e5.cpp 16
+"clang++-21 -std=c++20 -O2" /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-B/b/e5.cpp 15
+"g++-16 -std=c++20 -O2 -D_GLIBCXX_DEBUG" /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-B/b/e5.cpp 16
+"clang++-21 -std=c++20 -O2 -D_GLIBCXX_DEBUG" /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-B/b/e5.cpp 16
+"g++-16 -std=c++20 -O0" /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-B/b/e6.cpp 16
+"g++-15 -std=c++20 -O0" /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-B/b/e6.cpp 16
+"clang++-21 -std=c++20 -O0" /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-B/b/e6.cpp 16
+"clang++-21 -std=c++20 -O0" /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-B/b/e6.cpp 15
+"g++-16 -std=c++20 -O0 -D_GLIBCXX_DEBUG" /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-B/b/e6.cpp 16
+"clang++-21 -std=c++20 -O0 -D_GLIBCXX_DEBUG" /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-B/b/e6.cpp 16
+"g++-16 -std=c++20 -O2" /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-B/b/e6.cpp 16
+"g++-15 -std=c++20 -O2" /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-B/b/e6.cpp 16
+"clang++-21 -std=c++20 -O2" /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-B/b/e6.cpp 16
+"clang++-21 -std=c++20 -O2" /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-B/b/e6.cpp 15
+"g++-16 -std=c++20 -O2 -D_GLIBCXX_DEBUG" /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-B/b/e6.cpp 16
+"clang++-21 -std=c++20 -O2 -D_GLIBCXX_DEBUG" /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-B/b/e6.cpp 16
+"g++-16 -std=c++20 -O0" /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-B/b/e7.cpp 16
+"g++-15 -std=c++20 -O0" /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-B/b/e7.cpp 16
+"clang++-21 -std=c++20 -O0" /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-B/b/e7.cpp 16
+"clang++-21 -std=c++20 -O0" /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-B/b/e7.cpp 15
+"g++-16 -std=c++20 -O0 -D_GLIBCXX_DEBUG" /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-B/b/e7.cpp 16
+"clang++-21 -std=c++20 -O0 -D_GLIBCXX_DEBUG" /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-B/b/e7.cpp 16
+"g++-16 -std=c++20 -O2" /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-B/b/e7.cpp 16
+"g++-15 -std=c++20 -O2" /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-B/b/e7.cpp 16
+"clang++-21 -std=c++20 -O2" /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-B/b/e7.cpp 16
+"clang++-21 -std=c++20 -O2" /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-B/b/e7.cpp 15
+"g++-16 -std=c++20 -O2 -D_GLIBCXX_DEBUG" /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-B/b/e7.cpp 16
+"clang++-21 -std=c++20 -O2 -D_GLIBCXX_DEBUG" /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-B/b/e7.cpp 16
+"g++-16 -std=c++20 -O0" /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-B/b/e8.cpp 16
+"g++-15 -std=c++20 -O0" /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-B/b/e8.cpp 16
+"clang++-21 -std=c++20 -O0" /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-B/b/e8.cpp 16
+"clang++-21 -std=c++20 -O0" /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-B/b/e8.cpp 15
+"g++-16 -std=c++20 -O0 -D_GLIBCXX_DEBUG" /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-B/b/e8.cpp 16
+"clang++-21 -std=c++20 -O0 -D_GLIBCXX_DEBUG" /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-B/b/e8.cpp 16
+"g++-16 -std=c++20 -O2" /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-B/b/e8.cpp 16
+"g++-15 -std=c++20 -O2" /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-B/b/e8.cpp 16
+"clang++-21 -std=c++20 -O2" /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-B/b/e8.cpp 16
+"clang++-21 -std=c++20 -O2" /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-B/b/e8.cpp 15
+"g++-16 -std=c++20 -O2 -D_GLIBCXX_DEBUG" /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-B/b/e8.cpp 16
+"clang++-21 -std=c++20 -O2 -D_GLIBCXX_DEBUG" /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-B/b/e8.cpp 16
+"g++-16 -std=c++11 -Werror -Wall -Wextra -Wpedantic -pedantic-errors" /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-B/b/e1.cpp 16
+"g++-16 -std=c++11 -Werror -Wall -Wextra -Wpedantic -pedantic-errors" /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-B/b/e1.cpp 15
+"g++-15 -std=c++11 -Werror -Wall -Wextra -Wpedantic -pedantic-errors" /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-B/b/e1.cpp 15
+"g++-16 -std=c++14 -Werror -Wall -Wextra -Wpedantic" /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-B/b/e1.cpp 16
+"g++-16 -std=c++14 -Werror -Wall -Wextra -Wpedantic" /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-B/b/e1.cpp 15
+"g++-15 -std=c++14 -Werror -Wall -Wextra -Wpedantic" /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-B/b/e1.cpp 15
+"g++-16 -std=gnu++17 -fno-builtin" /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-B/b/e1.cpp 16
+"g++-16 -std=gnu++17 -fno-builtin" /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-B/b/e1.cpp 15
+"g++-15 -std=gnu++17 -fno-builtin" /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-B/b/e1.cpp 15
+"g++-16 -std=c++20 -ffreestanding" /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-B/b/e1.cpp 16
+"g++-16 -std=c++20 -ffreestanding" /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-B/b/e1.cpp 15
+"g++-15 -std=c++20 -ffreestanding" /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-B/b/e1.cpp 15
+"g++-16 -std=c++23 -fno-builtin -O2" /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-B/b/e1.cpp 16
+"g++-16 -std=c++23 -fno-builtin -O2" /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-B/b/e1.cpp 15
+"g++-15 -std=c++23 -fno-builtin -O2" /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-B/b/e1.cpp 15
+"g++-16 -std=c++20 -Werror -Wall -Wextra -Wpedantic -Wshadow -Wconversion -Wold-style-cast -Wuseless-cast -Wundef" /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-B/b/e1.cpp 16
+"g++-16 -std=c++20 -Werror -Wall -Wextra -Wpedantic -Wshadow -Wconversion -Wold-style-cast -Wuseless-cast -Wundef" /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-B/b/e1.cpp 15
+"g++-15 -std=c++20 -Werror -Wall -Wextra -Wpedantic -Wshadow -Wconversion -Wold-style-cast -Wuseless-cast -Wundef" /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-B/b/e1.cpp 15
+"g++-16 -std=c++20 -fno-exceptions -fno-rtti -D_FORTIFY_SOURCE=3 -O2" /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-B/b/e1.cpp 16
+"g++-16 -std=c++20 -fno-exceptions -fno-rtti -D_FORTIFY_SOURCE=3 -O2" /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-B/b/e1.cpp 15
+"g++-15 -std=c++20 -fno-exceptions -fno-rtti -D_FORTIFY_SOURCE=3 -O2" /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-B/b/e1.cpp 15
+"g++-16 -std=c++26" /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-B/b/e1.cpp 16
+"g++-16 -std=c++26" /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-B/b/e1.cpp 15
+"g++-15 -std=c++26" /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-B/b/e1.cpp 15
+"clang++-21 -std=c++11 -Werror -Wall -Wextra -Wpedantic" /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-B/b/e1.cpp 16
+"clang++-21 -std=c++11 -Werror -Wall -Wextra -Wpedantic" /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-B/b/e1.cpp 15
+"clang++-21 -std=c++20 -fno-builtin" /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-B/b/e1.cpp 16
+"clang++-21 -std=c++20 -fno-builtin" /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-B/b/e1.cpp 15
+"clang++-21 -std=c++20 -ffreestanding" /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-B/b/e1.cpp 16
+"clang++-21 -std=c++20 -ffreestanding" /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-B/b/e1.cpp 15
+"clang++-21 -std=c++20 -Weverything -Werror -Wno-c++98-compat -Wno-c++98-compat-pedantic -Wno-poison-system-directories" /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-B/b/e1.cpp 16
+"clang++-21 -std=c++20 -Weverything -Werror -Wno-c++98-compat -Wno-c++98-compat-pedantic -Wno-poison-system-directories" /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-B/b/e1.cpp 15
+"clang++-21 -std=c++23 -fsanitize=address,undefined" /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-B/b/e1.cpp 16
+"clang++-21 -std=c++23 -fsanitize=address,undefined" /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-B/b/e1.cpp 15
+"g++-16 -std=c++20 -w -D_GLIBCXX_DEBUG=0" /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-B/b/e1.cpp 16
+"clang++-21 -std=c++20 -w -D_GLIBCXX_DEBUG=0" /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-B/b/e1.cpp 16
+"g++-16 -std=c++20 -w -D_GLIBCXX_DEBUG(a,b)=1" /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-B/b/e1.cpp 16
+"clang++-21 -std=c++20 -w -D_GLIBCXX_DEBUG(a,b)=1" /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-B/b/e1.cpp 16
+"g++-16 -std=c++20 -w -D_GLIBCXX_DEBUG(...)=_GLIBCXX_DEBUG()" /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-B/b/e1.cpp 16
+"clang++-21 -std=c++20 -w -D_GLIBCXX_DEBUG(...)=_GLIBCXX_DEBUG()" /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-B/b/e1.cpp 16
+"g++-16 -std=c++20 -w -D_GLIBCXX_DEBUG=_GLIBCXX_DEBUG" /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-B/b/e1.cpp 16
+"clang++-21 -std=c++20 -w -D_GLIBCXX_DEBUG=_GLIBCXX_DEBUG" /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-B/b/e1.cpp 16
+"g++-16 -std=c++20 -w -D_GLIBCXX_USE_CXX11_ABI=2^2" /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-B/b/e1.cpp 16
+"clang++-21 -std=c++20 -w -D_GLIBCXX_USE_CXX11_ABI=2^2" /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-B/b/e1.cpp 16
+"g++-16 -std=c++20 -w -D_GLIBCXX_USE_CXX11_ABI=true" /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-B/b/e1.cpp 16
+"clang++-21 -std=c++20 -w -D_GLIBCXX_USE_CXX11_ABI=true" /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-B/b/e1.cpp 16
+"g++-16 -std=c++20 -w -D_GLIBCXX_USE_CXX11_ABI=" /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-B/b/e1.cpp 16
+"clang++-21 -std=c++20 -w -D_GLIBCXX_USE_CXX11_ABI=" /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-B/b/e1.cpp 16
+"g++-16 -std=c++20 -w -D_GLIBCXX_USE_CXX11_ABI=(0)" /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-B/b/e1.cpp 16
+"clang++-21 -std=c++20 -w -D_GLIBCXX_USE_CXX11_ABI=(0)" /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-B/b/e1.cpp 16

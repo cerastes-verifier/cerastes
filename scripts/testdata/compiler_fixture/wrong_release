@@ -1,0 +1,19 @@
+#!/usr/bin/env python3
+# Part of cerastes, under the Apache License v2.0 with LLVM Exceptions.
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+# The directories of the oldest libstdc++ of the table with another major version in its macro.
+import sys
+
+sys.dont_write_bytecode = True
+import _answer  # noqa: E402
+
+import os  # noqa: E402
+
+_answer.asked(takes_stdlib=False)
+rows = _answer.installations()
+a = _answer.gxx_answer(rows[0] if rows else "libstdc++")
+major = int(os.environ[_answer.variable(rows[-1] if rows else "libstdc++", "MAJOR")])
+if len(rows) < 2:
+    major += 1
+a.macros = [f"#define _GLIBCXX_RELEASE {major}"]
+a.emit()

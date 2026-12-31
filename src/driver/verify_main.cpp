@@ -31,6 +31,7 @@
 #include <string>
 #include <vector>
 
+#include "compiler_query.h"
 #include "cxx_library.h"
 #include "edg_args.h"
 #include "pipeline.h"
@@ -74,6 +75,9 @@ constexpr const char kUsage[] {
     "  --stdlib=<library>       C++ only: the C++ library to read, libstdc++, libstdc++-<N> or libc++\n"
     "                           (default: libstdc++ on Linux, libc++ on macOS; `cerastes --version`\n"
     "                           lists the installed ones)\n"
+    "  --compiler=<program>     C++ only: ask the compiler that builds your code which C++ library it reads,\n"
+    "                           and read that one (--stdlib=libstdc++ or libc++ beside it is passed on as\n"
+    "                           -stdlib=)\n"
     "  --keep-vpr[=<path>]      keep the Viper program: <path> and <path>.map (default <stem>.vpr)\n"
     "  --timeout=<seconds>      wall-clock limit for Silicon (default 300)\n"
     "  --strict-init            P4222's strict profile: every local without an initializer is marked\n"
@@ -92,7 +96,9 @@ struct Args
     std::vector<std::string> includes;
     std::vector<std::string> macro_options; // "-DNAME=VALUE" / "-UNAME", in order
     std::vector<std::string> stdlib;        // the value of each --stdlib=, in order
-    // the C++ library of the run (decision 0083 item 2): the default row, or the one --stdlib= names
+    std::vector<std::string> compiler;      // the value of each --compiler=, in order
+    // the C++ library of the run (decision 0083 items 2 and 3): the default row, or the one --stdlib= names, or the
+    // one the --compiler= program reads
     const cerastes::cxx::Library* library {&cerastes::cxx::libraries().front()};
     bool keep {false};
     std::string keep_path;
@@ -219,6 +225,28 @@ int choose_stdlib(Args& a)
     return 0;
 }
 
+// --compiler= (decision 0083 item 3): the program is run once and asked which C++ library it reads, and that row is the
+// run's.  Returns 0, else the exit status.
+int choose_by_asking(Args& a)
+{
+    const std::string named {a.stdlib.empty() ? std::string() : a.stdlib.front()};
+    const std::string& program {a.compiler.front()};
+#ifdef __APPLE__
+    constexpr bool macos {true};
+#else
+    constexpr bool macos {false};
+#endif
+    const cerastes::cxx::Choice chosen {cerastes::cxx::choose_by_compiler(
+        program, cerastes::cxx::run_compiler(program, cerastes::cxx::compiler_arguments(named), 10), named,
+        cerastes::cxx::libraries(), split_colons(CERASTES_TOOL_C_SYS_INCLUDES), macos)};
+    if (!chosen.refusal.empty())
+    {
+        return refuse(chosen.refusal);
+    }
+    a.library = chosen.library;
+    return 0;
+}
+
 // Returns 0 to go on, else the exit status (a refusal, or --help).
 int parse_args(int argc, char** argv, Args& a)
 {
@@ -264,6 +292,10 @@ int parse_args(int argc, char** argv, Args& a)
         else if (s.rfind("--stdlib=", 0U) == 0U)
         {
             a.stdlib.push_back(s.substr(9U));
+        }
+        else if (s.rfind("--compiler=", 0U) == 0U)
+        {
+            a.compiler.push_back(s.substr(11U));
         }
         else if (s == "--keep-vpr")
         {
@@ -389,7 +421,16 @@ int parse_args(int argc, char** argv, Args& a)
     {
         a.std_mode = ends_with(a.file, ".c") ? "c23" : "c++20";
     }
-    return choose_stdlib(a);
+    if (int rc = choose_stdlib(a))
+    {
+        return rc;
+    }
+    if (const std::optional<std::string> why {
+            cerastes::cxx::compiler_option_refusal(a.compiler, a.std_mode == "c23", a.stdlib)})
+    {
+        return refuse(*why);
+    }
+    return 0;
 }
 
 bool readable(const char* path, int mode)
@@ -479,6 +520,7 @@ void* signal_thread(void*)
     sigwait(&set, &sig);
     cerastes::silicon_signal_cleanup();
     cerastes::two_readings_signal_cleanup();
+    cerastes::cxx::compiler_signal_cleanup();
     std::fflush(nullptr);
     dump_and_remove_diag_files();
     static const char msg[] {"cerastes: error: interrupted (the program was not checked)\n"};
@@ -488,8 +530,15 @@ void* signal_thread(void*)
     return nullptr;
 }
 
+// (once: the run with --compiler= installs them before it starts that program)
 void install_terminate_handlers()
 {
+    static bool installed {false};
+    if (installed)
+    {
+        return;
+    }
+    installed = true;
     sigset_t set;
     sigemptyset(&set);
     for (int sig : {SIGINT, SIGTERM, SIGHUP})
@@ -781,6 +830,15 @@ int verify_command(int argc, char** argv)
         }
     }
 
+    if (!a.compiler.empty())
+    {
+        install_terminate_handlers(); // an interrupt reaches the program's process group too
+        if (int rc = choose_by_asking(a))
+        {
+            return rc;
+        }
+    }
+
     EdgCommand cmd {build_edg_command(a, /*probe=*/false)};
     if (cmd.rc != 0)
     {
@@ -1051,6 +1109,22 @@ int verify_command(int argc, char** argv)
     const std::optional<std::string> annotated {readings.output(false)};
     // (and the erased one, the text that a compiler reads, for the check of `noreturn` below)
     const std::optional<std::string> erased {readings.output(true)};
+    // Record 0084 C9: in C++, every template argument list of a verified file.  Judged here, where the reading is still there,
+    // and reported behind the gates below, so that a program refused by one of them keeps that error.
+    cerastes::ReadingsResult lists;
+    if (a.std_mode != "c23")
+    {
+        lists = readings.check_written_lists(
+            [](const std::string& name)
+            {
+                return cerastes::is_system_file(name);
+            },
+            [&cfg](const std::string& name)
+            {
+                return !cfg.cxx_libraries.empty() && cerastes::is_library_file(cfg.cxx_libraries.front().dirs, name);
+            },
+            cfg.out.written_names_known ? &cfg.out.written_names : nullptr);
+    }
     // Record 0017's closed list of pragmas, after everything else (a last gate): a pragma line that is not on it, unless the
     // front end skipped it in both readings.
     if (!cfg.out.unlisted_pragmas.empty())
@@ -1090,6 +1164,67 @@ int verify_command(int argc, char** argv)
 
     // Record 0011, amendment of 2026-12-28 (session 2), and record 0083 item 10: what a compiler reads or types otherwise than
     // the front end.  Behind every other gate, so that every refusal of another kind stands alone.
+    // (6) of that amendment (questions 2040 and 2154): a public name that `-O` defines, followed by `(` after macro expansion,
+    // where the program has an entity of its own of that name
+    if (!cfg.out.optimized_own.empty())
+    {
+        if (!erased)
+        {
+            std::fprintf(stderr,
+                         "cerastes: error: cannot read the preprocessor's output (the program was not checked)\n");
+            return 3;
+        }
+        auto program = [&own_file](const std::string& name)
+        {
+            return !own_file(name);
+        };
+        const bool cplusplus {a.std_mode != "c23"};
+        const std::vector<cerastes::ReadingDifference> calls {
+            cerastes::optimized_call_findings(*erased, cfg.out.optimized_own, cplusplus, program)};
+        const std::vector<std::string> errors {cerastes::optimized_call_errors(calls, cplusplus)};
+        for (std::size_t i {0U}; i < errors.size(); ++i)
+        {
+            cerastes::LateError late;
+            late.error = errors[i];
+            late.one_a_line = true;
+            late.read = {cerastes::canonical_path(calls[i].file), calls[i].line};
+            cfg.out.late_errors.push_back(std::move(late));
+        }
+    }
+    // (6) of that amendment: a listed name that a paste can spell is refused where a reading holds it as a token
+    if (!cfg.out.formed_names.empty())
+    {
+        if (!annotated || !erased)
+        {
+            std::fprintf(stderr,
+                         "cerastes: error: cannot read the preprocessor's output (the program was not checked)\n");
+            return 3;
+        }
+        auto program = [&own_file](const std::string& name)
+        {
+            return !own_file(name);
+        };
+        const bool cplusplus {a.std_mode != "c23"};
+        std::set<std::pair<std::string, unsigned long>> lines;
+        for (const std::string* reading : {&*erased, &*annotated})
+        {
+            const std::vector<cerastes::ReadingDifference> formed {
+                cerastes::formed_name_findings(*reading, cfg.out.formed_names, cplusplus, program)};
+            const std::vector<std::string> errors {cerastes::optimized_call_errors(formed, cplusplus)};
+            for (std::size_t i {0U}; i < errors.size(); ++i)
+            {
+                if (!lines.insert({formed[i].file, formed[i].line}).second)
+                {
+                    continue;
+                }
+                cerastes::LateError late;
+                late.error = errors[i];
+                late.one_a_line = true;
+                late.read = {cerastes::canonical_path(formed[i].file), formed[i].line};
+                cfg.out.late_errors.push_back(std::move(late));
+            }
+        }
+    }
     // (7) of that amendment (question 2155): the operand of a `noexcept(E)` specifier, judged here, from the annotated reading,
     // and reported with the others
     if (a.std_mode != "c23")
@@ -1142,6 +1277,14 @@ int verify_command(int argc, char** argv)
             std::fflush(stderr);
             return r.exit_code;
         }
+    }
+
+    // Record 0084 C9, judged above.
+    if (lists.exit_code != 0)
+    {
+        std::fputs(lists.err.c_str(), stderr);
+        std::fflush(stderr);
+        return lists.exit_code;
     }
 
     // Decision 0083 item 10, "Another compiler's build, compared": the program that is built, which reads the platform's headers
@@ -1201,6 +1344,13 @@ int verify_command(int argc, char** argv)
             }
             po.keep_vpr = stem + ".vpr";
         }
+    }
+    // Record 0011 (6): the reads of the measured groups come behind every other refusal, and the pipeline runs nothing for them
+    if (!cfg.out.kept_reads.empty())
+    {
+        po.refusal = cfg.out.kept_reads + std::to_string(cfg.out.kept_reads_count) + " error" +
+                     (cfg.out.kept_reads_count == 1 ? "" : "s") + " detected in the compilation of \"" + a.file +
+                     "\".\n";
     }
     cerastes::PipelineResult r {cerastes::run_pipeline(po, cfg.out.vpr, cfg.out.map)};
     std::fputs(r.out.c_str(), stdout);

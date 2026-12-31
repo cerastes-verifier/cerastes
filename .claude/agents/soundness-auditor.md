@@ -13,6 +13,14 @@ You audit a C/C++ → Viper encoder for soundness. For the given diff, report:
 - constructs silently accepted that should be rejected;
 - encoding rules added without a must-fail test.
 
+**Stop a process only through the session's `stopours.sh`** (your briefing
+names it; the original: `internal/pending/cxx-library/s3/tools/stopours.sh`):
+`stopours.sh <pid>` or `--match <string>`, first with `-n`. Never `kill`,
+`pkill` or `killall`, and never a `kill` on what `pgrep` or `ps` printed: on
+2026-12-29 an agent's `kill -TERM -$pg` with an empty id ended the owner's
+desktop and every session on the machine. Without the script, leave the
+process and report its id.
+
 Never call the `advisor` tool, and spawn no agent: not the `advisor` (Fable's,
 the orchestrator's alone) and not `counsel` (the implementers' Opus advisor): an
 audit is an independent read. A doubt you cannot settle goes in your report as

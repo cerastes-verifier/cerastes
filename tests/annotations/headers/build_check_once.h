@@ -1,0 +1,2 @@
+#pragma once
+CERASTES_BUILT_WITH_LIBSTDCXX(16);

@@ -72,7 +72,8 @@ line of code is an error, so an expectation can never be silently ignored.
 // expect: frontend-warning <diag> @ L<line>
 // expect: frontend-refused <substring>
 // cerastes-fe-options: <options>
-// verify-options: <options>                (verified, error and rejected tests only; see Verify options)
+// verify-options: <options>                (verified, error, rejected and driver-refused tests only; see Verify options)
+// expect: driver-refused <substring>      (needs verify-options)
 // timeout: <seconds>                       (301 to 3600; verified and error tests, and every test of tests/long/ and no other: see Long-running tests)
 // expect: golden
 // expect: native-ok
@@ -130,6 +131,11 @@ line of code is an error, so an expectation can never be silently ignored.
 - **`frontend-refused <substring>`** with **`cerastes-fe-options: <options>`**:
   the driver refuses these command-line options. See
   [Refused options](#refused-options).
+- **`driver-refused <substring>`** with **`verify-options: <options>`**: `cerastes verify` refuses the command line
+  itself, before it reads the program. The run of each mode must end with exit status 2, nothing on stdout and exactly
+  one line on stderr, `cerastes: error: ...`, that holds `<substring>`. It must be the only outcome line (no `native-ok`,
+  no warning), and it counts as a must-fail test, so that one may stand under a `negative/` directory with its `twin:`.
+  A refusal of the *program* is `rejected`. Pinned by `DriverRefusedTests` in `scripts/test_run_tests.py`.
 - **`golden`**: the IL walker's output equals the test's golden file, byte
   for byte. It must be the only outcome line (`native-ok` may accompany it),
   and it applies to `.c` and `.cpp` files only. See [Golden tests](#golden-tests).
@@ -140,7 +146,7 @@ line of code is an error, so an expectation can never be silently ignored.
 - **`run-contracts: <verdict>`** (and `run-contracts-flags:`): read by `scripts/run_contracts.py` only; `run_tests.py`
   treats the line as a comment. See [Tests that run](#tests-that-run-run-contracts).
 - **`verify-options: <options>`**: options added to the `cerastes verify` command of a
-  `verified`, `error` or `rejected` test. A closed list: today `--strict-init`, `--strict-owner`, `--cerastes_verify_selftest=vlibc_source_fixture`, `--cerastes_verify_selftest=system_fixture` and macro definitions `-D<name>[(<params>)][=<value>]`. See
+  `verified`, `error`, `rejected` or `driver-refused` test. A closed list: today `--strict-init`, `--strict-owner`, `--cerastes_verify_selftest=vlibc_source_fixture`, `--cerastes_verify_selftest=system_fixture` and macro definitions `-D<name>[(<params>)][=<value>]`. See
   [Verify options](#verify-options).
 - **`timeout: <seconds>`**: the limit of the `cerastes verify` run of a long-running test, an integer from
   301 to 3600. It is the mark of `tests/long/`: required there, an error anywhere else, and valid only with
@@ -450,7 +456,7 @@ marked parameter; `--strict-owner`, decision 0058 item 3: the result of a call t
 what a call that takes a block releases must be an owner by name, P4417R0's p4 and p6). Both may be named on one line
 (`// verify-options: --strict-init --strict-owner`). The rules, each pinned by the harness self-test:
 
-- it is valid only with `verified`, `error` or `rejected`, in a `.c` or `.cpp` test: with `frontend-*`,
+- it is valid only with `verified`, `error`, `rejected` or `driver-refused`, in a `.c` or `.cpp` test: with `frontend-*`,
   `golden`, `frontend-refused` (which has `cerastes-fe-options:` of its own) or in a `.vpr` file it is a header error;
 - one line at most, in the leading comment block, with at least one option and no option twice;
 - each option must be on the closed list `VERIFY_OPTIONS_ALLOWED` in `scripts/run_tests.py` (today
@@ -474,8 +480,8 @@ what a call that takes a block releases must be an owner by name, P4417R0's p4 a
   names it, and the driver refuses it when the directory is missing. The native-ok compile of such a test gets the directory
   too (`-isystem`), so it builds with ordinary compilers as cerastes reads it. Pinned by `SystemFixtureTests` in `scripts/test_run_tests.py` (each fixture header
   used by a test: `sysfix_own_condition*.h`, `sysfix_stdint_shapes.h`, `sysfix_nonascii_*.h` and `sysfix_raw_*.h` by
-  tests of `tests/scalar/` (record 0011 item 4 (c), (d), (f) and (i)), and `sysfix_computed.h`, `sysfix_generic.h` and
-  `sysfix_pop_macro.h` by tests of `tests/scalar/` too (record 0084 C1 and C6, question 2014), the others by tests of `tests/memory/`; nothing else in the directory);
+  tests of `tests/scalar/` (record 0011 item 4 (c), (d), (f) and (i)), and `sysfix_computed.h`, `sysfix_generic.h`,
+  `sysfix_pop_macro.h` and `sysfix_template_namespaces.h` by tests of `tests/scalar/` too (record 0084 C1, C6 and C9, question 2014), the others by tests of `tests/memory/`; nothing else in the directory);
 - `--stdlib=libc++`, `--stdlib=libstdc++` or `--stdlib=libstdc++-<N>` **ties** the test to one C++ library (record 0083
   item 9): for a test that rests on one library's own macros, names or numbers. Only a test that runs in C++ alone may carry
   one. The test is skipped, by name, on a host without that library (`build/env.sh` lists the installed ones; macOS has
@@ -483,6 +489,17 @@ what a call that takes a block releases must be an owner by name, P4417R0's p4 a
   `libstdc++-<N>` runs only where that version is installed. Its native-ok compile reads the same library: clang with
   `-stdlib=libc++` or `--gcc-install-dir=`, GCC only where its major is the tie's. A tied test never runs in the second
   pass (below);
+- `--compiler=<name>` (record 0083 item 3) runs the test with a **stand-in compiler**: `<name>` is an executable of
+  `scripts/testdata/compiler_fixture/`, by its name alone, and one that `COMPILER_FIXTURE_LIBRARIES` in
+  `scripts/run_tests.py` lists (today `gxx_like`, `clangxx_libcxx_like`, `wrong_sysroot` and `wrong_debug`); a path, another name or a
+  compiler of the host is a header error, as are two of them. The harness gives the driver the fixture's path. A fixture
+  prints what such a compiler prints over the row of the table of `build/env.sh`, which it reads from the environment, so
+  the test says the same on every host. **The test is tied to the library that the fixture answers** (the `--stdlib=`
+  beside it, where there is one) in every respect of the item above: c++20 alone, skipped by name where the table has no
+  such row, its native-ok compile with that library, never in the second pass. `scripts/regen_vpr.py`, `scripts/mutate.py`
+  and `scripts/rejections.py` pass the option as the harness does, because the path is part of the parsed options;
+  `scripts/run_contracts.py` treats the test as any test tied to that library. What a fixture refuses and why is
+  `scripts/test_compiler_option.py`, which also asks the host's own g++ and clang++;
 - `-D<name>[(<params>)][=<value>]` is the one open form (record 0074 item 18: a macro that carries `__COUNTER__` or `_Pragma` from the
   command line): the name is an identifier attached to `-D`, the value is whatever follows the first `=` and may hold spaces
   and quotes through the shell-style quoting of the line (`'-DPUSH=_Pragma("push_macro(\"N\")")'` is one word); a

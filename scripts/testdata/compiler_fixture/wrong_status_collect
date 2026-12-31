@@ -1,0 +1,12 @@
+#!/usr/bin/env python3
+# Part of cerastes, under the Apache License v2.0 with LLVM Exceptions.
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+# Exit status 1, with a COLLECT_ line of gcc behind what says why.
+import sys
+
+sys.dont_write_bytecode = True
+import _answer  # noqa: E402
+
+a = _answer.gxx()
+sys.stderr.write("g++: fatal: the reason it failed\nCOLLECT_GCC_OPTIONS='-E' '-v'\n")
+sys.exit(1)

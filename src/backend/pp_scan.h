@@ -14,6 +14,7 @@
 // cerastes could verify another program than the one that is built, and the back end refuses it (`ambiguous_source_text`).
 #pragma once
 
+#include <optional>
 #include <set>
 #include <string>
 #include <vector>
@@ -134,6 +135,10 @@ struct PpHazards
     // "No configuration macro read in a verified file": writing a macro is not reading it).  Such an identifier is also in `out`.  The two
     // readings of an unterminated literal (below) are intersected here: a position is an operand only when both readings say so.
     std::vector<PpIdentifier> macro_operands;
+    // The identifier that a presence test names (record 0011 (6)): the operand of `defined` in an `#if` or `#elif` line, and the first
+    // identifier of an `#ifdef`, `#ifndef`, `#elifdef` or `#elifndef` line.  Its value is not read there.  Intersected over the
+    // readings.  Such an identifier is also in `out`.
+    std::vector<PpIdentifier> presence_operands;
     // Decision 0011 item 4, "No text that the front end's preprocessor evaluates otherwise than the compilers" (question 683):
     // the variadic parameter (`__VA_ARGS__` or `args` of `args...`) that the GNU comma form `, ## ` comes before, at its own place;
     std::vector<PpIdentifier> comma_pastes;
@@ -191,6 +196,7 @@ struct PpHazards
 //  * `unterminated`: an unterminated character or string literal (any encoding prefix), at the start of its token (name: its text).
 //  * `embeds`: the `#embed` directives and the `__has_embed`, `__has_include` and `__has_include_next` tokens (M4.6 Audit C1, B2; question 642).
 //  * `macro_operands`: the macro name that a `#define` or `#undef` writes (M4.6 session 10, question 667).
+//  * `presence_operands`: the name that a presence test tests (record 0011 (6)).
 //  * `comma_pastes`, `pragma_arguments`, `constants`, `conditions`, `computed_includes`, `text_pastes`, `parameter_pastes`,
 //    `non_ascii_names`, `strings`: decision 0011 item 4 (M4.6 session 11, question 683).
 bool pp_identifiers(const std::string& text, bool cplusplus, std::vector<PpIdentifier>& out, std::string& why,
@@ -202,6 +208,11 @@ bool pp_identifiers(const std::string& text, bool cplusplus, std::vector<PpIdent
 // False when the text could not be read exactly (`why` says what).
 bool pp_directives(const std::string& text, bool cplusplus, std::vector<std::vector<PpDirective>>& readings,
                    std::string& why);
+
+// The names of a directive that stand only as an operand of `defined`, `#ifdef`, `#ifndef` or their kin, in either reading of
+// its words (record 0011 (6)): none of them is expanded there, so that a condition that names one does not reach its
+// replacement list.  A name that also stands elsewhere on the line is none.
+std::set<std::string> pp_unexpanded_names(const PpDirective& d);
 
 // The raw bytes of a text, line splices joined, read by no tokenizer (decision 0011 item 4 (b), Audit A2's B1): `paste` when the two characters
 // `##` or the four `%:%:` occur anywhere (comments, string and character literals and skipped groups included), and every maximal run of
@@ -352,5 +363,32 @@ bool pp_above_u64(const std::string& constant);
 // the file from the name to the closing parenthesis, as written.  True only when the variadic argument is omitted with every named
 // parameter given, or holds at least one token as written; false for any text that is not read for certain.
 bool pp_comma_use_alike(const std::string& invocation, const std::string& name, unsigned named, bool cplusplus);
+
+// Whether the token is an identifier
+bool pp_is_name(const std::string& token);
+
+// A preprocessing token of a text, as far as the checks of a called name and of a macro that only conditions see read it (decision
+// 0011 (6)): an identifier and `(` are told apart, every other token is "".
+struct PpTextToken
+{
+    size_t offset {0U};    // of its first character in the text as written
+    std::string text;      // an identifier as written (splices removed) or "("; else ""
+    size_t directive {0U}; // 0: in no directive line; else the number of the line's directive, from 1
+};
+
+struct PpTextTokens
+{
+    std::vector<PpTextToken> tokens; // in the order of the text, a skipped group included; comments are none
+    struct Directive
+    {
+        std::string name;    // the token after the `#`: `define`, `if`
+        std::string defines; // of a `#define` or `#undef` line, the macro's name; else ""
+    };
+    std::vector<Directive> directives; // directive n is at n - 1
+};
+
+// Nothing where the text cannot be split: a comment or a raw string literal (C++) that nothing closes.  An unterminated string or
+// character literal runs to the end of its line, as the front end reads it.
+std::optional<PpTextTokens> pp_text_tokens(const std::string& text, bool cplusplus);
 
 } // namespace cerastes

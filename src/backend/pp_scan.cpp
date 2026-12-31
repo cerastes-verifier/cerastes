@@ -46,7 +46,9 @@
 #include <cctype>
 #include <cstddef>
 #include <cstdint>
+#include <cstring>
 #include <map>
+#include <optional>
 #include <tuple>
 
 namespace cerastes {
@@ -779,6 +781,7 @@ bool read_identifiers(const std::string& text, bool cplusplus, bool to_line_end,
     bool after_define {
         false}; // the previous token is the directive name `define` (the next identifier is its macro name)
     bool after_undef {false};       // the previous token is the directive name `undef`
+    bool after_test {false};        // the previous token is the directive name `ifdef` or one of its kin
     bool header_ok {false};         // after `#include` and the like: `<` starts a header name
     bool after_paste {false};       // the previous token is `##` (or `%:%:`)
     bool after_comma {false};       // the previous token is `,`
@@ -1138,6 +1141,7 @@ bool read_identifiers(const std::string& text, bool cplusplus, bool to_line_end,
             after_hash = false;
             after_define = false;
             after_undef = false;
+            after_test = false;
             header_ok = false;
             after_paste = false;
             after_comma = false;
@@ -1185,8 +1189,10 @@ bool read_identifiers(const std::string& text, bool cplusplus, bool to_line_end,
         const bool was_after_hash {after_hash};
         const bool was_after_define {after_define};
         const bool was_after_undef {after_undef};
+        const bool was_after_test {after_test};
         after_define = false;
         after_undef = false;
+        after_test = false;
         const bool was_after_paste {after_paste};
         const bool was_after_comma {after_comma};
         const bool was_paste_after_comma {paste_after_comma};
@@ -1490,6 +1496,7 @@ bool read_identifiers(const std::string& text, bool cplusplus, bool to_line_end,
                     after_define = true;
                 }
                 after_undef = name == "undef";
+                after_test = name == "ifdef" || name == "ifndef" || name == "elifdef" || name == "elifndef";
                 after_pragma = name == "pragma";
                 if (name == "pragma" && hazards != nullptr)
                 {
@@ -1546,6 +1553,10 @@ bool read_identifiers(const std::string& text, bool cplusplus, bool to_line_end,
             if ((was_after_define || was_after_undef) && hazards != nullptr)
             {
                 hazards->macro_operands.push_back({name, sp.line[start], sp.col[start]});
+            }
+            if ((was_after_test || (in_condition && was_defined != 0 && name != "defined")) && hazards != nullptr)
+            {
+                hazards->presence_operands.push_back({name, sp.line[start], sp.col[start]});
             }
             if ((name == "__has_embed" || name == "__has_include" || name == "__has_include_next") &&
                 hazards != nullptr)
@@ -1976,9 +1987,44 @@ bool pp_identifiers(const std::string& text, bool cplusplus, std::vector<PpIdent
             dest.insert(dest.end(), common.begin(), common.end());
         };
         intersect_hz(&PpHazards::macro_operands, hazards->macro_operands);
+        intersect_hz(&PpHazards::presence_operands, hazards->presence_operands);
         intersect_hz(&PpHazards::number_calls, hazards->number_calls);
     }
     return ok;
+}
+
+std::set<std::string> pp_unexpanded_names(const PpDirective& d)
+{
+    const bool define {d.name == "define"};
+    const bool test {d.name == "ifdef" || d.name == "ifndef" || d.name == "elifdef" || d.name == "elifndef"};
+    std::set<std::string> operands;
+    std::set<std::string> expanded;
+    for (const std::vector<std::string>* words : {&d.words, &d.line_words})
+    {
+        const std::vector<std::string>& w {*words};
+        std::set<size_t> at;
+        if (test && !w.empty())
+        {
+            at.insert(0U);
+        }
+        for (size_t i {0U}; i < w.size(); ++i)
+        {
+            if (w[i] == "defined")
+            {
+                at.insert(i + 1U < w.size() && w[i + 1U] == "(" ? i + 2U : i + 1U);
+            }
+        }
+        // (the first word of a `#define` is the macro's name, which is not read there)
+        for (size_t i {define ? 1U : 0U}; i < w.size(); ++i)
+        {
+            (at.count(i) != 0U ? operands : expanded).insert(w[i]);
+        }
+    }
+    for (const std::string& name : expanded)
+    {
+        operands.erase(name);
+    }
+    return operands;
 }
 
 bool pp_directives(const std::string& text, bool cplusplus, std::vector<std::vector<PpDirective>>& readings,
@@ -3618,6 +3664,148 @@ bool pp_valid_utf8(const std::string& text)
         k += length;
     }
     return true;
+}
+
+bool pp_is_name(const std::string& token)
+{
+    return !token.empty() && is_id_start(token.front());
+}
+
+std::optional<PpTextTokens> pp_text_tokens(const std::string& text, bool cplusplus)
+{
+    const Spliced sp {splice_lines(text)};
+    const std::string& s {sp.s};
+    const size_t n {s.size()};
+    PpTextTokens out;
+    bool line_start {true}; // only blanks and comments since the newline: a `#` here starts a directive
+    size_t directive {0U};  // the directive of the line, 0: none
+    size_t word {0U};       // the tokens of the directive after its `#`, so far
+    const auto add = [&](size_t at, std::string token)
+    {
+        if (directive != 0U)
+        {
+            PpTextTokens::Directive& d {out.directives[directive - 1U]};
+            ++word;
+            if (word == 1U)
+            {
+                d.name = token;
+            }
+            else if (word == 2U && (d.name == "define" || d.name == "undef"))
+            {
+                d.defines = token;
+            }
+        }
+        line_start = false;
+        out.tokens.push_back({sp.raw[at], std::move(token), directive});
+    };
+    for (size_t i {0U}; i < n;)
+    {
+        const char c {s[i]};
+        if (c == '\n')
+        {
+            line_start = true;
+            directive = 0U;
+            ++i;
+        }
+        else if (is_blank(c))
+        {
+            ++i;
+        }
+        else if (s.compare(i, 2U, "//") == 0)
+        {
+            i = std::min(s.find('\n', i), n);
+        }
+        else if (s.compare(i, 2U, "/*") == 0)
+        {
+            const size_t close {s.find("*/", i + 2U)};
+            if (close == std::string::npos)
+            {
+                return std::nullopt;
+            }
+            i = close + 2U; // a comment over lines ends no line: the directive goes on
+        }
+        else if (line_start && (c == '#' || s.compare(i, 2U, "%:") == 0))
+        {
+            out.directives.emplace_back();
+            directive = out.directives.size();
+            word = 0U;
+            out.tokens.push_back({sp.raw[i], "", directive});
+            line_start = false;
+            i += c == '#' ? 1U : 2U;
+        }
+        else if (std::isdigit(static_cast<unsigned char>(c)) != 0 ||
+                 (c == '.' && i + 1U < n && std::isdigit(static_cast<unsigned char>(s[i + 1U])) != 0))
+        {
+            // a pp-number: a digit separator and the sign of an exponent are part of it
+            size_t e {i + 1U};
+            while (e < n)
+            {
+                if ((s[e] == '+' || s[e] == '-') && std::strchr("eEpP", s[e - 1U]) != nullptr)
+                {
+                    ++e;
+                }
+                else if (s[e] == '\'' && e + 1U < n && is_id_char(s[e + 1U]))
+                {
+                    e += 2U;
+                }
+                else if (is_id_char(s[e]) || s[e] == '.')
+                {
+                    ++e;
+                }
+                else
+                {
+                    break;
+                }
+            }
+            add(i, "");
+            i = e;
+        }
+        else if (is_id_start(c))
+        {
+            size_t e {i};
+            while (e < n && is_id_char(s[e]))
+            {
+                ++e;
+            }
+            const std::string id {s.substr(i, e - i)};
+            if (cplusplus && e < n && s[e] == '"' && raw_string_prefix(id))
+            {
+                const size_t end {raw_literal_end(s, e)};
+                if (end == std::string::npos)
+                {
+                    return std::nullopt;
+                }
+                add(i, "");
+                i = end;
+                continue;
+            }
+            if (e < n && (s[e] == '"' || s[e] == '\'') && (id == "u8" || id == "u" || id == "U" || id == "L"))
+            {
+                i = e; // an encoding prefix: one token with the literal
+                continue;
+            }
+            add(i, id);
+            i = e;
+        }
+        else if (c == '"' || c == '\'')
+        {
+            const size_t end {quoted_end(s, i)};
+            add(i, "");
+            i = end != std::string::npos ? end : std::min(s.find('\n', i), n);
+        }
+        else if (c == '<' && directive != 0U && word == 1U && include_like(out.directives[directive - 1U].name))
+        {
+            const size_t close {s.find_first_of(">\n", i + 1U)};
+            add(i, "");
+            i = close == std::string::npos ? n : (s[close] == '>' ? close + 1U : close);
+        }
+        else
+        {
+            add(i, c == '(' ? std::string(1U, c) : std::string());
+            ++i;
+        }
+    }
+    return out;
 }
 
 bool pp_above_u64(const std::string& constant)

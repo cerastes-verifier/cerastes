@@ -1,0 +1,6 @@
+- test-mutator-3: b2 ready; step 1 (three commands) + mkwt test-mutator-3/wt running
+- step1 green (cmd1 51 passed, cmd2 16 ok 1 skip, cmd3 22 ok). new tests written in tests/annotations (under_cerastes_{inner,elif,comment}, two_up.., mid.., one_inclusion_of_two, push/pop_macro, undef_in_header, other_names); checking on b2, then mutants in test-mutator-3/wt
+- done; report 1 written; left: test-mutator-3/wt, frozen/test-mutator-3
+- round 3 done (define tests, 2 suite tests); waiting for next frozen build for mutants of the new condition
+- round 4 done; all killed; handing back
+- round 5 done (measured names in test_build_check.py)

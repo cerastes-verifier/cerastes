@@ -372,4 +372,66 @@ public:
 #endif
 #endif
 
+// The build's check (decision 0083 item 6), C++ only: `CERASTES_BUILT_WITH_LIBSTDCXX(16);` or `CERASTES_BUILT_WITH_LIBCXX(21);`, written after
+// the program's includes, makes cerastes and every ordinary compiler refuse the file under another C++ library, another major version of it or
+// one of the switches below, which change the library's ABI.  cerastes accepts the line as written: the macro's name in the file's own text,
+// outside another macro and outside a preprocessor directive, with one decimal number.  Nor does it accept a line that could pass a build
+// that it is there to stop: (i) one in a group whose condition names __CERASTES__, or in a file that such a group includes; (ii) one of a
+// program whose own files define or undefine (`#define`, `#undef`, `push_macro`, `pop_macro`), in a skipped group too, a name that the line
+// reads: one that it tests, `static_assert`, `__builtin_strcmp`, the check or a helper of it.  Nor a line in a group that the preprocessor
+// skips: the line for another platform goes into a header that is included from that group.
+#ifdef __cplusplus
+#  define CERASTES_BUILD_TEXT_(x) #x
+#  define CERASTES_BUILD_EXPANDED_(x) CERASTES_BUILD_TEXT_(x)
+// a switch that the library always defines is tested by its value
+#  define CERASTES_BUILD_VALUE_(library, name, value) \
+    static_assert((name) == (value), "this program was verified with " library " with " #name "=" #value)
+// a switch that is undefined by default is tested by its spelling: an undefined name stringifies to itself.  It is followed by `()`, so that a
+// build that defines it as a function-like macro is seen too.  The builtin is named from the global scope, so that a name of a namespace
+// around the line does not hide it
+#  define CERASTES_BUILD_UNSET_(library, name)                                           \
+    static_assert(::__builtin_strcmp(CERASTES_BUILD_EXPANDED_(name()), #name "()") == 0, \
+                  "this program was verified with " library " without " #name)
+// The closed list of switches, one line for each.
+#  define CERASTES_BUILT_WITH_LIBSTDCXX(cerastes_major_)                             \
+    static_assert(_GLIBCXX_RELEASE == (cerastes_major_),                             \
+                  "this program was verified with libstdc++ " #cerastes_major_);     \
+    CERASTES_BUILD_VALUE_("libstdc++ " #cerastes_major_, _GLIBCXX_USE_CXX11_ABI, 1); \
+    CERASTES_BUILD_UNSET_("libstdc++ " #cerastes_major_, _GLIBCXX_DEBUG);            \
+    CERASTES_BUILD_UNSET_("libstdc++ " #cerastes_major_, _GLIBCXX_DEBUG_PEDANTIC);   \
+    CERASTES_BUILD_UNSET_("libstdc++ " #cerastes_major_, _GLIBCXX_PARALLEL);         \
+    CERASTES_BUILD_UNSET_("libstdc++ " #cerastes_major_, _GLIBCXX_USE_POSIX_SEMAPHORE)
+#  define CERASTES_BUILT_WITH_LIBCXX(cerastes_major_)                                                              \
+    static_assert(_LIBCPP_VERSION / 10000 == (cerastes_major_),                                                    \
+                  "this program was verified with libc++ " #cerastes_major_);                                      \
+    CERASTES_BUILD_VALUE_("libc++ " #cerastes_major_, _LIBCPP_ABI_VERSION, 1);                                     \
+    CERASTES_BUILD_UNSET_("libc++ " #cerastes_major_, _LIBCPP_ABI_BOUNDED_ITERATORS);                              \
+    CERASTES_BUILD_UNSET_("libc++ " #cerastes_major_, _LIBCPP_ABI_BOUNDED_ITERATORS_IN_STRING);                    \
+    CERASTES_BUILD_UNSET_("libc++ " #cerastes_major_, _LIBCPP_ABI_BOUNDED_ITERATORS_IN_VECTOR);                    \
+    CERASTES_BUILD_UNSET_("libc++ " #cerastes_major_, _LIBCPP_ABI_BOUNDED_ITERATORS_IN_STD_ARRAY);                 \
+    CERASTES_BUILD_UNSET_("libc++ " #cerastes_major_, _LIBCPP_ABI_BOUNDED_UNIQUE_PTR);                             \
+    CERASTES_BUILD_UNSET_("libc++ " #cerastes_major_, _LIBCPP_ABI_OPTIMIZED_FUNCTION);                             \
+    CERASTES_BUILD_UNSET_("libc++ " #cerastes_major_, _LIBCPP_ABI_BITSET_VECTOR_BOOL_CONST_SUBSCRIPT_RETURN_BOOL); \
+    CERASTES_BUILD_UNSET_("libc++ " #cerastes_major_, _LIBCPP_ABI_ENABLE_SHARED_PTR_TRIVIAL_ABI);                  \
+    CERASTES_BUILD_UNSET_("libc++ " #cerastes_major_, _LIBCPP_ABI_ENABLE_UNIQUE_PTR_TRIVIAL_ABI);                  \
+    CERASTES_BUILD_UNSET_("libc++ " #cerastes_major_, _LIBCPP_ABI_FIX_CITYHASH_IMPLEMENTATION);                    \
+    CERASTES_BUILD_UNSET_("libc++ " #cerastes_major_, _LIBCPP_ABI_FIX_UNORDERED_CONTAINER_SIZE_TYPE);              \
+    CERASTES_BUILD_UNSET_("libc++ " #cerastes_major_, _LIBCPP_ABI_FIX_UNORDERED_NODE_POINTER_UB);                  \
+    CERASTES_BUILD_UNSET_("libc++ " #cerastes_major_, _LIBCPP_ABI_FORWARD_LIST_REMOVE_NODE_POINTER_UB);            \
+    CERASTES_BUILD_UNSET_("libc++ " #cerastes_major_, _LIBCPP_ABI_INCOMPLETE_TYPES_IN_DEQUE);                      \
+    CERASTES_BUILD_UNSET_("libc++ " #cerastes_major_, _LIBCPP_ABI_IOS_ALLOW_ARBITRARY_FILL_VALUE);                 \
+    CERASTES_BUILD_UNSET_("libc++ " #cerastes_major_, _LIBCPP_ABI_LIST_REMOVE_NODE_POINTER_UB);                    \
+    CERASTES_BUILD_UNSET_("libc++ " #cerastes_major_, _LIBCPP_ABI_NO_COMPRESSED_PAIR_PADDING);                     \
+    CERASTES_BUILD_UNSET_("libc++ " #cerastes_major_, _LIBCPP_ABI_NO_FILESYSTEM_INLINE_NAMESPACE);                 \
+    CERASTES_BUILD_UNSET_("libc++ " #cerastes_major_, _LIBCPP_ABI_NO_ITERATOR_BASES);                              \
+    CERASTES_BUILD_UNSET_("libc++ " #cerastes_major_, _LIBCPP_ABI_NO_RANDOM_DEVICE_COMPATIBILITY_LAYOUT);          \
+    CERASTES_BUILD_UNSET_("libc++ " #cerastes_major_, _LIBCPP_ABI_REGEX_CONSTANTS_NONZERO);                        \
+    CERASTES_BUILD_UNSET_("libc++ " #cerastes_major_, _LIBCPP_ABI_STRING_OPTIMIZED_EXTERNAL_INSTANTIATION);        \
+    CERASTES_BUILD_UNSET_("libc++ " #cerastes_major_, _LIBCPP_ABI_TREE_REMOVE_NODE_POINTER_UB);                    \
+    CERASTES_BUILD_UNSET_("libc++ " #cerastes_major_, _LIBCPP_ABI_USE_WRAP_ITER_IN_STD_ARRAY);                     \
+    CERASTES_BUILD_UNSET_("libc++ " #cerastes_major_, _LIBCPP_ABI_USE_WRAP_ITER_IN_STD_STRING_VIEW);               \
+    CERASTES_BUILD_UNSET_("libc++ " #cerastes_major_, _LIBCPP_ABI_VARIANT_INDEX_TYPE_OPTIMIZATION);                \
+    CERASTES_BUILD_UNSET_("libc++ " #cerastes_major_, _LIBCPP_DEPRECATED_ABI_DISABLE_PAIR_TRIVIAL_COPY_CTOR)
+#endif
+
 #endif // CERASTES_H

@@ -1,0 +1,82 @@
+DBL_MAX	1	MAXDOUBLE	values.h gcc-16
+DBL_MIN	1	MINDOUBLE	values.h gcc-16
+FLT_MAX	1	MAXFLOAT	values.h gcc-16
+FLT_MIN	1	MINFLOAT	values.h gcc-16
+INT_MAX	11	CDSL_CURRENT CDSL_NONE FP_ILOGBNAN INT_MIN MAXINT	linux/cdrom.h gcc-16
+INT_MIN	2	FP_ILOGB0 MININT	opencl-c-base.h clang-21
+LLONG_MAX	3	FFI_LONG_LONG_MAX LLONG_MIN ULLONG_MAX	ffi.h gcc-16
+LONG_LONG_MAX	3	FFI_LONG_LONG_MAX LONG_LONG_MIN ULONG_LONG_MAX	ffi.h g++-16
+LONG_MAX	4	LONG_MIN MAXLONG SSIZE_MAX ULONG_MAX	argp.h gcc-16
+LONG_MIN	1	MINLONG	values.h gcc-16
+MINLONG	1	HIBITL	values.h gcc-16
+MINSHORT	1	HIBITS	values.h gcc-16
+SCHAR_MAX	3	CHAR_MAX SCHAR_MIN UCHAR_MAX	argp.h gcc-16
+SCHAR_MIN	1	CHAR_MIN	argp.h gcc-16
+SHRT_MAX	3	MAXSHORT SHRT_MIN USHRT_MAX	values.h gcc-16
+SHRT_MIN	1	MINSHORT	values.h gcc-16
+ULONG_MAX	2	SHMALL SHMMAX	linux/shm.h gcc-16
+_MM_CMPINT_GE	48	_mm256_cmpge_epi16_mask _mm256_cmpge_epi32_mask _mm256_cmpge_epi64_mask _mm256_cmpge_epi8_mask _mm256_cmpge_epu16_mask	immintrin.h clang-21
+_MM_CMPINT_GT	48	_mm256_cmpgt_epi16_mask _mm256_cmpgt_epi32_mask _mm256_cmpgt_epi64_mask _mm256_cmpgt_epi8_mask _mm256_cmpgt_epu16_mask	immintrin.h clang-21
+_MM_FROUND_CEIL	6	_mm256_ceil_pd _mm256_ceil_ps _mm_ceil_pd _mm_ceil_ps _mm_ceil_sd	immintrin.h gcc-16
+_MM_FROUND_FLOOR	6	_mm256_floor_pd _mm256_floor_ps _mm_floor_pd _mm_floor_ps _mm_floor_sd	immintrin.h gcc-16
+__DBL_DENORM_MIN__	1	DBL_TRUE_MIN	float.h gcc-16
+__DBL_EPSILON__	1	DBL_EPSILON	float.h gcc-16
+__DBL_MAX__	1	DBL_MAX	float.h gcc-16
+__DBL_MIN__	1	DBL_MIN	float.h gcc-16
+__DBL_NORM_MAX__	1	DBL_NORM_MAX	float.h gcc-16
+__DECIMAL_DIG__	1	DECIMAL_DIG	float.h gcc-16
+__FLT_DENORM_MIN__	1	FLT_TRUE_MIN	float.h gcc-16
+__FLT_EPSILON__	1	FLT_EPSILON	float.h gcc-16
+__FLT_MAX__	1	FLT_MAX	float.h gcc-16
+__FLT_MIN__	1	FLT_MIN	float.h gcc-16
+__FLT_NORM_MAX__	1	FLT_NORM_MAX	float.h gcc-16
+__INT16_MAX__	1	INT16_MAX	stdint-gcc.h gcc-16
+__INT32_MAX__	1	INT32_MAX	stdint-gcc.h gcc-16
+__INT64_MAX__	1	INT64_MAX	stdint-gcc.h gcc-16
+__INT8_MAX__	1	INT8_MAX	stdint-gcc.h gcc-16
+__INTMAX_MAX__	1	INTMAX_MAX	stdint-gcc.h gcc-16
+__INTPTR_MAX__	1	INTPTR_MAX	stdint-gcc.h gcc-16
+__INT_FAST64_MAX__	1	INT_FAST64_MAX	stdint-gcc.h gcc-16
+__INT_FAST8_MAX__	1	INT_FAST8_MAX	stdint-gcc.h gcc-16
+__INT_LEAST16_MAX__	1	INT_LEAST16_MAX	stdint-gcc.h gcc-16
+__INT_LEAST32_MAX__	1	INT_LEAST32_MAX	stdint-gcc.h gcc-16
+__INT_LEAST64_MAX__	1	INT_LEAST64_MAX	stdint-gcc.h gcc-16
+__INT_LEAST8_MAX__	1	INT_LEAST8_MAX	stdint-gcc.h gcc-16
+__INT_MAX__	3	INT_MAX INT_MIN UINT_MAX	argp.h gcc-16
+__LDBL_DENORM_MIN__	1	LDBL_TRUE_MIN	float.h gcc-16
+__LDBL_EPSILON__	1	LDBL_EPSILON	float.h gcc-16
+__LDBL_MAX__	1	LDBL_MAX	float.h gcc-16
+__LDBL_MIN__	1	LDBL_MIN	float.h gcc-16
+__LDBL_NORM_MAX__	1	LDBL_NORM_MAX	float.h gcc-16
+__LONG_LONG_MAX__	6	LLONG_MAX LLONG_MIN LONG_LONG_MAX LONG_LONG_MIN ULLONG_MAX	argp.h gcc-16
+__LONG_MAX__	3	LONG_MAX LONG_MIN ULONG_MAX	argp.h gcc-16
+__PTRDIFF_MAX__	1	PTRDIFF_MAX	stdint-gcc.h gcc-16
+__SCHAR_MAX__	4	CHAR_MAX SCHAR_MAX SCHAR_MIN UCHAR_MAX	argp.h clang-21
+__SHRT_MAX__	3	SHRT_MAX SHRT_MIN USHRT_MAX	argp.h gcc-16
+__SIG_ATOMIC_MAX__	2	SIG_ATOMIC_MAX __SIG_ATOMIC_MIN__	stdint-gcc.h gcc-16
+__SIZE_MAX__	3	CLK_NULL_EVENT CLK_NULL_RESERVE_ID SIZE_MAX	opencl-c-base.h clang-21
+__UINT16_MAX__	1	UINT16_MAX	stdint-gcc.h gcc-16
+__UINT32_MAX__	1	UINT32_MAX	stdint-gcc.h gcc-16
+__UINT64_MAX__	1	UINT64_MAX	stdint-gcc.h gcc-16
+__UINT8_MAX__	1	UINT8_MAX	stdint-gcc.h gcc-16
+__UINTMAX_MAX__	1	UINTMAX_MAX	stdint-gcc.h gcc-16
+__UINTPTR_MAX__	1	UINTPTR_MAX	stdint-gcc.h gcc-16
+__UINT_FAST64_MAX__	1	UINT_FAST64_MAX	stdint-gcc.h gcc-16
+__UINT_FAST8_MAX__	1	UINT_FAST8_MAX	stdint-gcc.h gcc-16
+__UINT_LEAST16_MAX__	1	UINT_LEAST16_MAX	stdint-gcc.h gcc-16
+__UINT_LEAST32_MAX__	1	UINT_LEAST32_MAX	stdint-gcc.h gcc-16
+__UINT_LEAST64_MAX__	1	UINT_LEAST64_MAX	stdint-gcc.h gcc-16
+__UINT_LEAST8_MAX__	1	UINT_LEAST8_MAX	stdint-gcc.h gcc-16
+__WCHAR_MAX	2	WCHAR_MAX __WCHAR_MIN	arpa/nameser.h gcc-16
+__WCHAR_MAX__	3	WCHAR_MAX __WCHAR_MAX __WCHAR_MIN__	stdint-gcc.h gcc-16
+__WCHAR_MIN	1	WCHAR_MIN	arpa/nameser.h gcc-16
+__WINT_MAX__	1	WINT_MAX	stdint-gcc.h gcc-16
+atomic_compare_exchange_strong_explicit	1	atomic_compare_exchange_strong	stdatomic.h gcc-16
+atomic_compare_exchange_weak_explicit	1	atomic_compare_exchange_weak	stdatomic.h gcc-16
+atomic_exchange_explicit	1	atomic_exchange	stdatomic.h gcc-16
+atomic_load_explicit	1	atomic_load	stdatomic.h gcc-16
+atomic_store_explicit	2	atomic_init atomic_store	stdatomic.h gcc-16
+bit_ABM	1	bit_LZCNT	cpuid.h clang-21
+isunordered	5	isgreater isgreaterequal isless islessequal islessgreater	math.h clang-21
+noreturn	2	WASM_RT_NO_RETURN _LIBCXXABI_NORETURN	wasm-rt-exceptions.h gcc-16
+static_assert	1	_LIBCPP_EAT_SEMICOLON	__locale clang++-21

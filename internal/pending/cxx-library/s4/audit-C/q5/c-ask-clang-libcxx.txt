@@ -1,0 +1,3 @@
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-C/p/sv.cpp:8: error: postcondition: the postcondition of `f` may not hold
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-C/p/sv.cpp:6: note: this is the postcondition
+rc=1

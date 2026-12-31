@@ -1,0 +1,10 @@
+checks 133 not as wanted: 1
+  ('clang/libc++21', 'abi', 'passes')
+FE g++-16/16 default ok switches not caught: []
+FE g++-15/15 default ok switches not caught: []
+FE clang/16 default ok switches not caught: []
+FE clang/15 default ok switches not caught: []
+FE clang/libc++21 default ok switches not caught: []
+static_assert(_GLIBCXX_USE_CXX11_ABI == 1 && U(_GLIBCXX_DEBUG) && U(_GLIBCXX_DEBUG_PEDANTIC) && U(_GLIBCXX_PARALLEL), "cerastes-line");
+
+static_assert(_LIBCPP_ABI_VERSION == 1 && U(_LIBCPP_ABI_ALTERNATE_STRING_LAYOUT) && U(_LIBCPP_ABI_BITSET_VECTOR_BOOL_CONST_SUBSCRIPT_RETURN_BOOL) && U(_LIBCPP_ABI_BOUNDED_ITERATORS) && U(_LIBCPP_ABI_B

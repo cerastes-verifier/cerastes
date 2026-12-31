@@ -79,6 +79,11 @@ There are eleven annotations. You write them with macros from `<cerastes.h>`:
 | `CERASTES_LEMMA(G)`
 | at file scope
 | a lemma: a function whose call proves its `ensures` (<<lemmas>>)
+
+| `CERASTES_BUILT_WITH_LIBSTDCXX(N);`, `CERASTES_BUILT_WITH_LIBCXX(N);`
+| pass:[C++] only, at file scope after the includes
+| no annotation but a check of the build: the file compiles only with version `N` of that pass:[C++] library
+  (xref:verifying.adoc#built-with[Let the build check it])
 |===
 
 Include the header once, with `#include <cerastes.h>`. The first example below
@@ -277,11 +282,8 @@ cerastes does. A contract that you write a second time may therefore not name an
 (`std::size_t` too), a member of a template's instance, or a builtin such as `offsetof`: write such a contract
 once, on the first declaration.
 
-*Known gap: a wrong program can be reported as verified* (pass:[C++]). cerastes does not see how a type argument was written
-that you give to one of its own function templates (`cerastes::old<T>(n)`), nor a library trait in the parameter type of a
-function pointer in a contract written twice. If `T` is a computed type that GCC and Clang read differently
-(`std::remove_const<decltype(...)>::type`), the contract can say something else to a compiler. Write `cerastes_old(n)`,
-which needs no type.
+A type argument written out on one of cerastes's own function templates (`cerastes::old<int>(n)`) is rejected in every contract: write the call
+without the list (`cerastes_old(n)`, `cerastes::old(n)`, `cerastes::owns(*p)`), which finds the type from its argument.
 
 [source,cpp]
 ----

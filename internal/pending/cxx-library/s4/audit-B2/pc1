@@ -1,0 +1,293 @@
+a01.cpp  2 error #cerastes-unsupported_expression
+a02.cpp  2 error #cerastes-annotation_macro_changed
+a04.cpp  2 error #40
+a05b.cpp  2 error #cerastes-program_macro_in_system_file
+a05.cpp  2 error #cerastes-program_macro_in_system_file
+a06.cpp  2 error #cerastes-config_macro_read
+a07.cpp  2 error #cerastes-config_macro_read
+a08b.cpp  2 error #cerastes-config_macro_read
+a08.cpp  2 error #cerastes-config_macro_read
+a09.cpp  2 error #cerastes-config_macro_read
+a10.cpp  2 error #cerastes-config_macro_read
+a10.cpp  2 error #cerastes-config_macro_read
+a10_noline.cpp  2 error #cerastes-config_macro_read
+a11.cpp  2 error #20
+a11.cpp  2 error #cerastes-config_macro_read
+a11_noline.cpp  2 error #20
+a12b.cpp  2 error #cerastes-unsupported_expression
+a12.cpp  2 error #cerastes-config_macro_read
+a12.cpp  2 error #cerastes-config_macro_read
+a12_noline.cpp  2 error #cerastes-config_macro_read
+a13.cpp  2 error #cerastes-config_macro_read
+a14.cpp  2 error #cerastes-config_macro_read
+a15.cpp  2 error #cerastes-config_macro_read
+a16b.cpp  3 error #59
+a16.cpp  2 error #14-
+a17b.cpp  2 error #cerastes-config_macro_read
+a17.cpp  2 error #cerastes-config_macro_read
+a18.cpp  2 error #cerastes-config_macro_read
+a19.cpp  2 error #cerastes-config_macro_read
+a1.cpp  2 error #cerastes-config_macro_read
+a1_noline.cpp  2 error #cerastes-config_macro_read
+a20.cpp  2 error #cerastes-config_macro_read
+a21.cpp  2 error #77-
+a22.cpp  2 error #77-
+a23.cpp  2 error #cerastes-annotation_macro_changed
+a24b.cpp  2 error #77-
+a24.cpp  2 error #cerastes-annotation_macro_changed
+a25.cpp  2 error #cerastes-config_macro_read
+a26.cpp  2 error #cerastes-config_macro_read
+a27.cpp  2 error #cerastes-config_macro_read
+a28b.cpp  2 error #cerastes-config_macro_read
+a28c.cpp  2 error #cerastes-config_macro_read
+a28.cpp  2 error #cerastes-config_macro_read
+a29.cpp  2 error #cerastes-config_macro_read
+a2.cpp  2 error #cerastes-config_macro_read
+a2_noline.cpp  2 error #cerastes-config_macro_read
+a30.cpp  2 error #cerastes-unsupported_expression
+a31.cpp  2 error #cerastes-config_macro_read
+a32.cpp  2 error #cerastes-config_macro_read
+a33.cpp  2 error #cerastes-config_macro_read
+a34.cpp  2 error #cerastes-program_macro_in_system_file
+a36.cpp  2 error #79
+a3.cpp  2 error #20
+a3_noline.cpp  2 error #20
+a40.cpp  2 error #cerastes-program_macro_in_system_file
+a41.cpp  2 error #cerastes-unsupported_annotation
+a42.cpp  2 error #cerastes-config_macro_read
+a43.cpp  2 error #cerastes-config_macro_read
+a44.cpp  2 error #cerastes-config_macro_read
+a4.cpp  2 error #cerastes-config_macro_read
+a4_noline.cpp  2 error #cerastes-config_macro_read
+a5.cpp  2 error #20
+a5_noline.cpp  2 error #20
+a6.cpp  2 error #cerastes-config_macro_read
+a6_noline.cpp  2 error #cerastes-config_macro_read
+a7.cpp  2 error #cerastes-config_macro_read
+a7_noline.cpp  2 error #cerastes-config_macro_read
+a8.cpp  2 error #cerastes-config_macro_read
+a8_noline.cpp  2 error #cerastes-config_macro_read
+a9.cpp  2 error #cerastes-config_macro_read
+a9_noline.cpp  2 error #cerastes-config_macro_read
+abi_base.cpp  3 did not finish
+abi.cpp  3 did not finish
+attr.cpp  2 error #cerastes-config_macro_read
+aud1_only.cpp  3 did not finish
+aud2_abi.cpp  3 did not finish
+aud2_undef.cpp  3 did not finish
+aud_good.cpp  3 did not finish
+c_CERASTES_ATTRIBUTES_.cpp  2 error #cerastes-annotation_changes_program
+c_CERASTES_BUILD_VALUE_.cpp  3 did not finish
+c_CERASTES_BUILT_WITH_LIBSTDCXX.cpp  2 error #cerastes-config_macro_read
+c___CERASTES__.cpp  3 did not finish
+c_CERASTES_H.cpp  3 did not finish
+c_CERASTES_RUN_CONTRACTS.cpp  2 error #cerastes-config_macro_read
+c___clang__.cpp  2 error #cerastes-config_macro_read
+c___cpp_static_assert.cpp  3 did not finish
+c___EDG__.cpp  2 error #cerastes-config_macro_read
+c__GLIBCXX_DEBUG.cpp  2 error #cerastes-config_macro_read
+c__GLIBCXX_USE_CXX11_ABI.cpp  3 did not finish
+c_NDEBUG.cpp  2 error #cerastes-config_macro_read
+c___NO_BUILTIN__.cpp  2 error #cerastes-config_macro_read
+c___OPTIMIZE__.cpp  2 error #cerastes-config_macro_read
+c___STDC_HOSTED__.cpp  2 error #cerastes-config_macro_read
+c___STRICT_ANSI__.cpp  3 did not finish
+cx.cpp  2 error #20
+d1.cpp  3 did not finish
+d2.cpp  3 did not finish
+d3.cpp  3 did not finish
+d4.cpp  3 did not finish
+e1.cpp  2 error #20
+e2.cpp  2 error #20
+e3.cpp  2 error #20
+e4.cpp  2 error #20
+e5.cpp  2 error #20
+e6.cpp  2 error #20
+e7.cpp  2 error #20
+e8.cpp  2 error #20
+earlychar.cpp  2 error #cerastes-unsupported_expression
+early.cpp  2 error #cerastes-unsupported_annotation
+edg.cpp  2 error #cerastes-config_macro_read
+fr.cpp  2 error #20
+g01.cpp  3 did not finish
+g02.cpp  3 did not finish
+g1.cpp  2 error #1847
+g2.cpp  2 error #1847
+g3.cpp  2 error #1835
+g4.cpp  2 error #125
+g5.cpp  2 error #1847
+g6.cpp  rc=2 :: 1 error detected in the compilation of "/home/matt/Documents/cerastes/cerastes/.clau
+g7.cpp  rc=2 :: 1 error detected in the compilation of "/home/matt/Documents/cerastes/cerastes/.clau
+good.cpp  3 did not finish
+h01.cpp  2 error #20
+h02.cpp  2 error #cerastes-unrecognized_attribute
+h03.cpp  2 error #cerastes-unrecognized_attribute
+hasattr.cpp  2 error #cerastes-config_macro_read
+inc_comment.cpp  2 error #cerastes-ambiguous_source_text
+inc_computed.cpp  2 error #cerastes-unsupported_annotation
+inc.cpp  3 did not finish
+inc_deep.cpp  3 did not finish
+inc_elif.cpp  3 did not finish
+inc_else.cpp  3 did not finish
+inc_mid.cpp  3 did not finish
+inc_splice.cpp  3 did not finish
+j1.cpp  2 error #cerastes-config_macro_read
+j2.cpp  2 error #cerastes-unsupported_annotation
+j3.cpp  3 did not finish
+j4.cpp  3 did not finish
+j5.cpp  2 error #20
+j6.cpp  2 error #20
+k1.cpp  2 error #cerastes-unsupported_expression
+k2.cpp  2 error #cerastes-unsupported_expression
+k3.cpp  2 error #cerastes-unsupported_expression
+k4.cpp  2 error #40
+k5.cpp  2 error #cerastes-program_macro_in_system_file
+k6.cpp  2 error #54-
+k7.cpp  2 error #cerastes-program_macro_in_system_file
+k8.cpp  2 error #cerastes-unsupported_expression
+live_drop.cpp  2 error #cerastes-config_macro_read
+live_id.cpp  2 error #cerastes-config_macro_read
+live_id_lines.cpp  2 error #cerastes-config_macro_read
+live_str.cpp  2 error #cerastes-unsupported_expression
+m01.cpp  2 error #cerastes-config_macro_read
+m02.cpp  2 error #cerastes-config_macro_read
+m03.cpp  2 error #cerastes-config_macro_read
+m04.cpp  2 error #cerastes-config_macro_read
+m05.cpp  2 error #79
+m06.cpp  2 error #cerastes-config_macro_read
+m07.cpp  2 error #cerastes-config_macro_read
+m08.cpp  2 error #cerastes-config_macro_read
+m09.cpp  2 error #1038
+m10.cpp  2 error #cerastes-config_macro_read
+m11.cpp  2 error #cerastes-config_macro_read
+m12.cpp  2 error #cerastes-config_macro_read
+m13.cpp  2 error #cerastes-config_macro_read
+m15.cpp  2 error #cerastes-config_macro_read
+m16.cpp  2 error #cerastes-config_macro_read
+m17.cpp  2 error #cerastes-config_macro_read
+m18.cpp  2 error #cerastes-config_macro_read
+n10.cpp  3 did not finish
+n11.cpp  3 did not finish
+n12.cpp  3 did not finish
+n13.cpp  3 did not finish
+n14.cpp  3 did not finish
+n15.cpp  3 did not finish
+n1.cpp  2 error #cerastes-verifier_header_name
+n2.cpp  2 error #cerastes-verifier_header_name
+n3.cpp  2 error #cerastes-verifier_header_name
+n4.cpp  3 did not finish
+n5.cpp  2 error #cerastes-verifier_header_name
+n6.cpp  2 error #cerastes-verifier_header_name
+n7.cpp  3 did not finish
+n8.cpp  2 error #cerastes-config_macro_read
+n9.cpp  2 error #cerastes-system_header_pragma_in_verify
+ok_after.cpp  2 error #cerastes-unsupported_annotation
+ok_guard.cpp  3 did not finish
+ok_include.cpp  3 did not finish
+ok_linux.cpp  3 did not finish
+ok_linux_line.cpp  3 did not finish
+ok_mid.cpp  3 did not finish
+ok_once.cpp  3 did not finish
+ok_ownguard.cpp  3 did not finish
+ok_platform.cpp  3 did not finish
+ok_two.cpp  2 error #cerastes-config_macro_read
+ok_undef_other.cpp  3 did not finish
+only_base.cpp  3 did not finish
+only.cpp  3 did not finish
+opm.cpp  2 error #cerastes-preprocessor_state_change
+opp.cpp  2 error #cerastes-preprocessor_state_change
+popafter.cpp  3 did not finish
+pop.cpp  3 did not finish
+push.cpp  3 did not finish
+r00.cpp  3 did not finish
+r01.cpp  3 did not finish
+r02.cpp  3 did not finish
+r03.cpp  2 error #cerastes-config_macro_read
+run.cpp  2 error #20
+s01.cpp  2 error #cerastes-config_macro_read
+s02.cpp  2 error #cerastes-config_macro_read
+s03.cpp  3 did not finish
+skip_if0.cpp  2 error #cerastes-config_macro_read
+skip_nc.cpp  2 error #cerastes-config_macro_read
+skip_u.cpp  2 error #cerastes-config_macro_read
+t01.cpp  2 error #cerastes-unsupported_declaration
+t02.cpp  2 error #cerastes-unsupported_declaration
+t03.cpp  2 error #cerastes-unsupported_declaration
+t04.cpp  2 error #cerastes-unsupported_declaration
+t05.cpp  2 error #cerastes-unsupported_declaration
+t06.cpp  2 error #cerastes-unsupported_statement
+t07.cpp  3 did not finish
+t08.cpp  3 did not finish
+twice.cpp  3 did not finish
+twice_guard_c.cpp  3 did not finish
+twice_guard_o.cpp  3 did not finish
+u01.cpp  2 error #cerastes-annotation_macro_changed
+u02.cpp  2 error #cerastes-annotation_macro_changed
+u03.cpp  2 error #101
+u04.cpp  2 error #101
+u05.cpp  2 error #cerastes-program_macro_in_system_file
+u06.cpp  3 did not finish
+u07.cpp  2 error #cerastes-unsupported_declaration
+u08.cpp  3 did not finish
+u09.cpp  2 error #cerastes-unsupported_declaration
+u10.cpp  2 error #cerastes-annotation_macro_changed
+undef_after.cpp  3 did not finish
+undef_base.cpp  3 did not finish
+undef.cpp  3 did not finish
+undef_dbg.cpp  3 did not finish
+undef_digraph.cpp  3 did not finish
+undef_header.cpp  3 did not finish
+undef_rel.cpp  3 did not finish
+undef_skip.cpp  3 did not finish
+v01.cpp  2 error #cerastes-config_macro_read
+v02.cpp  2 error #cerastes-config_macro_read
+v03.cpp  2 error #cerastes-config_macro_read
+v04.cpp  2 error #cerastes-config_macro_read
+v05.cpp  2 error #cerastes-config_macro_read
+v06.cpp  2 error #cerastes-preprocessor_state_change
+v07.cpp  2 error #cerastes-config_macro_read
+v08.cpp  2 error #1038
+v09.cpp  2 error #79
+v10.cpp  2 error #cerastes-config_macro_read
+v11.cpp  2 error #cerastes-config_macro_read
+v12.cpp  2 error #cerastes-config_macro_read
+v13.cpp  2 error #cerastes-config_macro_read
+v14.cpp  2 error #cerastes-config_macro_read
+v15.cpp  2 error #cerastes-config_macro_read
+v16.cpp  2 error #cerastes-config_macro_read
+v17.cpp  2 error #cerastes-unsupported_annotation
+v18.cpp  2 error #cerastes-config_macro_read
+wrongpost.cpp  3 did not finish
+x01.cpp  2 error #cerastes-line_directive_in_verify
+x02.cpp  2 error #cerastes-line_directive_in_verify
+x03.cpp  2 error #cerastes-line_directive_in_verify
+x04.cpp  2 error #cerastes-unsupported_expression
+x05.cpp  2 error #125
+x06.cpp  2 error #29
+x07.cpp  2 error #125
+x08.cpp  3 did not finish
+x09.cpp  3 did not finish
+x10.cpp  2 error #cerastes-unsupported_declaration
+x11.cpp  2 error #cerastes-preprocessor_state_change
+x12.cpp  2 error #cerastes-config_macro_read
+x13.cpp  2 error #cerastes-config_macro_read
+x14.cpp  2 error #77-
+x15.cpp  3 did not finish
+x16.cpp  2 error #65
+x17.cpp  2 error #1574
+x18.cpp  2 error #20
+x19.cpp  2 error #cerastes-missing_decreases
+x20.cpp  3 did not finish
+x21.cpp  2 error #cerastes-unsupported_declaration
+x22.cpp  3 did not finish
+x23.cpp  2 error #65
+x24.cpp  2 error #cerastes-unsupported_attribute
+y01.cpp  3 did not finish
+y02.cpp  3 did not finish
+y03.cpp  3 did not finish
+y04.cpp  3 did not finish
+y05.cpp  3 did not finish
+y06.cpp  3 did not finish
+y07.cpp  3 did not finish
+y08.cpp  3 did not finish
+y09.cpp  3 did not finish

@@ -1,0 +1,2 @@
+S=/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s3; f=$1; b=$(basename $f .cpp); o="$b"
+for l in "" --stdlib=libc++; do r=$($S/frozen/j4/cerastes verify $l --cerastes_verify_selftest=silicon_timeout $f 2>&1); if grep -q 'did not finish within 0 seconds' <<<"$r"; then m=A; elif grep -q 'record 0084 C9' <<<"$r"; then m=C9; else m=$(grep -m1 error <<<"$r" | sed 's/.*error[^:]*: //' | cut -c1-120); fi; o="$o | $m"; done; echo "$o"

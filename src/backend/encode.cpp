@@ -1515,6 +1515,9 @@ private:
     bool reading_bound_ {false};
     // the number of functions and function templates of each name (record 0084 C4), made at the first question
     std::unordered_map<std::string_view, unsigned> name_counts_ {};
+    // referred_by_expression's classes, made at the first question
+    std::unordered_set<a_type_ptr> referred_ {};
+    bool referred_made_ {false};
     bool name_counts_made_ {false};
     // the positions of each name's parameters that a null pointer can go to (question 2038), made at the first question
     std::unordered_map<std::string_view, std::uint64_t> null_positions_ {};
@@ -23587,9 +23590,10 @@ private:
                 return seq_class_of(t).kind != SeqClassKind::none;
         }
     }
-    // The class, structure or union of the C++ library (declared in namespace `std` or inside it) that `t` is, is a reference to,
-    // is an array of, or holds as a member or a base; null when none.  Its size and alignment are those of the library that the
-    // front end reads (the chosen one, decision 0083), and a build may link another.
+    // The class, structure or union of the C++ library that `t` is, is a reference to, is an array of, or holds as a member or a
+    // base; null when none.  The library's is one declared in `std` or inside it, or in a file under the chosen library's own
+    // directories (of_cxx_library; libstdc++ has `__gnu_cxx` beside `std`).  The position asked is `decl_position`: the front
+    // end moves it to the class's definition, and no later declaration moves it.  Record 0084's C4, C6 and C7 ask it.
     static a_type_ptr library_class_in(a_type_ptr t, int depth = 0)
     {
         t = t != nullptr ? skip_typerefs(t) : nullptr;
@@ -23613,7 +23617,7 @@ private:
         {
             return nullptr;
         }
-        if (in_std_namespace(t->source_corresp.parent_scope))
+        if (of_cxx_library(&t->source_corresp))
         {
             return t;
         }
@@ -23641,25 +23645,656 @@ private:
         return nullptr;
     }
 
-    // `sizeof` or `alignof` of a class of the C++ library, at a place in a verified file.
+    // Record 0083 item 7: the size and alignment of a class of the C++ library are accepted, for the value is that of the library
+    // that the build links.  Refused at a place in a verified file, for no row of scripts/stdlib_values.py stands behind them:
+    // `__datasizeof` of such a class (g++ has no such operator), `sizeof` or `alignof` of a class that is not the library's
+    // own and holds one as a member or a base, a type operand that `decltype` or `typeof` picks by an expression, and a class
+    // that the compilers may lay out differently (item 7 (f)), which is asked of the class of any file that is not verified.
     bool reject_library_size(an_expr_node_ptr node, const a_source_position& at)
     {
         const auto& si {node->variant.sizeof_info};
         a_type_ptr t {si.is_type ? si.variant.type : (si.variant.expr != nullptr ? si.variant.expr->type : nullptr)};
-        a_type_ptr x {at.seq != 0U && !in_verified_file(at) ? nullptr : library_class_in(t)};
+        if (at.seq != 0U && !in_verified_file(at))
+        {
+            return false;
+        }
+        a_type_ptr x {library_class_in(t)};
         if (x == nullptr)
+        {
+            return reject_uneven_size(node, t, at);
+        }
+        const std::string what {std::string(node->kind == enk_alignof ? "the alignment" : "the size") +
+                                " of a class of the library (`"};
+        // the front end drops the reference of an `alignof` of a reference type, and the `decltype` that wrote it with it
+        if (node->kind == enk_datasizeof || x != class_of_the_size(t) || picked_by_expression(t) ||
+            (node->kind == enk_alignof && si.is_type && referred_by_expression(x)))
+        {
+            reject(Diag::unsupported_expression, at,
+                   what + class_name_of(x) + "`): it depends on the C++ library that your build links");
+            return true;
+        }
+        LayoutMemo memo {};
+        if (a_type_ptr d {uneven_layout_in(x, memo, 0, false)})
+        {
+            reject(
+                Diag::unsupported_expression, at,
+                what + class_name_of(x) +
+                    "`): a class of the library whose layout GCC, Clang and the front end may compute differently (see `" +
+                    class_name_of(d) + "` in what it is made of)");
+            return true;
+        }
+        return false;
+    }
+    // Record 0083 item 7 (f) asked of the class of any file that is not verified (a third-party header's, or a C structure of
+    // the system's): the front end's layout of it has the same faults.
+    bool reject_uneven_size(an_expr_node_ptr node, a_type_ptr t, const a_source_position& at)
+    {
+        a_type_ptr c {element_class(class_of_the_size(t))};
+        if (il_header.source_language == sl_C || c == nullptr ||
+            (c->source_corresp.decl_position.seq != 0U && in_verified_file(c->source_corresp.decl_position)))
+        {
+            return false;
+        }
+        LayoutMemo memo {};
+        a_type_ptr d {uneven_layout_in(c, memo, 0, false)};
+        if (d == nullptr)
         {
             return false;
         }
         reject(Diag::unsupported_expression, at,
-               std::string(node->kind == enk_alignof ? "the alignment" : "the size") + " of a class of the library (`" +
-                   (x->source_corresp.name != nullptr ? render_name(&x->source_corresp, iek_type) : render_type(x)) +
-                   "`): it depends on the C++ library that your build links");
+               std::string(node->kind == enk_alignof ? "the alignment" : "the size") + " of a class (`" +
+                   class_name_of(c) + "`) whose layout GCC, Clang and the front end may compute differently (see `" +
+                   class_name_of(d) + "` in what it is made of)");
         return true;
+    }
+    std::string class_name_of(a_type_ptr t)
+    {
+        return t->source_corresp.name != nullptr ? render_name(&t->source_corresp, iek_type) : render_type(t);
+    }
+    // Whether `t` is a `decltype` or a `typeof` over an expression that the program wrote: refused unless the expression's
+    // position is known and lies in a file that is not verified (a macro of a header expanded in the program's text counts as the
+    // program's).  One in the library's own text is the library's, as its typedefs are.
+    bool picked_by_program(a_type_ptr t)
+    {
+        if (!is_typeref_kind(t, trk_is_decltype) && !is_typeref_kind(t, trk_is_deduced_decltype_auto) &&
+            !is_typeref_kind(t, trk_is_typeof_with_expression))
+        {
+            return false;
+        }
+        const an_expr_node_ptr e {decltype_arg(t)};
+        return e == nullptr || e->position.seq == 0U || in_verified_file(e->position);
+    }
+    // Whether a typeref on the way from `t` to its class is such a `decltype` or `typeof`.
+    bool picked_by_expression(a_type_ptr t)
+    {
+        for (int depth {0}; t != nullptr && depth < 64; ++depth)
+        {
+            if (t->kind == tk_typeref)
+            {
+                if (picked_by_program(t))
+                {
+                    return true;
+                }
+                t = t->variant.typeref.type;
+            }
+            else if (t->kind == tk_pointer && t->variant.pointer.is_reference)
+            {
+                t = t->variant.pointer.type;
+            }
+            else if (t->kind == tk_array)
+            {
+                t = t->variant.array.element_type;
+            }
+            else
+            {
+                return false;
+            }
+        }
+        return true;
+    }
+    // Whether such a `decltype` or `typeof` gives a reference to the class `x`.
+    bool referred_by_expression(a_type_ptr x)
+    {
+        if (!referred_made_)
+        {
+            referred_made_ = true;
+            for (a_type_ptr t : named_types())
+            {
+                if (t->kind != tk_typeref || !picked_by_program(t))
+                {
+                    continue;
+                }
+                const a_type_ptr r {skip_typerefs(t->variant.typeref.type)};
+                if (r != nullptr && r->kind == tk_pointer && r->variant.pointer.is_reference)
+                {
+                    referred_.insert(skip_typerefs(r->variant.pointer.type));
+                }
+            }
+        }
+        return referred_.count(x) != 0U;
+    }
+    // Record 0083 item 7 (f): what follows a base or a `[[no_unique_address]]` member may stand in its tail padding unless its
+    // class is a "POD for the purpose of layout", and g++, clang and the front end do not agree on that word for every class.
+    // `no` and `yes` are the classes of which all three certainly say the same.
+    enum class LayoutPod
+    {
+        no,
+        yes,
+        unsure
+    };
+    // The empty classes and unions that a class is made of, with where each stands; `shared` when two of one type that are not
+    // alternatives of one union stand at one place, one ends past the class, two of one type stand where the ABI moved an empty
+    // base or `[[no_unique_address]]` member beside a bit-field, or with libstdc++ beside an explicit alignment (the compilers
+    // then move them differently; libc++ is built by Clang alone), or there are too many to count.
+    struct EmptyParts
+    {
+        std::set<std::pair<a_type_ptr, a_targ_size_t>> at {};
+        bool shared {false};
+        // a bit-field, or with libstdc++ an explicit alignment, in the class or in what it is made of
+        bool odd {false};
+        // an empty base or `[[no_unique_address]]` member that does not stand at offset 0, where the ABI puts it first
+        bool moved {false};
+    };
+    // What one walk has found of the classes it has met.
+    struct LayoutMemo
+    {
+        std::unordered_map<a_type_ptr, LayoutPod> pods {};
+        std::unordered_map<a_type_ptr, a_targ_size_t> ends {};
+        std::unordered_map<a_type_ptr, a_targ_size_t> own_ends {};
+        std::unordered_map<a_type_ptr, bool> empties {};
+        std::unordered_map<a_type_ptr, bool> marked {};
+        std::unordered_map<a_type_ptr, EmptyParts> parts {};
+        std::unordered_map<a_type_ptr, EmptyParts> complete_parts {};
+        std::unordered_set<a_type_ptr> seen {};
+    };
+    // The class that `t` is, or is an array of; null when none.
+    static a_type_ptr element_class(a_type_ptr t)
+    {
+        for (int depth {0}; t != nullptr && depth < 32; ++depth)
+        {
+            t = skip_typerefs(t);
+            if (t->kind != tk_array)
+            {
+                break;
+            }
+            t = t->variant.array.element_type;
+        }
+        return t != nullptr && (t->kind == tk_class || t->kind == tk_struct || t->kind == tk_union) ? t : nullptr;
+    }
+    // What a template argument names: behind typerefs, arrays, pointers and references.
+    static a_type_ptr argument_class(a_type_ptr t)
+    {
+        for (int depth {0}; t != nullptr && depth < 32; ++depth)
+        {
+            t = skip_typerefs(t);
+            if (t->kind == tk_array)
+            {
+                t = t->variant.array.element_type;
+            }
+            else if (t->kind == tk_pointer)
+            {
+                t = t->variant.pointer.type;
+            }
+            else
+            {
+                break;
+            }
+        }
+        return element_class(t);
+    }
+    static LayoutPod layout_pod(a_type_ptr t, LayoutMemo& memo, int depth)
+    {
+        const auto [found, is_new] {memo.pods.emplace(t, LayoutPod::unsure)};
+        if (!is_new)
+        {
+            return found->second;
+        }
+        const a_class_type_supplement_ptr extra {t->variant.class_struct_union.extra_info};
+        // a lambda's closure type is neither
+        if (depth > 64 || t->incomplete || extra == nullptr || extra->assoc_scope == nullptr ||
+            extra->is_lambda_closure_class)
+        {
+            return LayoutPod::unsure;
+        }
+        bool certainly_not {extra->base_classes != nullptr ||
+                            t->variant.class_struct_union.any_virtual_functions_including_in_base_classes};
+        // a special member that the class declares, an explicit alignment, or something else that keeps it from being
+        // certainly one
+        bool between {has_explicit_alignment(&t->source_corresp)};
+        unsigned destructors {0U};
+        bool provided_destructor {false};
+        for (a_routine_ptr r {extra->assoc_scope->routines}; r != nullptr; r = r->next)
+        {
+            const bool ctor_or_dtor {r->special_kind == sfk_constructor || r->special_kind == sfk_destructor};
+            const bool assignment {r->special_kind == sfk_operator && r->variant.opname_kind == onk_assign};
+            if (r->compiler_generated || (!ctor_or_dtor && !assignment))
+            {
+                continue;
+            }
+            between = true;
+            destructors += r->special_kind == sfk_destructor ? 1U : 0U;
+            // user-provided: neither deleted nor defaulted on its first declaration
+            if (ctor_or_dtor && !r->is_deleted && (!r->is_defaulted || r->defined_outside_of_parent))
+            {
+                if (r->special_kind == sfk_constructor)
+                {
+                    certainly_not = true;
+                }
+                // with a `requires` it may not be the class's destructor
+                else if (r->trailing_requires_clause == nullptr)
+                {
+                    provided_destructor = true;
+                }
+            }
+        }
+        // of several destructors the one that is the class's is not known here
+        certainly_not = certainly_not || (provided_destructor && destructors == 1U);
+        for (a_template_ptr m {extra->assoc_scope->templates}; m != nullptr; m = m->next)
+        {
+            if (m->kind != templk_function && m->kind != templk_member_function)
+            {
+                continue;
+            }
+            const a_template_ptr first {m->canonical_template != nullptr ? m->canonical_template : m};
+            a_routine_ptr r {first->prototype_instantiation.routine};
+            if (r == nullptr && first->definition_template != nullptr)
+            {
+                r = first->definition_template->prototype_instantiation.routine;
+            }
+            if (r == nullptr)
+            {
+                between = true;
+            }
+            else if (r->special_kind == sfk_constructor ||
+                     (r->special_kind == sfk_operator && r->variant.opname_kind == onk_assign))
+            {
+                between = true;
+                if (r->special_kind == sfk_constructor && !r->is_deleted && !r->is_defaulted)
+                {
+                    certainly_not = true;
+                }
+            }
+        }
+        for (a_field_ptr f {t->variant.class_struct_union.field_list}; f != nullptr; f = f->next)
+        {
+            // a non-public member without a name (a bit-field, an anonymous union) is not certainly none
+            if (f->source_corresp.access != as_public)
+            {
+                if (f->source_corresp.name != nullptr)
+                {
+                    certainly_not = true;
+                }
+                between = true;
+            }
+            const a_type_ptr c {element_class(f->type)};
+            const LayoutPod of_member {c != nullptr ? layout_pod(c, memo, depth + 1) : LayoutPod::yes};
+            if (of_member == LayoutPod::no && !f->has_no_unique_address_attribute)
+            {
+                certainly_not = true;
+            }
+            const a_type_ptr ft {f->type != nullptr ? skip_typerefs(f->type) : nullptr};
+            if (of_member != LayoutPod::yes || f->initializer != nullptr || f->has_no_unique_address_attribute ||
+                f->alignment != 0U || ft == nullptr || (ft->kind == tk_pointer && ft->variant.pointer.is_reference))
+            {
+                between = true;
+            }
+        }
+        const LayoutPod result {certainly_not ? LayoutPod::no : (between ? LayoutPod::unsure : LayoutPod::yes)};
+        memo.pods[t] = result;
+        return result;
+    }
+    static bool has_explicit_alignment(const a_source_correspondence* s)
+    {
+        for (an_attribute_ptr a {s->attributes}; a != nullptr; a = a->next)
+        {
+            if (a->kind == ak_align)
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+    // Where the data of the class `t` ends, past its last byte; 0 for a class that holds none.  A base or a
+    // `[[no_unique_address]]` member counts for the smallest data size that a reading gives its class (its own data, never its
+    // `sizeof`), a bit-field up to its last bit, an unnamed one for nothing, and a class with a virtual function or base holds
+    // a pointer: doubt makes the end smaller.  Without `virtual_too` the virtual bases are left out: the part a base takes.
+    static a_targ_size_t data_end(a_type_ptr t, LayoutMemo& memo, int depth, bool virtual_too)
+    {
+        const a_class_type_supplement_ptr extra {t->variant.class_struct_union.extra_info};
+        a_targ_size_t end {0U};
+        if (depth > 64 || extra == nullptr)
+        {
+            return end;
+        }
+        auto& known {virtual_too ? memo.ends : memo.own_ends};
+        if (const auto found {known.find(t)}; found != known.end())
+        {
+            return found->second;
+        }
+        auto holds = [&](a_targ_size_t offset, a_targ_size_t bytes)
+        {
+            if (bytes != 0U)
+            {
+                end = std::max<a_targ_size_t>(end, offset + bytes);
+            }
+        };
+        if (t->variant.class_struct_union.any_virtual_functions_including_in_base_classes ||
+            t->variant.class_struct_union.any_virtual_base_classes)
+        {
+            holds(0U, targ_sizeof_pointer);
+        }
+        for (a_base_class_ptr b {extra->base_classes}; b != nullptr; b = b->next)
+        {
+            // an indirect base that is not virtual lies inside a direct one, or a virtual one
+            const bool counted {b->is_virtual ? virtual_too : static_cast<bool>(b->direct)};
+            const a_type_ptr c {counted ? element_class(b->type) : nullptr};
+            if (c != nullptr)
+            {
+                holds(b->offset, data_end(c, memo, depth + 1, false));
+            }
+        }
+        for (a_field_ptr f {t->variant.class_struct_union.field_list}; f != nullptr; f = f->next)
+        {
+            const a_type_ptr ft {f->type != nullptr ? skip_typerefs(f->type) : nullptr};
+            if (f->is_bit_field)
+            {
+                if (f->source_corresp.name != nullptr)
+                {
+                    holds(f->offset, (f->offset_bit_remainder + f->bit_size + 7U) / 8U);
+                }
+            }
+            else if (f->has_no_unique_address_attribute && ft != nullptr && element_class(ft) == ft)
+            {
+                holds(f->offset, data_end(ft, memo, depth + 1, true));
+            }
+            else if (ft != nullptr)
+            {
+                holds(f->offset, ft->size);
+            }
+        }
+        known.emplace(t, end);
+        return end;
+    }
+    // Whether the class or union `t` is empty: one byte, no virtual function or virtual base, no bit-field, every data member
+    // a `[[no_unique_address]]` member of an empty class, and every base an empty class.
+    static bool empty_class(a_type_ptr t, LayoutMemo& memo, int depth)
+    {
+        const a_class_type_supplement_ptr extra {t->variant.class_struct_union.extra_info};
+        if (depth > 64 || t->incomplete || t->size != 1U || extra == nullptr ||
+            t->variant.class_struct_union.any_virtual_functions_including_in_base_classes ||
+            t->variant.class_struct_union.any_virtual_base_classes)
+        {
+            return false;
+        }
+        if (const auto found {memo.empties.find(t)}; found != memo.empties.end())
+        {
+            return found->second;
+        }
+        bool empty {true};
+        for (a_base_class_ptr b {extra->base_classes}; b != nullptr && empty; b = b->next)
+        {
+            const a_type_ptr c {element_class(b->type)};
+            empty = c != nullptr && empty_class(c, memo, depth + 1);
+        }
+        for (a_field_ptr f {t->variant.class_struct_union.field_list}; f != nullptr && empty; f = f->next)
+        {
+            const a_type_ptr ft {f->type != nullptr ? skip_typerefs(f->type) : nullptr};
+            empty = !f->is_bit_field && f->has_no_unique_address_attribute && ft != nullptr &&
+                    element_class(ft) == ft && empty_class(ft, memo, depth + 1);
+        }
+        memo.empties.emplace(t, empty);
+        return empty;
+    }
+    // Whether a `[[no_unique_address]]` member stands in the class `t`, at any depth of its bases, members and arrays'
+    // elements.
+    static bool holds_no_unique_address(a_type_ptr t, LayoutMemo& memo, int depth)
+    {
+        const a_class_type_supplement_ptr extra {t->variant.class_struct_union.extra_info};
+        if (depth > 64 || extra == nullptr)
+        {
+            return true;
+        }
+        if (const auto found {memo.marked.find(t)}; found != memo.marked.end())
+        {
+            return found->second;
+        }
+        bool holds {false};
+        for (a_base_class_ptr b {extra->base_classes}; b != nullptr && !holds; b = b->next)
+        {
+            const a_type_ptr c {element_class(b->type)};
+            holds = c == nullptr || holds_no_unique_address(c, memo, depth + 1);
+        }
+        for (a_field_ptr f {t->variant.class_struct_union.field_list}; f != nullptr && !holds; f = f->next)
+        {
+            const a_type_ptr c {element_class(f->type)};
+            holds = f->has_no_unique_address_attribute || (c != nullptr && holds_no_unique_address(c, memo, depth + 1));
+        }
+        memo.marked.emplace(t, holds);
+        return holds;
+    }
+    // Record 0083 item 7 (f): all compilers give two subobjects of one empty type two addresses, also behind a union; the front
+    // end does not look into a union for this, so it may put them at one.  The parts of `t`, without its virtual bases when
+    // `virtual_too` is not asked (they stand once in the whole object).
+    static const EmptyParts& empty_parts(a_type_ptr t, LayoutMemo& memo, int depth, bool virtual_too)
+    {
+        static const EmptyParts uncounted {{}, true};
+        const a_class_type_supplement_ptr extra {t->variant.class_struct_union.extra_info};
+        if (depth > 64 || extra == nullptr || t->incomplete)
+        {
+            return uncounted;
+        }
+        if (virtual_too && !t->variant.class_struct_union.any_virtual_base_classes)
+        {
+            virtual_too = false; // one entry serves both
+        }
+        auto& known {virtual_too ? memo.complete_parts : memo.parts};
+        if (const auto found {known.find(t)}; found != known.end())
+        {
+            return found->second;
+        }
+        EmptyParts out {};
+        const bool alternatives {t->kind == tk_union};
+        // GCC reads the programs of libstdc++ alone
+        const bool gcc {cxx_library_of_gcc()};
+        out.odd = gcc && has_explicit_alignment(&t->source_corresp);
+        // the parts of `c`, or of `count` of them in a row, put at `offset` in `t`; `whole` for a member, with its virtual
+        // bases
+        auto put = [&](a_type_ptr c, a_targ_size_t offset, a_targ_size_t count, bool whole)
+        {
+            const EmptyParts& in {empty_parts(c, memo, depth + 1, whole)};
+            out.shared = out.shared || in.shared || (!in.at.empty() && count > 4096U);
+            out.odd = out.odd || in.odd;
+            out.moved = out.moved || in.moved;
+            for (a_targ_size_t i {0U}; i < count && !in.at.empty() && !out.shared; ++i)
+            {
+                out.shared = out.at.size() + in.at.size() > 4096U;
+                for (const auto& [type, at] : in.at)
+                {
+                    if (out.shared)
+                    {
+                        break;
+                    }
+                    out.shared = !out.at.emplace(type, offset + i * c->size + at).second && !alternatives;
+                }
+            }
+        };
+        for (a_base_class_ptr b {extra->base_classes}; b != nullptr && !out.shared; b = b->next)
+        {
+            const bool counted {b->is_virtual ? virtual_too : static_cast<bool>(b->direct)};
+            if (const a_type_ptr c {counted ? element_class(b->type) : nullptr})
+            {
+                out.moved = out.moved || (b->offset != 0U && data_end(c, memo, 0, true) == 0U);
+                put(c, b->offset, 1U, false);
+            }
+        }
+        for (a_field_ptr f {t->variant.class_struct_union.field_list}; f != nullptr && !out.shared; f = f->next)
+        {
+            out.odd = out.odd || f->is_bit_field || (gcc && f->alignment != 0U);
+            const a_type_ptr c {element_class(f->type)};
+            if (c == nullptr)
+            {
+                continue;
+            }
+            // the elements of an array of the class, one after another
+            const a_type_ptr ft {skip_typerefs(f->type)};
+            out.moved = out.moved ||
+                        (f->has_no_unique_address_attribute && f->offset != 0U && data_end(c, memo, 0, true) == 0U);
+            const a_targ_size_t count {ft == c || c->size == 0U ? 1U : ft->size / c->size};
+            put(c, f->offset, count, true);
+        }
+        // any size: an `alignas` makes an empty class larger
+        if (!t->variant.class_struct_union.any_virtual_functions_including_in_base_classes &&
+            !t->variant.class_struct_union.any_virtual_base_classes && data_end(t, memo, 0, true) == 0U)
+        {
+            out.at.emplace(t, 0U);
+        }
+        // the front end may move such a part and not count it in the size of the class; the set holds the parts of one type
+        // side by side
+        a_type_ptr before {nullptr};
+        for (auto part {out.at.begin()}; part != out.at.end() && !out.shared; ++part)
+        {
+            out.shared = part->second + part->first->size > t->size || (out.odd && out.moved && part->first == before);
+            before = part->first;
+        }
+        return known.emplace(t, std::move(out)).first->second;
+    }
+    // Record 0083 item 7 (f): whether all compilers put what follows the class `t`, as a `[[no_unique_address]]` member, at one
+    // place whatever they call it: it is empty, or its data fills it, so that it has no tail padding.
+    static bool no_room_behind(a_type_ptr t, LayoutMemo& memo)
+    {
+        return !t->variant.class_struct_union.any_virtual_functions_including_in_base_classes &&
+               (empty_class(t, memo, 0) || data_end(t, memo, 0, true) == t->size);
+    }
+    // Whether the class `t`, standing as a base, may be laid out differently.  It is not when it is empty; else the front end's
+    // own size of it as a base (`size_without_virtual_base_classes`) must agree with the reading that all three certainly
+    // share: the whole class for a POD for layout or one with no tail padding, the end of its data for a class that is
+    // certainly none.  The front end takes some classes for POD that are not.
+    static bool may_differ_as_base(a_type_ptr t, LayoutMemo& memo)
+    {
+        const a_class_type_supplement_ptr extra {t->variant.class_struct_union.extra_info};
+        if (extra == nullptr)
+        {
+            return true;
+        }
+        if (empty_class(t, memo, 0))
+        {
+            return false;
+        }
+        // an empty part that the ABI moved past the end of the data: the front end does not count it in the class that reuses
+        // the tail, the compilers may
+        const a_targ_size_t end {data_end(t, memo, 0, false)};
+        for (const auto& [type, at] : empty_parts(t, memo, 0, false).at)
+        {
+            if (at != 0U && at >= end)
+            {
+                return true;
+            }
+        }
+        const a_targ_size_t as_base {extra->size_without_virtual_base_classes};
+        const LayoutPod pod {layout_pod(t, memo, 0)};
+        if (as_base == t->size && (pod == LayoutPod::yes || data_end(t, memo, 0, true) == t->size))
+        {
+            return false;
+        }
+        return pod != LayoutPod::no || as_base != end;
+    }
+    // Whether the class `t`, standing as a `[[no_unique_address]]` member, may be: no tail padding of one is leaned on, and
+    // the front end allocates `compute_dsize` bytes for it, which is past its size where its data ends in a bit-field
+    // narrower than its type, or in a base with bytes to spare.
+    static bool may_differ_as_member(a_type_ptr t, LayoutMemo& memo)
+    {
+        return !no_room_behind(t, memo) || compute_dsize(t) > t->size;
+    }
+    // The first class that keeps the compilers from agreeing on the layout of `t`: one that stands as a base or as a
+    // `[[no_unique_address]]` member in `t`, in a member or a base of it, in a class that a template argument of it names
+    // (behind pointers too: a library class may take the size of one that does not stand in it) or in a class around it,
+    // at any depth; null when none.  A class that is not complete is passed by where an argument alone names it.
+    static a_type_ptr uneven_layout_in(a_type_ptr t, LayoutMemo& memo, int depth, bool by_argument)
+    {
+        t = element_class(t);
+        if (t == nullptr || (by_argument && t->incomplete) || !memo.seen.insert(t).second)
+        {
+            return nullptr;
+        }
+        const a_class_type_supplement_ptr extra {t->variant.class_struct_union.extra_info};
+        if (depth > 64 || t->incomplete || extra == nullptr || empty_parts(t, memo, 0, true).shared)
+        {
+            return t;
+        }
+        for (a_base_class_ptr b {extra->base_classes}; b != nullptr; b = b->next)
+        {
+            const a_type_ptr c {element_class(b->type)};
+            // in a virtual base the front end does not place a `[[no_unique_address]]` member as the compilers do
+            if (c == nullptr || may_differ_as_base(c, memo) || (b->is_virtual && holds_no_unique_address(c, memo, 0)))
+            {
+                return c != nullptr ? c : t;
+            }
+            if (a_type_ptr d {uneven_layout_in(c, memo, depth + 1, false)})
+            {
+                return d;
+            }
+        }
+        bool after_bit_field {false};
+        for (a_field_ptr f {t->variant.class_struct_union.field_list}; f != nullptr; f = f->next)
+        {
+            after_bit_field = after_bit_field || f->is_bit_field;
+            const a_type_ptr c {element_class(f->type)};
+            if (c == nullptr)
+            {
+                continue;
+            }
+            // behind a bit-field, GCC, Clang and the front end do not agree on the place of such a member
+            if (f->has_no_unique_address_attribute && (after_bit_field || may_differ_as_member(c, memo)))
+            {
+                return c;
+            }
+            if (a_type_ptr d {uneven_layout_in(c, memo, depth + 1, false)})
+            {
+                return d;
+            }
+        }
+        for (a_template_arg_ptr a {extra->template_arg_list}; a != nullptr; a = a->next)
+        {
+            if (a->kind != tak_type || a->variant.type == nullptr)
+            {
+                continue;
+            }
+            if (a_type_ptr d {uneven_layout_in(argument_class(a->variant.type), memo, depth + 1, true)})
+            {
+                return d;
+            }
+        }
+        const a_source_correspondence& sc {t->source_corresp};
+        if (sc.is_class_member && sc.parent_scope != nullptr && sc.parent_scope->kind == sck_class_struct_union)
+        {
+            return uneven_layout_in(sc.parent_scope->variant.assoc_type, memo, depth + 1, false);
+        }
+        return nullptr;
+    }
+    // The type whose size `sizeof` of `t` is the size, or a multiple: behind typerefs, a reference and array types.
+    static a_type_ptr class_of_the_size(a_type_ptr t)
+    {
+        for (int depth {0}; t != nullptr && depth < 32; ++depth)
+        {
+            t = skip_typerefs(t);
+            if (t->kind == tk_pointer && t->variant.pointer.is_reference)
+            {
+                t = t->variant.pointer.type;
+            }
+            else if (t->kind == tk_array)
+            {
+                t = t->variant.array.element_type;
+            }
+            else
+            {
+                break;
+            }
+        }
+        return t;
     }
 
     // Whether the operand of a `sizeof`, `_Alignof` or `__datasizeof` is refused: by the rules on what it computes, which give the
-    // reason when they refuse, and else by the one on the classes of the C++ library.
+    // reason when they refuse, and else by the one above on the classes of the C++ library.
     bool reject_computed_sizeof_operand(an_expr_node_ptr node, const a_source_position& at)
     {
         return reject_uncomputable_sizeof(node, at) || reject_library_size(node, at);
@@ -29505,13 +30140,6 @@ private:
                     reject_library_size(e, e->position); // reported there; the bound is not reported again
                     return true;
                 }
-                // a library class's size is reported as such, and the bound is not reported again
-                if (si.variant.expr != nullptr && !is_variably_modified_type(si.variant.expr->type) &&
-                    library_class_in(si.variant.expr->type) != nullptr &&
-                    (rejection_on_line(e->position) || reject_library_size(e, e->position)))
-                {
-                    return true;
-                }
                 // (`_Alignof` of an expression is refused whatever it holds: C7)
                 return e->kind == enk_sizeof && bound_sizeof_operand(si.variant.expr);
             }
@@ -30582,6 +31210,12 @@ private:
     // The chosen C++ library's own directories (record 0083 item 5: `cxx_libraries.front().dirs`, canonical; a file of another
     // row ends the run before this); none for a C program.  Where there is none, every system file counts as the library's
     // (fail closed).
+    // Whether the chosen library is one that g++ builds against (record 0083 item 7: libc++ is vouched for Clang alone).
+    static bool cxx_library_of_gcc()
+    {
+        const std::vector<CxxLibraryRow>& rows {verify_config().cxx_libraries};
+        return rows.empty() || rows.front().version_macro != "_LIBCPP_VERSION";
+    }
     static const std::vector<std::string>& cxx_library_directories()
     {
         static const std::vector<std::string> none {};
@@ -31300,7 +31934,12 @@ private:
     {
         NodeSearch& s {*node_search()};
         an_expr_node_ptr x {c != nullptr && !is_enumerator(c) ? written_expr(c) : nullptr};
-        if (x != nullptr && s.depth < 64)
+        // (a tree nested past reading is a finding, record 0084 C9 (v))
+        if (x != nullptr && s.depth >= 64)
+        {
+            s.found = true;
+        }
+        else if (x != nullptr)
         {
             ++s.depth;
             search_tree(x);
@@ -31705,7 +32344,12 @@ private:
                     }
                     for (a_param_type_ptr p {extra->param_type_list}; p != nullptr; p = p->next)
                     {
-                        if (unjudged_type_in_later_contract(p->type, depth + 1))
+                        // (the front end drops a parameter's outermost `const`, and with it the name that gave it; an
+                        // array's written type is the parameter's before it decays)
+                        const a_type_ptr written {p->declared_type};
+                        if (unjudged_type_in_later_contract(p->type, depth + 1) ||
+                            (written != nullptr && skip_typerefs(written)->kind != tk_array &&
+                             unjudged_type_in_later_contract(written, depth + 1)))
                         {
                             return true;
                         }
@@ -63893,6 +64537,703 @@ private:
                 return braced_name::kOtherType;
         }
     }
+    // Record 0084 C9 (ii): a typedef of a library file is taken however the library writes it (libc++'s `size_t` is a
+    // `decltype`): no argument of the program's is lost in the library's text.  A local one names nothing to the program.
+    static unsigned library_alias(a_type_ptr t)
+    {
+        const a_scope_ptr in {t->source_corresp.parent_scope};
+        return in == nullptr || in->kind == sck_file || in->kind == sck_namespace ||
+                       in->kind == sck_class_struct_union || in->kind == sck_class_reactivation
+                   ? written_name::kAcceptedType
+                   : 0U;
+    }
+    // Whether the bound of the array type `t` is written as a literal, or nothing was computed for it.
+    static bool literal_bound(a_type_ptr t)
+    {
+        const auto& arr {t->variant.array};
+        if (arr.is_variable_size_array || arr.is_template_dependent_size_array)
+        {
+            return false;
+        }
+        const a_constant_ptr c {arr.bound_constant};
+        an_expr_node_ptr x {nullptr};
+        if (arr.constant_bound_expr_in_local_expr_node_ref)
+        {
+            x = find_local_expr_node(reinterpret_cast<char*>(t), lerk_array_bound);
+        }
+        else if (c != nullptr && (c->expr != nullptr || c->local_expr_ref))
+        {
+            x = written_expr(c);
+        }
+        else
+        {
+            return true;
+        }
+        const an_expr_node_ptr w {x != nullptr ? written_operand(x) : nullptr};
+        if (w == nullptr || w->kind != enk_constant || w->variant.constant.ptr == nullptr)
+        {
+            return false;
+        }
+        const a_constant_ptr l {w->variant.constant.ptr};
+        return l->origin == cno_literal && l->expr == nullptr && !l->local_expr_ref;
+    }
+    static bool is_class_scope(a_scope_ptr s)
+    {
+        return s != nullptr && (s->kind == sck_class_struct_union || s->kind == sck_class_reactivation);
+    }
+    static bool is_class(a_type_ptr t)
+    {
+        return t->kind == tk_class || t->kind == tk_struct || t->kind == tk_union;
+    }
+    // Whether `t` is a member of an instance of a class template, itself or through the classes around it.
+    static bool member_of_instance(a_type_ptr t)
+    {
+        for (a_scope_ptr s {t->source_corresp.parent_scope}; is_class_scope(s);
+             s = s->variant.assoc_type->source_corresp.parent_scope)
+        {
+            if (s->variant.assoc_type->variant.class_struct_union.is_template_class)
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+    // Whether the class `t` is `std::integral_constant`, or derives from an instance of it at any depth.
+    static bool is_trait_class(a_type_ptr t)
+    {
+        auto named = [](a_type_ptr c)
+        {
+            const char* n {c->source_corresp.name};
+            return n != nullptr && std::strcmp(n, "integral_constant") == 0;
+        };
+        if (!is_class(t))
+        {
+            return false;
+        }
+        if (named(t))
+        {
+            return true;
+        }
+        const a_class_type_supplement_ptr extra {t->variant.class_struct_union.extra_info};
+        for (a_base_class_ptr b {extra != nullptr ? extra->base_classes : nullptr}; b != nullptr; b = b->next)
+        {
+            if (named(skip_typerefs(b->type)))
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+    // The class templates of which the program has an instance, the pattern included, that is such a trait.
+    static std::set<std::string> trait_templates(const IlEntities& ents)
+    {
+        std::set<std::string> out;
+        auto see = [&out](a_type_ptr t)
+        {
+            if (t != nullptr && t->source_corresp.name != nullptr && is_trait_class(t))
+            {
+                out.insert(t->source_corresp.name);
+            }
+        };
+        for (a_template_ptr t : ents.templates)
+        {
+            if (t->kind == templk_class)
+            {
+                see(t->prototype_instantiation.type);
+            }
+        }
+        for (a_type_ptr t : ents.types)
+        {
+            if (is_class(t) && t->variant.class_struct_union.is_template_class)
+            {
+                see(t);
+            }
+        }
+        return out;
+    }
+    // Whether every step from the typedef `t` of a verified file is written out: a plain typedef or alias, a library's
+    // typedef that is taken, no alias template, no member of an instance but those that hand on what it was given, no trait
+    // and no array bound that is computed.
+    static bool written_out(a_type_ptr t, const std::set<std::string>& traits, int depth = 0)
+    {
+        for (; t != nullptr && depth < 32; ++depth)
+        {
+            const char* name {t->source_corresp.name};
+            if ((t->kind == tk_typeref || t->kind == tk_integer || is_class(t)) && name != nullptr &&
+                member_of_instance(t) && !written_name::handed_on(name))
+            {
+                return false;
+            }
+            switch (t->kind)
+            {
+                case tk_typeref:
+                    if (t->variant.typeref.kind == trk_is_template_alias)
+                    {
+                        return false;
+                    }
+                    if (name != nullptr && !in_a_verified_place(t->source_corresp.decl_position))
+                    {
+                        return library_alias(t) == written_name::kAcceptedType;
+                    }
+                    if (t->variant.typeref.kind != trk_none && t->variant.typeref.kind != trk_is_alias)
+                    {
+                        return false;
+                    }
+                    t = t->variant.typeref.type;
+                    break;
+                case tk_pointer:
+                    t = t->variant.pointer.type;
+                    break;
+                case tk_array:
+                    if (!literal_bound(t))
+                    {
+                        return false;
+                    }
+                    t = t->variant.array.element_type;
+                    break;
+                case tk_ptr_to_member:
+                    t = t->variant.ptr_to_member.type;
+                    break;
+                case tk_routine:
+                {
+                    const a_routine_type_supplement_ptr extra {t->variant.routine.extra_info};
+                    for (a_param_type_ptr p {extra != nullptr ? extra->param_type_list : nullptr}; p != nullptr;
+                         p = p->next)
+                    {
+                        if (!written_out(p->type, traits, depth + 1))
+                        {
+                            return false;
+                        }
+                    }
+                    t = t->variant.routine.return_type;
+                    break;
+                }
+                default:
+                    return !(is_class(t) && t->variant.class_struct_union.is_template_class && name != nullptr &&
+                             (traits.count(name) != 0U || written_name::refused_template(name)));
+            }
+        }
+        return false;
+    }
+    // The `written_name` bits of the type `t` under its own name.  An instance of a template is judged with its template; a
+    // template's parameter stands in its template alone.
+    static unsigned written_type(a_type_ptr t, const std::set<std::string>& traits)
+    {
+        using namespace written_name;
+        const bool verified {in_a_verified_place(t->source_corresp.decl_position)};
+        switch (t->kind)
+        {
+            case tk_class:
+            case tk_struct:
+            case tk_union:
+            {
+                const auto& cs {t->variant.class_struct_union};
+                if (cs.is_template_class && cs.extra_info != nullptr && cs.extra_info->template_arg_list != nullptr)
+                {
+                    return 0U;
+                }
+                return kAcceptedType | (verified ? kVerifiedClass : kOtherEntity);
+            }
+            case tk_integer:
+                return t->variant.integer.enum_type ? kAcceptedType | (verified ? kVerifiedClass : kOtherEntity)
+                                                    : kOtherType | kOtherEntity;
+            case tk_typeref:
+            {
+                if (t->variant.typeref.kind == trk_is_template_alias)
+                {
+                    return 0U;
+                }
+                const a_type_ptr end {skip_typerefs(t)};
+                const bool instance {is_class(end) &&
+                                     (end->variant.class_struct_union.is_template_class || member_of_instance(end))};
+                return kOtherEntity | (instance ? kInstanceName : 0U) |
+                       (!verified                ? library_alias(t)
+                        : written_out(t, traits) ? kAcceptedType
+                                                 : kOtherType);
+            }
+            case tk_template_param:
+                return 0U;
+            default:
+                return kOtherType | kOtherEntity;
+        }
+    }
+    // Whether the template stands in no namespace (itself or through its class), so that an unqualified name finds it.
+    static bool is_namespace_scope(a_scope_ptr s)
+    {
+        return s != nullptr && (s->kind == sck_namespace || s->kind == sck_namespace_extension ||
+                                s->kind == sck_namespace_reactivation);
+    }
+    // The first scope from `s` outwards that is no inline and no unnamed namespace: an unqualified name finds what those
+    // have where it finds what is around them.
+    static a_scope_ptr around_transparent(a_scope_ptr s)
+    {
+        for (int guard {0}; is_namespace_scope(s) && guard < 256; ++guard)
+        {
+            const a_namespace_ptr ns {s->variant.assoc_namespace};
+            if (!ns->is_inline && ns->source_corresp.name != nullptr)
+            {
+                break;
+            }
+            s = ns->source_corresp.parent_scope;
+        }
+        return s;
+    }
+    static bool outside_every_namespace(a_scope_ptr s)
+    {
+        while (s != nullptr && (s->kind == sck_class_struct_union || s->kind == sck_class_reactivation))
+        {
+            s = s->variant.assoc_type->source_corresp.parent_scope;
+        }
+        s = around_transparent(s);
+        return s == nullptr || s->kind != sck_namespace;
+    }
+    // The namespaces whose names a using-directive for `std` or for `cerastes` finds: the namespace itself, its inline
+    // namespaces, and those that a using-directive in one of these names.
+    using Homes = std::map<const a_namespace*, unsigned>;
+    static unsigned home_of(a_scope_ptr s, const Homes& homes)
+    {
+        if (!is_namespace_scope(s))
+        {
+            return 0U;
+        }
+        const auto it {homes.find(s->variant.assoc_namespace)};
+        return it == homes.end() ? 0U : it->second;
+    }
+    static Homes written_homes(const IlEntities& ents)
+    {
+        std::vector<a_namespace_ptr> spaces;
+        for (const auto& [entry, kind] : ents.entities)
+        {
+            if (kind == iek_namespace && !reinterpret_cast<a_namespace_ptr>(entry)->is_namespace_alias)
+            {
+                spaces.push_back(reinterpret_cast<a_namespace_ptr>(entry));
+            }
+        }
+        Homes homes;
+        for (a_namespace_ptr ns : spaces)
+        {
+            // (an inline namespace's names are those of the one around it)
+            a_namespace_ptr at {ns};
+            a_scope_ptr in {at->source_corresp.parent_scope};
+            for (int guard {0}; at->is_inline && in != nullptr && in->kind != sck_file && guard < 256; ++guard)
+            {
+                at = in->variant.assoc_namespace;
+                in = at->source_corresp.parent_scope;
+            }
+            const char* name {at->source_corresp.name};
+            if (name != nullptr && (in == nullptr || in->kind == sck_file))
+            {
+                const unsigned h {std::strcmp(name, "std") == 0        ? written_name::kStdTemplate
+                                  : std::strcmp(name, "cerastes") == 0 ? written_name::kCerastesName
+                                                                       : 0U};
+                if (h != 0U)
+                {
+                    homes[ns] = h;
+                }
+            }
+        }
+        for (bool more {true}; more;)
+        {
+            more = false;
+            for (a_namespace_ptr ns : spaces)
+            {
+                const auto from {homes.find(ns)};
+                if (from == homes.end() || ns->variant.assoc_scope == nullptr)
+                {
+                    continue;
+                }
+                const unsigned h {from->second};
+                // (the front end keeps the directives apart from the declarations)
+                const a_scope_ptr in {ns->variant.assoc_scope};
+                for (a_using_decl_ptr list : {in->using_declarations, in->using_directives})
+                {
+                    for (a_using_decl_ptr u {list}; u != nullptr; u = u->next)
+                    {
+                        if (!u->is_using_directive || u->entity.kind != iek_namespace || u->entity.ptr == nullptr)
+                        {
+                            continue;
+                        }
+                        a_namespace_ptr to {reinterpret_cast<a_namespace_ptr>(u->entity.ptr)};
+                        while (to->is_namespace_alias)
+                        {
+                            to = to->variant.assoc_namespace;
+                        }
+                        unsigned& have {homes[to]};
+                        more = more || (have | h) != have;
+                        have |= h;
+                    }
+                }
+            }
+        }
+        return homes;
+    }
+    // The bits of an entity of the kind `what` that a namespace of `home` has, or that stands in none.
+    static unsigned written_home(unsigned home, unsigned what)
+    {
+        using namespace written_name;
+        unsigned out {home & kCerastesName};
+        if ((home & kStdTemplate) != 0U)
+        {
+            out |= ((what & (kTypeTemplate | kOtherTemplate)) != 0U ? kStdTemplate : 0U) |
+                   ((what & kConstant) != 0U ? kStdConstant : 0U);
+        }
+        return out;
+    }
+    // Which lookups find the function `r`, no member, of a namespace of `home`: any behind its own qualifier; unqualified,
+    // one of the program's or of no namespace, and one of `std` or `cerastes` where the text lets those be found.
+    static unsigned written_function(a_routine_ptr r, unsigned home)
+    {
+        using namespace written_name;
+        const a_scope_ptr in {around_transparent(r->source_corresp.parent_scope)};
+        const bool global {in == nullptr || in->kind == sck_file ||
+                           in_a_verified_place(r->source_corresp.decl_position)};
+        return kFunctionName | (global ? kGlobalFunction : 0U) | ((home & kStdTemplate) != 0U ? kStdFunction : 0U) |
+               ((home & kCerastesName) != 0U ? kCerastesFunction : 0U);
+    }
+    // Whether a value in the scope `s` is found unqualified from anywhere: it stands in no namespace and in no class.
+    static unsigned global_constant(a_scope_ptr s)
+    {
+        s = around_transparent(s);
+        return s == nullptr || s->kind == sck_file ? written_name::kGlobalConstant : 0U;
+    }
+    // Which value of the name a value in the scope `s` is: the program's; a member of a library class, which only a
+    // qualifier finds; or a library's in no class.
+    static unsigned written_value(a_scope_ptr s, bool verified)
+    {
+        return verified            ? written_name::kProgramValue
+               : is_class_scope(s) ? written_name::kLibraryMember
+                                   : written_name::kConstant;
+    }
+    // Whether the class template `t` is an alias template: its pattern is a name of another type.
+    static bool is_alias_template(a_template_ptr t)
+    {
+        const a_type_ptr pattern {t->kind == templk_class ? t->prototype_instantiation.type : nullptr};
+        return pattern != nullptr && pattern->kind == tk_typeref;
+    }
+    static unsigned written_template(a_template_ptr t, const std::set<std::string>& traits)
+    {
+        using namespace written_name;
+        const a_scope_ptr in {t->source_corresp.parent_scope};
+        const unsigned found {outside_every_namespace(in) ? kFindable : 0U};
+        const bool verified {in_a_verified_place(t->source_corresp.decl_position)};
+        const char* name {t->source_corresp.name};
+        switch (t->kind)
+        {
+            case templk_class:
+            case templk_template_template_param:
+                return found | kTypeTemplate | kOtherEntity |
+                       (is_alias_template(t) ? kAliasTemplate | (verified ? kProgramAlias : 0U) : 0U) |
+                       (name != nullptr && traits.count(name) != 0U ? kTraitTemplate : 0U);
+            case templk_function:
+            case templk_member_function:
+            {
+                // (record 0084 C9 (i) reads no list behind a function template; a member one is a value behind its class,
+                // a constructor, which bears the class's name, is none)
+                const a_routine_ptr r {t->prototype_instantiation.routine};
+                const bool value {is_class_scope(in) && (r == nullptr || named_in_expressions(r))};
+                return kOtherEntity | (!value ? 0U : verified ? kProgramValue : kMemberFunction);
+            }
+            case templk_concept:
+                return found | kOtherTemplate | kOtherEntity;
+            case templk_variable:
+                return found | kOtherTemplate | kOtherEntity | written_value(in, verified);
+            case templk_static_data_member:
+                return kOtherEntity | written_value(in, verified);
+            default:
+                return kOtherEntity; // the members of a class template that are no templates themselves
+        }
+    }
+    // Every declaration of the program and of its headers, as the scope it declares in and its position; a redeclaration
+    // leaves the entity's own position where it was.  `named`: the entity has a name, or is a function.
+    template <typename F>
+    static void each_declaration(const IlEntities& ents, F f)
+    {
+        for (const auto& [entry, kind] : ents.entities)
+        {
+            const a_source_correspondence* s {source_corresp_for_il_entry(entry, kind)};
+            if (s != nullptr)
+            {
+                f(s->parent_scope, s->decl_position, s->name != nullptr || kind == iek_routine);
+            }
+        }
+        for (const auto& [t, at] : ents.type_secondary_decls)
+        {
+            for (const a_source_position& p : at)
+            {
+                f(t->source_corresp.parent_scope, p, true);
+            }
+        }
+        for (const auto& [t, d] : ents.template_secondary_decls)
+        {
+            f(t->source_corresp.parent_scope, d.position, true);
+        }
+        for (const auto& [r, at] : ents.secondary_decls)
+        {
+            for (const auto& d : at)
+            {
+                f(r->source_corresp.parent_scope, d.position, true);
+            }
+        }
+        for (const auto& [v, at] : ents.variable_secondary_decls)
+        {
+            for (const a_source_position& p : at)
+            {
+                f(v->source_corresp.parent_scope, p, true);
+            }
+        }
+    }
+    // Record 0084 C9 (i): the namespaces that a file which is not verified declares something in, in any of their parts or
+    // in a namespace inside them.  Such a namespace is a library's, whoever opened it first.  A using-declaration or a
+    // directive that such a file writes counts too.
+    using LibrarySpaces = std::set<const a_namespace*>;
+    static LibrarySpaces library_spaces(const IlEntities& ents)
+    {
+        LibrarySpaces out;
+        auto mark = [&out](a_scope_ptr s, const a_source_position& at)
+        {
+            if (at.seq == 0U || in_verified_file(at))
+            {
+                return;
+            }
+            while (is_class_scope(s))
+            {
+                s = s->variant.assoc_type->source_corresp.parent_scope;
+            }
+            for (int guard {0}; is_namespace_scope(s) && guard < 256; ++guard)
+            {
+                out.insert(s->variant.assoc_namespace);
+                s = s->variant.assoc_namespace->source_corresp.parent_scope;
+            }
+        };
+        each_declaration(ents,
+                         [&mark](a_scope_ptr s, const a_source_position& at, bool)
+                         {
+                             mark(s, at);
+                         });
+        for (const auto& [entry, kind] : ents.entities)
+        {
+            const a_namespace_ptr ns {reinterpret_cast<a_namespace_ptr>(entry)};
+            if (kind != iek_namespace || ns->is_namespace_alias || ns->variant.assoc_scope == nullptr)
+            {
+                continue;
+            }
+            const a_scope_ptr in {ns->variant.assoc_scope};
+            for (a_using_decl_ptr list : {in->using_declarations, in->using_directives})
+            {
+                for (a_using_decl_ptr u {list}; u != nullptr; u = u->next)
+                {
+                    mark(in, u->position);
+                }
+            }
+        }
+        return out;
+    }
+    // Whether the namespace `ns` is a library's: one of `spaces`, one that such a file opens first, or one of the three
+    // that are known by name.
+    static bool is_library_namespace(a_namespace_ptr ns, const LibrarySpaces& spaces)
+    {
+        const a_scope_ptr parent {ns->source_corresp.parent_scope};
+        const char* name {ns->source_corresp.name};
+        const bool known {(parent == nullptr || parent->kind == sck_file) && name != nullptr &&
+                          (std::strcmp(name, "std") == 0 || std::strcmp(name, "cerastes") == 0 ||
+                           std::strcmp(name, "__gnu_cxx") == 0)};
+        return known || !in_a_verified_place(ns->source_corresp.decl_position) || spaces.count(ns) != 0U;
+    }
+    // Whether the scope `s`, or a class around it, is in a library's namespace.  A name of it is found unqualified, also
+    // in the body of a class or enumeration that the program defines there under a qualified name
+    // (`struct std::ios_base { .. };`), where no `namespace std {` stands in the text.
+    static bool in_library_namespace(a_scope_ptr s, const LibrarySpaces& spaces)
+    {
+        while (is_class_scope(s))
+        {
+            s = s->variant.assoc_type->source_corresp.parent_scope;
+        }
+        for (int guard {0}; is_namespace_scope(s) && guard < 256; ++guard)
+        {
+            if (is_library_namespace(s->variant.assoc_namespace, spaces))
+            {
+                return true;
+            }
+            s = s->variant.assoc_namespace->source_corresp.parent_scope;
+        }
+        return false;
+    }
+    // Record 0084 C9: what each name of the program is to a written template argument list (verify_config.h).
+    static void record_written_names(const IlEntities& ents)
+    {
+        using namespace written_name;
+        VerifyOutput& out {verify_config().out};
+        auto add = [&out](const std::string& name, unsigned what)
+        {
+            if (what != 0U)
+            {
+                out.written_names[name] |= what;
+            }
+        };
+        const std::set<std::string> traits {trait_templates(ents)};
+        const Homes homes {written_homes(ents)};
+        const LibrarySpaces library {library_spaces(ents)};
+        // an entity of the kind `what` in the scope `s`, with what a namespace there adds
+        auto at_home = [&homes](a_scope_ptr s, unsigned what)
+        {
+            return what | written_home(home_of(s, homes), what) | ((what & kConstant) != 0U ? global_constant(s) : 0U);
+        };
+        for (a_type_ptr t : ents.types)
+        {
+            if (t->source_corresp.name != nullptr)
+            {
+                add(t->source_corresp.name, written_type(t, traits));
+            }
+            if (t->kind == tk_integer && t->variant.integer.enum_type)
+            {
+                // (the enumerators of a scoped enumeration are named through it alone)
+                const bool scoped {t->variant.integer.is_scoped_enum};
+                const a_scope_ptr in {t->source_corresp.parent_scope};
+                for (a_constant_ptr c : enumerators_of(t))
+                {
+                    const bool verified {in_a_verified_place(c->source_corresp.decl_position)};
+                    const unsigned value {!scoped    ? written_value(in, verified)
+                                          : verified ? kScopedEnumerator
+                                                     : kLibraryMember};
+                    if (c->source_corresp.name != nullptr)
+                    {
+                        add(c->source_corresp.name, kOtherEntity | (scoped ? value : at_home(in, value)));
+                    }
+                }
+            }
+        }
+        for (a_template_ptr t : ents.templates)
+        {
+            if (t->source_corresp.name == nullptr)
+            {
+                continue;
+            }
+            const unsigned what {written_template(t, traits)};
+            const unsigned home {home_of(t->source_corresp.parent_scope, homes)};
+            add(t->source_corresp.name, what | written_home(home, what));
+            if ((what & kAliasTemplate) != 0U && (home & kStdTemplate) != 0U)
+            {
+                add(std::string("std::") + t->source_corresp.name, kAliasTemplate);
+            }
+        }
+        for (const auto& [entry, kind] : ents.entities)
+        {
+            if (kind == iek_namespace)
+            {
+                const a_source_correspondence* s {source_corresp_for_il_entry(entry, kind)};
+                a_namespace_ptr ns {reinterpret_cast<a_namespace_ptr>(entry)};
+                while (ns->is_namespace_alias)
+                {
+                    ns = ns->variant.assoc_namespace;
+                }
+                if (s->name != nullptr)
+                {
+                    add(s->name, kNamespace | kOtherEntity |
+                                     (in_a_verified_place(ns->source_corresp.decl_position) ? kProgramNamespace : 0U) |
+                                     (is_library_namespace(ns, library) ? kLibraryNamespace : 0U));
+                }
+            }
+            else if (kind == iek_variable)
+            {
+                const a_variable_ptr v {reinterpret_cast<a_variable_ptr>(entry)};
+                const a_scope_ptr in {v->source_corresp.parent_scope};
+                const bool verified {in_a_verified_place(v->source_corresp.decl_position)};
+                const bool local {v->is_parameter ||
+                                  (in != nullptr && (in->kind == sck_block || in->kind == sck_function ||
+                                                     in->kind == sck_func_prototype || in->kind == sck_condition))};
+                // (a local of the library's names nothing to the program)
+                if (v->source_corresp.name != nullptr)
+                {
+                    add(v->source_corresp.name, kOtherEntity | (!local     ? at_home(in, written_value(in, verified))
+                                                                : verified ? kProgramLocal
+                                                                           : 0U));
+                }
+            }
+            else if (kind == iek_field || kind == iek_constant)
+            {
+                // (the enumerators are read with their types, above; a template's parameter is no entity)
+                const a_source_correspondence* s {source_corresp_for_il_entry(entry, kind)};
+                const a_constant_ptr c {kind == iek_constant ? reinterpret_cast<a_constant_ptr>(entry) : nullptr};
+                if (s->name == nullptr || (c != nullptr && c->kind == ck_template_param))
+                {
+                    continue;
+                }
+                const bool value {c != nullptr && enumeration_of_type(c->type) == nullptr};
+                add(s->name, kOtherEntity |
+                                 (value ? at_home(s->parent_scope,
+                                                  written_value(s->parent_scope, in_a_verified_place(s->decl_position)))
+                                        : 0U));
+            }
+            else if (kind == iek_routine)
+            {
+                const a_routine_ptr r {reinterpret_cast<a_routine_ptr>(entry)};
+                if (named_in_expressions(r) && r->source_corresp.name != nullptr)
+                {
+                    const a_scope_ptr in {r->source_corresp.parent_scope};
+                    const bool member {is_class_scope(in)};
+                    add(r->source_corresp.name,
+                        kOtherEntity |
+                            (!member ? written_function(r, home_of(in, homes))
+                             : in_a_verified_place(r->source_corresp.decl_position) ? kProgramValue
+                                                                                    : kMemberFunction) |
+                            written_home(home_of(in, homes), 0U) |
+                            (r->expl_template_arg_list_used &&
+                                     declared_in_cerastes_header(r->source_corresp.decl_position)
+                                 ? member ? kExplicitMember : kExplicitHeader
+                                 : 0U));
+                }
+            }
+        }
+        // what a using-declaration brings into `std` or `cerastes` from elsewhere
+        for (const auto& [ns, home] : homes)
+        {
+            if (ns->variant.assoc_scope == nullptr)
+            {
+                continue;
+            }
+            for (a_using_decl_ptr u {ns->variant.assoc_scope->using_declarations}; u != nullptr; u = u->next)
+            {
+                if (u->is_using_directive || u->entity.ptr == nullptr)
+                {
+                    continue;
+                }
+                const a_source_correspondence* sc {
+                    source_corresp_for_il_entry(static_cast<char*>(u->entity.ptr), u->entity.kind)};
+                if (sc == nullptr || sc->name == nullptr)
+                {
+                    continue;
+                }
+                const unsigned what {u->entity.kind == iek_template
+                                         ? written_template(reinterpret_cast<a_template_ptr>(u->entity.ptr), traits)
+                                     : u->entity.kind == iek_constant || u->entity.kind == iek_variable ? kConstant
+                                                                                                        : 0U};
+                add(sc->name, written_home(home, what));
+                if ((what & kAliasTemplate) != 0U && (home & kStdTemplate) != 0U)
+                {
+                    add(std::string("std::") + sc->name, kAliasTemplate);
+                }
+            }
+        }
+        // a declaration or a definition that a verified file places in a library's namespace
+        each_declaration(ents,
+                         [&add, &library](a_scope_ptr in, const a_source_position& at, bool named)
+                         {
+                             if (named && in_a_verified_place(at) && in_library_namespace(in, library))
+                             {
+                                 add("", kLibraryScope);
+                             }
+                         });
+        // the front end's own templates that make a type, and the namespaces that a program may reopen before a header
+        for (const char* name : {"__type_pack_element", "__make_integer_seq", "__builtin_common_type"})
+        {
+            add(name, kTypeTemplate | kFindable);
+        }
+        for (const char* name : {"std", "cerastes", "__gnu_cxx"})
+        {
+            add(name, kNamespace | kLibraryNamespace);
+        }
+        out.written_names_known = true;
+    }
     // Record 0084 C7 (v): what each name of the program is (verify_config.h).
     static void record_braced_names(const IlEntities& ents)
     {
@@ -66506,6 +67847,7 @@ void Encoder::run(const IlEntities& ents)
     ents_ = &ents;
     vouched_entities() = &ents;
     record_braced_names(ents);       // record 0084 C7 (v), for the driver's scan behind the macro expansion
+    record_written_names(ents);      // record 0084 C9, for the driver's scan of template argument lists
     collect_contract_types(ents);    // record 0076 item 1: before any signature is read
     reject_merged_fn_typedefs(ents); // item 12, question 735
     declaration_level_checks(ents);
@@ -67334,7 +68676,8 @@ void verify_encode()
     }
 
     Encoder enc;
-    enc.run(collect_entities());
+    const IlEntities entities {collect_entities()};
+    enc.run(entities);
     enc.collect_constants_not_kept(cfg.out);
     if (reported_count() != 0U)
     {
@@ -67350,7 +68693,7 @@ void verify_encode()
         return;
     }
     // Decision 0011 item 4, "No configuration macro read in a verified file" (questions 667 and 672): after the channel check, still before anything is written.
-    if (report_config_macro_reads())
+    if (report_config_macro_reads(entities))
     {
         return;
     }

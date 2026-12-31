@@ -1,8 +1,8 @@
 // Part of cerastes, under the Apache License v2.0 with LLVM Exceptions.
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
-// The C++ libraries of this installation and `--stdlib=` (decision 0083 items 1 and 2).  The table is the one
-// scripts/bootstrap.sh made, compiled in (0011 item 3: never read from the environment).  No EDG headers.
+// The C++ libraries of this installation, `--stdlib=` and `--compiler=` (decision 0083 items 1 to 3).  The table is the
+// one scripts/bootstrap.sh made, compiled in (0011 item 3: never read from the environment).  No EDG headers.
 #pragma once
 
 #include <optional>
@@ -38,6 +38,47 @@ struct Choice
 // given the first row of `table` is chosen.  Refused: the option twice, the option for a C program, and a value
 // with no row in `table` (the message lists what is installed).
 Choice choose_library(const std::vector<std::string>& given, bool c_mode, const std::vector<Library>& table);
+
+// A switch of a library that changes what its headers declare: `value` is what the library gives the name by default,
+// nullptr for a name that is undefined by default.  An answer of `--compiler=` with another is refused (decision 0083
+// item 3, 2163).  The list is item 6's.
+struct LibrarySwitch
+{
+    const char* library; // "libstdc++" or "libc++"
+    const char* name;
+    const char* value;
+};
+const std::vector<LibrarySwitch>& library_switches();
+
+// The words after the program's name with which `--compiler=` asks (decision 0083 item 3); `named` is the library that
+// `--stdlib=` names, "" without that option.
+std::vector<std::string> compiler_arguments(const std::string& named);
+
+// What one run of the compiler gave (compiler_query.h).
+struct CompilerAnswer
+{
+    bool started {false};
+    std::string error; // why it could not be run
+    bool timed_out {false};
+    bool too_long {false}; // it printed more than is kept
+    int signal {0};        // the signal that ended it, 0 for none
+    int exit_code {0};
+    std::string out; // standard output: the macros
+    std::string err; // standard error: the search list
+};
+
+// The refusal of `--compiler=` that needs no run, or nothing: an empty program, the option twice, a C program, a
+// version in the `--stdlib=` beside it.  `compilers` holds the value of every `--compiler=`, `stdlib` of every
+// `--stdlib=` (which choose_library has accepted).
+std::optional<std::string> compiler_option_refusal(const std::vector<std::string>& compilers, bool c_mode,
+                                                   const std::vector<std::string>& stdlib);
+
+// The row of `table` whose library `program` answered that it reads, or the refusal (decision 0083 item 3, 2132).
+// `named` as in compiler_arguments; `c_includes` is the C search list of this cerastes.  Reads the file system only to
+// resolve the directories of the answer and to look for <stdarg.h> and <cstddef> in them.  `macos`: cerastes runs on
+// macOS, whose compiler lists framework directories by itself.
+Choice choose_by_compiler(const std::string& program, const CompilerAnswer& answer, const std::string& named,
+                          const std::vector<Library>& table, const std::vector<std::string>& c_includes, bool macos);
 
 // The system include directories of a run: the C list for a C program, the chosen library's whole list for C++.
 std::vector<std::string> system_includes_of(bool c_mode, const Library& library,

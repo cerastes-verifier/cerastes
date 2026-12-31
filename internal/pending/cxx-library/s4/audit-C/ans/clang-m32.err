@@ -1,0 +1,21 @@
+Ubuntu clang version 21.1.8 (6ubuntu1)
+Target: i386-pc-linux-gnu
+Thread model: posix
+InstalledDir: /usr/lib/llvm-21/bin
+Found candidate GCC installation: /usr/lib/gcc/x86_64-linux-gnu/11
+Found candidate GCC installation: /usr/lib/gcc/x86_64-linux-gnu/15
+Found candidate GCC installation: /usr/lib/gcc/x86_64-linux-gnu/16
+ (in-process)
+ "/usr/lib/llvm-21/bin/clang" -cc1 -triple i386-pc-linux-gnu -E -disable-free -clear-ast-before-backend -disable-llvm-verifier -discard-value-names -main-file-name - -mrelocation-model pic -pic-level 2 -pic-is-pie -mframe-pointer=all -fmath-errno -ffp-contract=on -fno-rounding-math -mconstructor-aliases -funwind-tables=2 -target-cpu pentium4 -tune-cpu generic -debugger-tuning=gdb -fdebug-compilation-dir=/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library -v -fcoverage-compilation-dir=/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library -resource-dir /usr/lib/llvm-21/lib/clang/21 -internal-isystem /usr/lib/llvm-21/lib/clang/21/include -internal-isystem /usr/local/include -internal-externc-isystem /include -internal-externc-isystem /usr/include -std=c++20 -fdeprecated-macro -ferror-limit 19 -fgnuc-version=4.2.1 -fno-implicit-modules -fskip-odr-check-in-gmf -fcxx-exceptions -fexceptions -dM -faddrsig -D__GCC_HAVE_DWARF2_CFI_ASM=1 -o - -x c++ -
+clang -cc1 version 21.1.8 based upon LLVM 21.1.8 default target x86_64-pc-linux-gnu
+ignoring nonexistent directory "/include"
+#include "..." search starts here:
+#include <...> search starts here:
+ /usr/lib/llvm-21/lib/clang/21/include
+ /usr/local/include
+ /usr/include
+End of search list.
+<stdin>:1:10: fatal error: 'version' file not found
+    1 | #include <version>
+      |          ^~~~~~~~~
+1 error generated.

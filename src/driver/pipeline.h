@@ -24,16 +24,18 @@ struct PipelineOptions
     // the C++ library that the program read a file of, "libstdc++ 16" (decision 0083 item 5): the verdict line names
     // it, last; "" for none
     std::string built_with;
+    // errors that were kept back until now (verify_config.h, `kept_reads`): with any, nothing is written or run
+    std::string refusal;
 };
 
 struct PipelineResult
 {
-    int exit_code {3}; // 0 verified, 1 verification errors, 3 tool failure (always 3 for a hooked run)
+    int exit_code {3}; // 0 verified, 1 errors, 2 `refusal`, 3 tool failure (a hooked run: 3, or 2 for `refusal`)
     std::string out;   // for standard output
     std::string err;   // for standard error
 };
 
-// Writes the kept files, runs Silicon, maps its errors.  Never returns exit status 2.
+// Writes the kept files, runs Silicon, maps its errors.  Returns exit status 2 for `refusal` alone.
 PipelineResult run_pipeline(const PipelineOptions& options, const std::string& vpr, const std::string& map);
 
 } // namespace cerastes

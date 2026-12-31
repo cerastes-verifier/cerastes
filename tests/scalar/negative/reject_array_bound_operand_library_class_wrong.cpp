@@ -1,6 +1,6 @@
 // expect: rejected cerastes-unsupported_expression @ L11
 // twin: tests/scalar/array_bound_sizeof_operand.cpp
-// Pins: record 0084 C4, record 0020 question 1615: the size of a class of the C++ library stands refused inside an operand of an array bound too (24 for the front end's libc++, 32 for libstdc++, so that `r == 24` is wrong in the g++ build)
+// Pins: record 0084 C4: a temporary of a class of the C++ library under `sizeof` in an array bound is more than a constant of the bound and stays refused, though the size of the class by its name is accepted (record 0083 item 7). `r == 24` is wrong with libstdc++, where the size is 32.
 #include <string>
 #include <cerastes.h>
 

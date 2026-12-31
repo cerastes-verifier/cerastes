@@ -1,0 +1,3 @@
+#include <vector>
+#include <cerastes.h>
+enum class Shape { round }; namespace geo { struct circle { int r; }; } typedef std::vector<geo::circle> V; int f() CERASTES_ENSURES(r, r == 8) { return (int)sizeof(V*); }
