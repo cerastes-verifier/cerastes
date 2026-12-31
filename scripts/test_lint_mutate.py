@@ -3855,5 +3855,82 @@ class HeapSnapshotClassTests(unittest.TestCase):
                 self.assertNotEqual(lv.lint_vpr(text, mapped, "t.vpr", "t.vpr.map"), [], m.desc)
 
 
+class CarriedGhostClassTests(unittest.TestCase):
+    """Record 0087 items 2 and 4 (M4.8, S21): the `cg-` classes over a loop's carried ghosts, on `test_lint_viper.CARRIED_VPR` (a carried site with a guard and the user's site read through it)."""
+
+    CG = {"cg-entry-dropped": 2, "cg-end-dropped": 2, "cg-assigned-again": 1, "cg-live-always": 2, "cg-guard-dropped": 2, "cg-end-stale": 1, "cg-end-early": 1, "cg-end-late": 1, "cg-conjunct-dropped": 2,
+          "cg-conjunct-unguarded": 1, "cg-conjunct-assumed": 2, "cg-read-pointer": 3, "cg-read-member": 3, "cg-read-else": 3, "cg-entry-ghost": 1, "cg-guard-everywhere": 1, "cg-no-site": 1}
+
+    def test_the_classes(self):
+        self.assertEqual(sorted(lm.CG_CLASSES), sorted(self.CG))
+        for other in (lm.LEND_CLASSES, lm.HELD_CLASSES, lm.FQ_CLASSES, lm.RO_CLASSES, lm.LIT_CLASSES, lm.WINDOW_CLASSES, lm.OFFSET_CLASSES, lm.FNPTR_CLASSES, lm.GL_CLASSES, lm.GJ_CLASSES):
+            self.assertFalse(lm.CG_CLASSES & other)
+
+    def test_every_class_has_mutants_and_the_lint_refuses_them(self):
+        import lint_viper as lv
+        import test_lint_viper as tl
+
+        text, mp = tl.CARRIED_VPR, tl.carried_map(tl.CARRIED_VPR)
+        lines = text.split("\n")
+        self.assertEqual([p for p in lv.lint_vpr(text, mp, "t.vpr", "t.vpr.map") if "record 0087 item" in p], [])
+        made = lm.generate(lines, lm.CG_CLASSES, "contracts", mp)
+        self.assertEqual({c: sum(1 for m in made if m.cls == c) for c in {m.cls for m in made}}, self.CG)
+        for m in made:
+            with self.subTest(m.cls, line=m.line, desc=m.desc):
+                mutant, mapped = lm.apply(lines, mp, m)
+                self.assertNotEqual(mutant + str(mapped), text + mp, m.desc)
+                self.assertTrue([p for p in lv.lint_vpr(mutant, mapped, "t.vpr", "t.vpr.map") if "record 0087 item" in p], m.desc)
+
+    def test_no_mutant_of_the_trusted_scope(self):
+        import test_lint_viper as tl
+
+        self.assertEqual(lm.generate(tl.CARRIED_VPR.split("\n"), lm.CG_CLASSES, "trusted"), [])
+
+
+class AtomReadRowClassTests(unittest.TestCase):
+    """Record 0087 item 7 (M4.8, S21): the `ar-` classes over the rows of a written atom's own read and the restated exemption beside them, on the lowering case `scripts/testdata/atom_reads`."""
+
+    AR = {"ar-kind": 0, "ar-entry-dropped": 1, "ar-end-dropped": 1, "ar-weakened": 2, "ar-assumed": 2, "ar-category": 2, "ar-message": 2, "ar-entry-early": 1, "ar-end-early": 1,
+          "ar-stated-guard": 1, "ar-stated-dropped": 1, "ar-stated-other-guard": 1, "ar-stated-offset": 1, "ar-stated-token": 1}
+
+    def test_the_classes(self):
+        self.assertEqual(sorted(lm.AR_CLASSES), sorted(self.AR))
+        for other in (lm.CG_CLASSES, lm.LEND_CLASSES, lm.HELD_CLASSES, lm.FQ_CLASSES, lm.RO_CLASSES, lm.LIT_CLASSES, lm.WINDOW_CLASSES, lm.OFFSET_CLASSES, lm.FNPTR_CLASSES, lm.GL_CLASSES, lm.GJ_CLASSES):
+            self.assertFalse(lm.AR_CLASSES & other)
+
+    def test_every_class_has_mutants_and_the_lint_refuses_them(self):
+        import lint_viper as lv
+        import test_lint_viper as tl
+
+        text, mp = tl.ATOM_READS_DATA.read_text(), Path(str(tl.ATOM_READS_DATA) + ".map").read_text()
+        lines = text.split("\n")
+        self.assertEqual(lv.lint_vpr(text, mp, "t.vpr", "t.vpr.map"), [])
+        made = lm.generate(lines, lm.AR_CLASSES, "contracts", mp)
+        self.assertEqual({c: sum(1 for m in made if m.cls == c) for c in {m.cls for m in made}}, {c: n for c, n in self.AR.items() if n})
+        for m in made:
+            with self.subTest(m.cls, line=m.line, desc=m.desc):
+                mutant, mapped = lm.apply(lines, mp, m)
+                self.assertNotEqual(mutant + str(mapped), text + mp, m.desc)
+                rule = "offset_of(<pointer>) == 0" if m.cls.startswith("ar-stated-") else "record 0087 item 7"
+                self.assertTrue([p for p in lv.lint_vpr(mutant, mapped, "t.vpr", "t.vpr.map") if rule in p], m.desc)
+
+    def test_the_other_kinds_text_at_every_row_is_refused(self):
+        # the lowering case's atom has no text, so its kind is not to be seen there: the two loops of `test_lint_viper.ATOM_ROWS_VPR`, whose atom is an `owns_block`
+        import lint_viper as lv
+        import test_lint_viper as tl
+
+        for atom, order in (("owns_block(p->q)", ""), ("owns(*p->q)", tl.ATOM_ORDER_WORDS)):
+            lines, mp = tl.ATOM_ROWS_VPR.split("\n"), tl.atom_map(tl.ATOM_ROWS_VPR, atom=atom, order=order)
+            made = lm.generate(lines, frozenset({"ar-kind"}), "contracts", mp)
+            self.assertEqual(len(made), 1)
+            mutant, mapped = lm.apply(lines, mp, made[0])
+            self.assertTrue([p for p in lv.lint_vpr(mutant, mapped, "t.vpr", "t.vpr.map") if "the words on the order of the reads" in p])
+
+    def test_no_mutant_of_the_trusted_scope(self):
+        import test_lint_viper as tl
+
+        self.assertEqual(lm.generate(tl.ATOM_READS_DATA.read_text().split("\n"), lm.AR_CLASSES, "trusted", ""), [])
+
+
 if __name__ == "__main__":
     unittest.main()

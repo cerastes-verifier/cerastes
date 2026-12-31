@@ -496,6 +496,13 @@ CLASSES = ("ro-cast-row-dropped", "ro-cast-row-weakened", "ro-cast-row-foreign",
            "ensures-false", "row-dropped", "row-doubled", "count-restated", "clause-regrouped", "clause-regrouped-equiv",
            "witness-entry-renamed", "witness-type-bogus", "witness-ref-bogus", "witness-entry-dropped", "witness-entry-doubled",
            "witness-comment-dropped", "loaded-restated", "witness-added-head", "witness-added-formal",
+           # record 0087 item 7 (M4.8, S21): the pair of rows of a written atom's own read; no slice below names these, `AR_CLASSES` takes them by their prefix
+           "ar-entry-dropped", "ar-end-dropped", "ar-weakened", "ar-assumed", "ar-category", "ar-message", "ar-kind", "ar-entry-early", "ar-end-early",
+           # the same item's lowering cases: a back-edge exemption of a guarded pointer by name, restated by the loop's invariant (`lint_viper.stated_offset_zero`)
+           "ar-stated-guard", "ar-stated-dropped", "ar-stated-other-guard", "ar-stated-offset", "ar-stated-token",
+           # record 0087 items 2 and 4 (M4.8, S21): a loop's carried ghosts; no slice below names these, `CG_CLASSES` takes them by their prefix
+           "cg-entry-dropped", "cg-end-dropped", "cg-assigned-again", "cg-live-always", "cg-guard-dropped", "cg-end-stale", "cg-end-early", "cg-end-late", "cg-conjunct-dropped", "cg-conjunct-unguarded",
+           "cg-conjunct-assumed", "cg-read-pointer", "cg-read-member", "cg-read-else", "cg-entry-ghost", "cg-guard-everywhere", "cg-no-site",
            # record 0087 item 5 (M4.8, S21): the held groups' rows at a loop; no slice below names these, `GL_CLASSES` takes them by their prefix
            "gl-row-dropped", "gl-row-doubled", "gl-rows-swapped", "gl-share", "gl-live-compared", "gl-live-elsewhere", "gl-entry-run-dropped", "gl-end-run-dropped", "gl-runs-dropped", "gl-run-early", "gl-run-planted", "gl-category",
            # record 0087 item 5: the joined rows after a loop's group rows; `GJ_CLASSES` takes them by their prefix
@@ -682,6 +689,8 @@ CLASSES = ("ro-cast-row-dropped", "ro-cast-row-weakened", "ro-cast-row-foreign",
 FQ_CLASSES = frozenset(c for c in CLASSES if c.startswith("fq-"))
 GL_CLASSES = frozenset(c for c in CLASSES if c.startswith("gl-"))
 GJ_CLASSES = frozenset(c for c in CLASSES if c.startswith("gj-"))
+CG_CLASSES = frozenset(c for c in CLASSES if c.startswith("cg-"))
+AR_CLASSES = frozenset(c for c in CLASSES if c.startswith("ar-"))
 OFFSET_CLASSES = frozenset(CLASSES[CLASSES.index("offset-dropped-hi"):CLASSES.index("call-row-offset-dropped-lo")])
 CALL_CLASSES = frozenset(CLASSES[CLASSES.index("call-row-offset-dropped-lo"):CLASSES.index("loop-row-offset-dropped-lo")])
 LOOP_CLASSES = frozenset(CLASSES[CLASSES.index("loop-row-offset-dropped-lo"):CLASSES.index("tie-true")])
@@ -7910,6 +7919,92 @@ def gl_mutants(lines: list[str], meths: list[Method], classes: frozenset[str]) -
     return out
 
 
+# record 0087 items 2 and 4: a carried ghost's assignment
+_CG_ASSIGN = re.compile(r"^(\s*)(lpb|lob)_([0-9]+__[0-9]+) := (.+)$")
+
+
+def _method_spans(lines: list[str], meths: list[Method]) -> list[tuple[int, int]]:
+    """(the first line, the last line) of every method, 1-based."""
+    starts = [m.line for m in meths] + [len(lines) + 1]
+    return [(a, b - 1) for a, b in zip(starts, starts[1:])]
+
+
+def cg_mutants(lines: list[str], meths: list[Method], classes: frozenset[str]) -> list[Mutant]:
+    """The `cg-` classes (record 0087 items 2 and 4), over every carried site of a method: a run of assignments dropped or made a third time, the flag true whatever the pointer or the guard,
+    the body's end taking the entry's pointer, taking its values before the site's rows or after a read under the flag, a conjunct dropped, without its guard, or assumed, another guard in
+    every place that takes it, a read comparing the current pointer or another member or giving a value where its guard fails, an entry ghost beside, and no block read through the ghosts."""
+    out: list[Mutant] = []
+
+    def add(cls: str, line: int, desc: str, **kw) -> None:
+        if cls in classes:
+            out.append(Mutant(cls, line, desc, **kw))
+
+    for first, last in _method_spans(lines, meths):
+        sites: dict[str, list[int]] = {}
+        for n in range(first, last + 1):
+            if m := _CG_ASSIGN.match(lines[n - 1]):
+                if m[2] == "lpb":
+                    sites.setdefault(m[3], []).append(n)
+        for t, at in sorted(sites.items()):
+            pg, og = f"lpb_{t}", f"lob_{t}"
+            pairs = [(n, m) for n in at if (m := _CG_ASSIGN.match(lines[n])) is not None and m[2] == "lob" and m[3] == t]
+            entry = [(n, m) for n, m in pairs if not re.fullmatch(r"t__[0-9]+", lines[n - 1].split(":= ", 1)[1])]
+            end = [(n, m) for n, m in pairs if re.fullmatch(r"t__[0-9]+", lines[n - 1].split(":= ", 1)[1])]
+            if len(entry) != 1 or len(end) != 1:
+                continue
+            (a, am), (z, zm) = entry[0], end[0]
+            indent, pointer = am[1], lines[a - 1].split(":= ", 1)[1]
+            taken = lines[z - 1].split(":= ", 1)[1]
+            for n, name in ((a, "the entry's"), (z, "the body's end")):
+                add("cg-entry-dropped" if n == a else "cg-end-dropped", n, f"{name} values of `{og}` dropped", drops={n, n + 1})
+                add("cg-entry-dropped" if n == a else "cg-end-dropped", n, f"{name} flag `{og}` dropped", drops={n + 1})
+            add("cg-assigned-again", a, f"`{og}` assigned a third time", double_after=a + 1)
+            for n, value, what in ((a, am[4], pointer), (z, zm[4], taken)):
+                null = re.search(r" != null\)?$", value)
+                if null and " && " in value:
+                    guard = value[: value.rindex(" && ")]
+                    add("cg-live-always", n, f"`{og}` true where the pointer is null", edits={n + 1: f"{indent if n == a else zm[1]}{og} := {guard}"})
+                    rest = value[value.rindex(" && ") + 4:]
+                    add("cg-guard-dropped", n, f"`{og}` true where the site's guard is false", edits={n + 1: f"{indent if n == a else zm[1]}{og} := {rest}"})
+            add("cg-end-stale", z, f"`{pg}` takes the entry's pointer at the body's end", edits={z: f"{zm[1]}{pg} := {pointer}"})
+            # before the site's rows: right after the locals that hold the pointer and the guard
+            locals_ = [n for n in range(z - 1, first, -1) if re.match(r"^\s*t__[0-9]+ := ", lines[n - 1]) and (lines[n - 1].split(":= ", 1)[0].strip() == taken or lines[n - 1].split(":= ", 1)[0].strip() in zm[4])]
+            if locals_:
+                after = max(locals_)
+                add("cg-end-early", z, "the body's end values taken before the site's rows", drops={z, z + 1}, inserts=[(after, lines[z - 1], z), (after, lines[z], z + 1)], carry=True)
+            read = next((n for n in range(z + 2, last + 1) if og in lines[n - 1] and re.match(r"^\s*(t__[0-9]+ := |if \(.*\) \{ \}$)", lines[n - 1])), 0)
+            if read:
+                add("cg-end-late", z, "the body's end values taken after a read under the flag", drops={z, z + 1}, inserts=[(read, lines[z - 1], z), (read, lines[z], z + 1)], carry=True)
+            # one wrong guard in all three places that take it: only the site's own `guard ==> pointer != null` still says what it is
+            live = next((n for n in range(first, last + 1) if lines[n - 1].lstrip().startswith(f"invariant {og} == ")), 0)
+            if live and " && " in am[4] and " && " in zm[4]:
+                add("cg-guard-everywhere", a, f"`{og}` takes the null test alone wherever it takes the guard",
+                    edits={a + 1: f"{indent}{og} := {am[4][am[4].rindex(' && ') + 4:]}", z + 1: f"{zm[1]}{og} := {zm[4][zm[4].rindex(' && ') + 4:]}",
+                           live: f"{lines[live - 1].split(' == ', 1)[0]} == {am[4][am[4].rindex(' && ') + 4:]}"})
+            conjuncts = [n for n in range(first, last + 1) if lines[n - 1].lstrip().startswith((f"invariant {og} == ", f"invariant {og} ==> "))]
+            for n in conjuncts:
+                add("cg-conjunct-dropped", n, f"a conjunct of `{og}` dropped", drops={n})
+                head = lines[n - 1].lstrip()
+                if head.startswith(f"invariant {og} == ") and " && " in am[4]:
+                    add("cg-conjunct-unguarded", n, "the liveness conjunct without the site's guard", edits={n: lines[n - 1].split(" == ", 1)[0] + " == (" + am[4][am[4].rindex(" && ") + 4:] + ")"})
+                add("cg-conjunct-assumed", n, f"a conjunct of `{og}` assumed", inserts=[(a + 1, indent + "inhale " + head[len("invariant "):], 0)])
+            reads = [n for n in range(first, last + 1) if f"member({pg}, " in lines[n - 1]]
+            for n in reads[:2] + reads[-1:]:
+                add("cg-read-pointer", n, "a read under the flag compares the current pointer", edits={n: lines[n - 1].replace(f"member({pg}, ", f"member({pointer}, ", 1)})
+                other = re.sub(rf"member\({pg}, ([0-9]+)\)", lambda m: f"member({pg}, {int(m[1]) + 1})", lines[n - 1], count=1)
+                add("cg-read-member", n, "a read under the flag compares another member of the block", edits={n: other})
+                wrong = re.sub(r"(&& true\)\) \? .*?) : (?:null|false|0)(?=\)|$)", lambda m: f"{m[1]} : {pointer}", lines[n - 1], count=1)
+                if wrong != lines[n - 1]:
+                    add("cg-read-else", n, "a read under the flag gives the entry's pointer where its guard fails", edits={n: wrong})
+            tokens = {n for n in range(first, last + 1) if lines[n - 1].lstrip().startswith("invariant ") and re.search(rf"acc\(loc\(block_of\(\(*(?:{og}|lob_[0-9]+__[0-9]+) && ", lines[n - 1]) and og in lines[n - 1]}
+            if tokens:
+                add("cg-no-site", min(tokens), "no site of the loop holds a block that is read through the ghosts", drops=tokens)
+            decl = next((n for n in range(first, last + 1) if re.match(rf"^\s*var {og}: Bool$", lines[n - 1])), 0)
+            if decl:
+                add("cg-entry-ghost", decl, "an entry ghost beside the carried ones", inserts=[(decl, lines[decl - 1].replace(og, f"eob_{t}"), 0)])
+    return out
+
+
 def generate(lines: list[str], classes: frozenset[str], scope: str, map_text: str | None = None) -> list[Mutant]:
     """Every mutant of the requested classes of one file, in a deterministic order."""
     meths = methods_of(lines)
@@ -7961,6 +8056,10 @@ def generate(lines: list[str], classes: frozenset[str], scope: str, map_text: st
         out += ro_gp_mutants(lines, meths, classes, scope)
     if classes & (GL_CLASSES | GJ_CLASSES) and scope == "contracts":
         out += gl_mutants(lines, meths, classes)
+    if classes & CG_CLASSES and scope == "contracts":
+        out += cg_mutants(lines, meths, classes)
+    if classes & AR_CLASSES and scope == "contracts":
+        out += ar_mutants(lines, classes, map_text)
     if "wf-own-tie" in classes and scope == "contracts":
         out += wf_own_tie_mutants(lines, meths)
     if classes & CM_CLASSES and scope == "contracts":
@@ -8117,6 +8216,70 @@ def generate(lines: list[str], classes: frozenset[str], scope: str, map_text: st
                 if "witness-entry-doubled" in classes:
                     new = entries[:k + 1] + [entry] + entries[k + 1:]
                     out.append(Mutant("witness-entry-doubled", n, f"{meth.name}: the entry for `{ref}` stated twice", {n: rebuild(before, new, after)}))
+    return out
+
+
+# the words of the map message of the row of a written atom's own read, and those that end it for `owns`, `reads` and `live` (record 0087 item 7; `lint_viper.ATOM_READ_ROW_RE`; the harness takes its lint from
+# `--new`, so it names the text itself)
+ATOM_READ_ROW_WORDS = ", which the loop does not hold before that atom"
+ATOM_READ_ORDER_WORDS = " (`owns`, `reads` and `live` are read before every `owns_block`)"
+
+
+def ar_mutants(lines: list[str], classes: frozenset[str], map_text: str | None) -> list[Mutant]:
+    """The `ar-` classes (record 0087 item 7), over every row of a written atom's own read, which the map's message names: the row dropped (at the loop's entry, at the end of its body), its condition weakened,
+    assumed for asserted, another category, another message, and moved in front of the last statement that is no `assert`, where the state is not yet the one the row speaks of."""
+    out: list[Mutant] = []
+
+    def add(cls: str, line: int, desc: str, **kw) -> None:
+        if cls in classes:
+            out.append(Mutant(cls, line, desc, **kw))
+
+    rows: dict[int, tuple[str, str]] = {}
+    for e in (map_text or "").split("\n"):
+        f = e.split("\t")
+        if len(f) >= 7 and f[0].isdigit() and ATOM_READ_ROW_WORDS in f[6]:
+            rows[int(f[0])] = (f[2], f[6])
+    for n, (category, message) in sorted(rows.items()):
+        code = lines[n - 1]
+        body = code.strip().removeprefix("assert ")
+        indent = code[: len(code) - len(code.lstrip())]
+        # the row stands before a `while` with only `assert`s and labels between, or in the run that closes a body
+        after = next((lines[k] for k in range(n, len(lines)) if lines[k].strip() and not lines[k].lstrip().startswith(("assert ", "label "))), "")
+        end = after.lstrip().startswith("}")
+        add("ar-end-dropped" if end else "ar-entry-dropped", n, f"the row at the loop's {'end' if end else 'entry'} dropped", drops={n})
+        add("ar-weakened", n, "the row holds whatever is held", edits={n: f"{indent}assert ({body}) || true"})
+        add("ar-assumed", n, "the row assumed", edits={n: f"{indent}assume {body}"})
+        add("ar-category", n, "the row in another category", retags={n: ("invariant-entry", message)})
+        add("ar-message", n, "the row says that the loop holds the read", retags={n: (category, message.replace(ATOM_READ_ROW_WORDS, ", which the loop holds"))})
+        state = next((k for k in range(n - 1, 0, -1) if lines[k - 1].strip() and not lines[k - 1].lstrip().startswith(("assert ", "label "))), 0)
+        if state:
+            add("ar-end-early" if end else "ar-entry-early", n, "the row moved in front of the last statement that is no `assert`", drops={n}, inserts=[(state - 1, code, n)], carry=True)
+    # the other kind's text at every row of one message, where the atom it names shows its kind
+    for message in sorted({message for _category, message in rows.values()}):
+        if named := re.search(r" for `(?:cerastes(?:::|_))?(?P<name>[a-z_]+)\(", message):
+            swapped = message.removesuffix(ATOM_READ_ORDER_WORDS) if message.endswith(ATOM_READ_ORDER_WORDS) else message + ATOM_READ_ORDER_WORDS
+            at = [n for n, (_c, said) in rows.items() if said == message]
+            add("ar-kind", min(at), f"the rows of `{named['name']}` take the other kind's text", retags={n: (rows[n][0], swapped) for n in at})
+    # the exemption term of a `forperm` row that only the loop's invariant restates: `((G && (P != null)) && (t == loc(block_of(P), -1)))`
+    stated: dict[tuple[str, str], list[int]] = {}
+    for n, line in enumerate(lines, start=1):
+        if m := re.match(r"^\s*invariant (?P<a>\(.* && \((?P<p>v_[\w$']+) != null\)\)) ==> .*offset_of\((?P=p)\) == 0", line):
+            stated.setdefault((m["a"], m["p"]), []).append(n)
+    for (guarded, pointer), at in stated.items():
+        # a guard that is the pointer's own null test is the family `replaced`: no restatement is asked for there
+        if re.fullmatch(rf"\(\(!\(+{re.escape(pointer)} == null\)(?: \? \d+ : \d+\) != \d+\))?\)+ && \({re.escape(pointer)} != null\)\)", guarded):
+            continue
+        term = f"({guarded} && (t == loc(block_of({pointer}), (-1))))"
+        for n, line in enumerate(lines, start=1):
+            if "assert forperm " in line and term in line:
+                add("ar-stated-guard", n, "the exemption term takes another guard", edits={n: line.replace(term, term.replace(guarded, f"(true && ({pointer} != null))", 1))})
+                add("ar-stated-dropped", n, "the invariant that restates the offset dropped", drops=set(at))
+                add("ar-stated-other-guard", n, "the invariant states the offset under another guard", edits={k: lines[k - 1].replace(guarded, f"(true && ({pointer} != null))", 1) for k in at})
+                add("ar-stated-offset", n, "the invariant says nothing of the offset", edits={k: lines[k - 1].replace(f"offset_of({pointer}) == 0", "true") for k in at})
+                slot = f"loc(block_of({pointer}), (-1)).tok"
+                carried = f"invariant {guarded} ==> (acc({slot}) && {slot})"
+                if gone := {k: text.replace(carried, "invariant true") for k, text in enumerate(lines, start=1) if text.strip() == carried}:
+                    add("ar-stated-token", n, "the invariant that carries the exempted token dropped", edits=gone)
     return out
 
 

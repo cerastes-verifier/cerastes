@@ -4229,6 +4229,373 @@ def _abp_tie_invariants(src: Source, d: Decl, name: str) -> set[str]:
     return out
 
 
+# The ghosts that a loop carries for a block site whose pointer it may write, where the cells of its block are places (record 0087 items 2 and 4: an address-taken owner whose member a
+# user's `owns_block` names): `lpb_<n>__<L>` (`Ref`) and `lob_<n>__<L>` (`Bool`), L the loop's number in the order of the `while`s.  The text the lowering writes, and nothing else may
+# name them:
+#   before the loop   `lpb := P`, `lob := G && (P != null)` (or `lob := P != null` for a site with no guard), P the site's pointer and G its guard;
+#   at the body's end `t := P`, `u := G`, the site's rows on `t` under `u`, then `lpb := t`, `lob := u && (t != null)`;
+#   the invariant     `lob == (G && (P != null))` and `lob ==> P == lpb`, beside the site's own `G ==> P != null`;
+#   a cell read       `(lob && ((A == B) && true)) ? A.f : d`, B a cell of the block with `lpb` for the block's pointer, `d` null or zero, or the next place of the same cell;
+#   the row of an invariant's read  `assert .. ((..) || (lob && ((A == B) && true)))`: the loop holds the cell.
+# A conjunct that is missing leaves the ghosts unconstrained at the loop's head (the head havocs them), and a read under them then guards rows that may be vacuous.
+# Which loops carry them is not in the text: a user's site has the rows and messages of an automatic one.  The one thing it shows is that a site of the loop is read through them.
+CARRIED_GHOST_RE = re.compile(r"(?<![\w$'.])(?P<kind>lpb|lob)_(?P<t>\d+__\d+)(?![\w$'])")
+CARRIED_CELL_RE = r"(?:loc\(member\()*{pg}(?:,\d+\),\d+\))*"
+
+
+def _brace_chains(src: Source, d: Decl) -> dict[int, tuple[int, ...]]:
+    """For each line of the body of the method `d`, the lines of the `{` that are open around it, outermost first (the emitter ends a block's first line with `{` and closes it
+    with a line that begins with `}`; `{ }` on one line opens nothing)."""
+    stack: list[int] = []
+    out: dict[int, tuple[int, ...]] = {}
+    for n in range(max(d.body_line, 1), d.end_line + 1):
+        code = src.code[n - 1].strip()
+        if code.startswith("}") and stack:
+            stack.pop()
+        out[n] = tuple(stack)
+        if code.endswith("{") and not code.endswith("{ }"):
+            stack.append(n)
+    return out
+
+
+def _loop_lines(src: Source, d: Decl) -> list[tuple[int, int, list[tuple[int, str]]]]:
+    """(the line of `while`, the line of the `{` that opens the body, the invariant clauses as (line, text)) of each loop of the method `d`, in the order of the `while`s."""
+    out: list[tuple[int, int, list[tuple[int, str]]]] = []
+    for line, _inv, _body in while_loops(src, d):
+        clauses: list[tuple[int, str]] = []
+        n = line + 1
+        while n <= d.end_line and src.code[n - 1].strip() != "{":
+            if m := INV_LINE_RE.match(src.code[n - 1]):
+                clauses.append((n, m.group("rest").strip()))
+            n += 1
+        out.append((line, n, clauses))
+    return out
+
+
+def _carried_assignments(src: Source, d: Decl, name: str) -> list[tuple[int, str]]:
+    """(line, the rest of the line) of every `name := ...` in the method `d`, wherever it stands on its line: the emitter writes one statement a line, and a quantifier's
+    trigger set holds braces."""
+    out: list[tuple[int, str]] = []
+    pat = re.compile(r"(?<![\w$'.])" + re.escape(name) + r"\s*:=")
+    for n in range(d.body_line, d.end_line + 1):
+        for a in pat.finditer(src.code[n - 1]):
+            out.append((n, src.code[n - 1][a.end():].strip()))
+    return out
+
+
+def _top_equality(text: str) -> tuple[str, str] | None:
+    """The two sides of the one `==` of `text` that stands in no parenthesis, or None."""
+    depth, at = 0, []
+    for i, ch in enumerate(text):
+        depth += (ch == "(") - (ch == ")")
+        if depth == 0 and text.startswith("==", i) and not text.startswith("==>", i) and text[i - 1:i] not in ("!", "<", ">", "="):
+            at.append(i)
+    return None if len(at) != 1 else (text[:at[0]], text[at[0] + 2:])
+
+
+def _read_else(field: str) -> str:
+    """What a guarded read of the field `field` gives where its guard does not hold (lower.cpp `inv_dummy`): `null` for a pointer's value, `false` for a `bool`'s value and for
+    every definedness flag, `0` for any other value."""
+    if field.startswith("v_ptr_"):
+        return "null"
+    return "false" if field.startswith("d_") or field == "v_bool" else "0"
+
+
+def _carried_read(code: str, at: int, og: str, pg: str, ptr: str, held_text: str) -> tuple[int, int] | None:
+    """The span of the group that begins with `og` at `code[at]`, when it is the guard of a read of a cell of `pg`'s block, `(og && ((A == B) && true)) ? A.f : d`, with `f` a field that
+    the loop's invariants (`held_text`, normalized) hold at `B` with `ptr`, the site's pointer, for `pg`, and `d` what `_carried_else` accepts; or the same group in a check row that
+    asks whether the loop holds the cell an invariant reads, as one of its disjuncts, `assert .. (.. || (og && ((A == B) && true)))`, or as its whole consequent,
+    `assert G ==> (og && ((A == B) && true))`; else None."""
+    if code[at - 1:at] != "(":
+        return None
+    end = _group_end(code, at - 1)
+    if end < 0:
+        return None
+    cell = CARRIED_CELL_RE.format(pg=re.escape(pg))
+    # the conjuncts are split with the parentheses in place: `A` may itself be a read under the flag (`*v->data`), whose own `==` no text without them tells from the group's
+    try:
+        parts = _flatten_and(code[at:end])
+    except ValueError:
+        return None
+    if len(parts) != 3 or norm_viper(parts[0]) != og or norm_viper(parts[2]) != "true":
+        return None
+    sides = _top_equality(_strip_wrap(parts[1]))
+    if sides is None or re.fullmatch(cell, norm_viper(sides[1])) is None:
+        return None
+    # a layer of another member may not stand alone: where the loop does not hold that one the guard is off while the leak row still exempts the token, so the layer of `a`'s own member stands
+    # in the same chain of places.  The member's path is `a`'s, whatever `b`'s nesting (all its trailing `,k),i)`, no more than its leading `loc(member(`), and it is asked for where the loop
+    # holds that cell of the block with the field that is read (an alias into an inner structure has none).  `own_layer` is that layer as it is written without its blanks
+    na, nb = map(_nospace, sides)
+    path = re.search(r"(?:,\d+\),\d+\))+\Z", na)
+    levels = len(re.findall(r",\d+\),\d+\)", path.group(0))) if path else 0
+    own_cell = "loc(member(" * levels + pg + path.group(0) if path and na.startswith("loc(member(" * levels) else None
+    own_layer = f"({og}&&(({na}=={own_cell})&&true))"
+
+    def asked(field: str) -> bool:
+        return own_cell is not None and re.search(r"acc\(" + re.escape(own_cell.replace(pg, ptr)) + r"\." + field + r"[),]", held_text) is not None
+
+    # `b` need not have `a`'s member path: every held cell of the block that has the type is a candidate place (two `owning` members give two layers)
+    a, b = map(norm_viper, sides)
+    # the loop holds `b` with the site's pointer: a cell that no invariant holds is no place
+    fields = set(re.findall(r"acc\(" + re.escape(b.replace(pg, ptr)) + r"\.([\w$']+)[),]", held_text))
+    if not fields:
+        return None
+    before, after = code[:at - 1].rstrip(), code[end + 1:].lstrip()
+    held = code.lstrip().startswith("assert ") and (before.endswith("||") and after.startswith((")", "||")) or before.endswith("(") and after.startswith("||")
+                                                    or before.endswith("==>") and after == "")
+    if held:
+        return None if asked(r"[\w$']+") and own_layer not in _nospace(code) else (at - 1, end)
+    if not after.startswith("?"):
+        return None
+    depth, colon, stop = 0, -1, len(after)
+    for i, ch in enumerate(after):
+        depth += (ch == "(") - (ch == ")")
+        if depth < 0 or (depth == 0 and ch == "," and colon >= 0):
+            stop = i
+            break
+        if depth == 0 and colon < 0 and after.startswith(" : ", i):
+            colon = i
+    if colon < 0:
+        return None
+    read = re.fullmatch(re.escape(a) + r"\.(?P<f>[\w$']+)", norm_viper(after[1:colon]))
+    if read is None or not _carried_else(after[colon + 3:stop], a, read.group("f")):
+        return None
+    if read.group("f") not in fields:
+        return None
+    if asked(re.escape(read.group("f"))) and own_layer not in _chain_layers(_nospace(code), len(_nospace(code[:at - 1])), na):
+        return None
+    return at - 1, end
+
+
+def _chain_layers(line: str, at: int, a: str) -> list[str]:
+    """The guards of the chain of places that the guard at `line[at]` (a line without its blanks) is one of, `(G) ? a.f : ((H) ? a.f : d)`: that guard, those before it and those behind it."""
+    read = rf"\?{re.escape(a)}\.[\w$']+:"
+    layers = [line[at:_group_end(line, at) + 1]]
+    start = at
+    while True:
+        before = line[:start].rstrip("(")
+        if (m := re.search(read + r"\Z", before)) is None or m.start() == 0 or before[m.start() - 1] != ")":
+            break
+        depth = 0
+        for start in range(m.start() - 1, -1, -1):
+            depth += (before[start] == ")") - (before[start] == "(")
+            if depth == 0:
+                break
+        layers.append(before[start:m.start()])
+    end = _group_end(line, at)
+    while m := re.compile(read).match(line, end + 1):
+        at = m.end()
+        while at < len(line) and line[at] == "(":
+            end = _group_end(line, at)
+            if end < 0 or re.compile(read).match(line, end + 1):
+                break
+            at += 1
+        if at >= len(line) or line[at] != "(" or end < 0:
+            break
+        layers.append(line[at:end + 1])
+    return layers
+
+
+def _carried_else(text: str, a: str, field: str) -> bool:
+    """Whether `text` is what a read of `a.field` gives where a layer's guard is false: the zero value (`_read_else`), or the next layer of the chain of places,
+    `(G && ((a == B) && true)) ? a.field : <the same>`, the same cell under another guard (a second carried site, or an entry ghost's)."""
+    while norm_viper(text) != _read_else(field):
+        layer = _split_conditional(_strip_wrap(text))
+        if layer is None or norm_viper(layer[1]) != f"{a}.{field}":
+            return False
+        try:
+            parts = _flatten_and(layer[0])
+        except ValueError:
+            return False
+        if len(parts) < 3 or norm_viper(parts[-1]) != "true" or not norm_viper(parts[-2]).startswith(f"{a}=="):
+            return False
+        text = layer[2]
+    return True
+
+
+def lint_carried_places(src: Source, decls: list[Decl], add: Callable[[int, str], None]) -> None:
+    for d in decls:
+        if d.kind != "method" or not d.has_body:
+            continue
+        tails = sorted({m.group("t") for n in range(d.line, d.end_line + 1) for m in CARRIED_GHOST_RE.finditer(src.code[n - 1])})
+        if not tails:
+            continue
+        refs, bools = method_locals(src, d, REF_LOCAL_RE), method_locals(src, d, BOOL_LOCAL_RE)
+        loops = _loop_lines(src, d)
+        chains = _brace_chains(src, d)
+        for t in tails:
+            _lint_carried_site(src, d, t, refs, bools, loops, chains, add)
+
+
+def _lint_carried_site(src: Source, d: Decl, t: str, refs: set[str], bools: set[str], loops: list[tuple[int, int, list[tuple[int, str]]]],
+                       chains: dict[int, tuple[int, ...]], add: Callable[[int, str], None]) -> None:
+    pg, og = f"lpb_{t}", f"lob_{t}"
+    why = " (record 0087 items 2 and 4)"
+    if pg not in refs or og not in bools:
+        add(d.line, f"`{pg}` and `{og}` are not the declared `Ref` and `Bool` locals of one carried site" + why)
+        return
+    site, loop_no = t.split("__")
+    if int(loop_no) >= len(loops):
+        add(d.line, f"`{og}` names loop {loop_no}, which the method does not have" + why)
+        return
+    for other in re.finditer(rf"(?<![\w$'.])(?:(?:epb|eob)_{t}|vsb_{site}_\d+__{loop_no})(?![\w$'])",
+                             "\n".join(src.code[d.line - 1:d.end_line])):
+        add(d.line, f"the site of `{og}` has `{other.group()}` too: a carried site has no entry ghost and keeps no value" + why)
+    head, body, clauses = loops[int(loop_no)]
+    if not any(og in rest[m.end():_group_end(rest, m.end() - 1)] for _n, rest in clauses for m in re.finditer(r"acc\(loc\(block_of\(", rest)):
+        add(head, f"the loop of `{og}` holds no block whose pointer it reads under `{og}`: the ghosts stand only for a site that reads through them" + why)
+    ps, os_ = _carried_assignments(src, d, pg), _carried_assignments(src, d, og)
+    in_body = lambda n: body in chains.get(n, ())  # noqa: E731
+    pout, oout = [a for a in ps if not in_body(a[0])], [a for a in os_ if not in_body(a[0])]
+    pin, oin = [a for a in ps if in_body(a[0])], [a for a in os_ if in_body(a[0])]
+    if not (len(pout) == len(oout) == len(pin) == len(oin) == 1):
+        add(d.line, f"`{pg}` and `{og}` are each assigned once before their loop and once at the end of its body, not {len(pout)}/{len(oout)} before and "
+                    f"{len(pin)}/{len(oin)} inside" + why)
+        return
+    (pl, p), (ol, on) = pout[0], oout[0]
+    if not (ol == pl + 1 and pl < head and chains[pl] == chains.get(head)):
+        add(pl, f"`{pg}` and `{og}` take their first values in one run directly in the block of their loop, before its `while`" + why)
+    npt = norm_viper(p)
+    non = norm_viper(on)
+    guard = None
+    if non != f"{npt}!=null":
+        if not non.endswith(f"&&{npt}!=null"):
+            add(ol, f"`{og}` begins as `{on}`, which is not the site's guard and `{p} != null`" + why)
+            return
+        guard = non[:-len(f"&&{npt}!=null")]
+    # the invariant: the two conjuncts, over the same pointer and guard, in this loop and in no other
+    live, tie = f"{og} == ({on})", f"{og} ==> (({p}) == {pg})"
+    for what, want in ((f"`{og} == (guard && pointer != null)`", live), (f"`{og} ==> pointer == {pg}`", tie)):
+        found = [n for n, rest in clauses if same_viper(rest, want)]
+        if len(found) != 1:
+            add(head, f"the loop of `{og}` states the invariant {what} {len(found)} times, over the pointer and the guard that the ghosts begin with: once" + why)
+    conjuncts = {n for n, rest in clauses if same_viper(rest, live) or same_viper(rest, tie)}
+    (bpl, bp), (bol, bon) = pin[0], oin[0]
+    if not (bol == bpl + 1 and chains[bpl] == chains[bol] and all(b == body or b not in chains[bpl] for _h, b, _c in loops if b > body)):
+        add(bpl, f"`{pg}` and `{og}` take the body's end values in one run of their own loop, not of an inner one" + why)
+    bm = re.fullmatch(rf"(?:(?P<g>{IDENT})&&)?(?P<p>{IDENT})!=null", norm_viper(bon))
+    if bm is None or norm_viper(bp) != bm.group("p") or (bm.group("g") is None) != (guard is None):
+        add(bol, f"`{pg}` and `{og}` take at the body's end `t` and `guard && (t != null)`, the locals that hold the site's pointer and guard" + why)
+        return
+    tp, tg = bm.group("p"), bm.group("g")
+    for name, want, what in ((tp, npt, "pointer"), (tg, guard, "guard")):
+        if name is None:
+            continue
+        got = _carried_assignments(src, d, name)
+        if len(got) != 1 or not in_body(got[0][0]) or got[0][0] >= bpl or norm_viper(got[0][1]) != want:
+            add(bpl, f"`{name}`, from which the ghosts take the site's {what} at the body's end, is not assigned once, in this body before them, from the "
+                     f"{what} that the ghosts begin with" + why)
+            return
+    # the site's own clause says what its guard is: the ghosts take that guard and not another, at both places and in the invariant
+    said = f"({p}) != null" if tg is None else f"({_carried_assignments(src, d, tg)[0][1]}) ==> (({p}) != null)"
+    if not any(same_viper(rest, said) for _n, rest in clauses):
+        add(head, f"the loop of `{og}` does not state `guard ==> pointer != null`, the site's own clause, for the guard and the pointer of its ghosts" + why)
+    rows = [n for n in range(body + 1, d.end_line + 1) if in_body(n) and src.code[n - 1].lstrip().startswith("if (!(")]
+    guarded = [n for n in rows if tg is not None and norm_viper(src.code[n - 1]).startswith(f"if(!{tg}==>")]
+    alive = f"perm(lvloc(block_of({tp})).lv)==write"
+    if any(n > bpl for n in guarded) or not any(n < bpl and alive in norm_viper(src.code[n - 1]) and is_ending_row(src, n) for n in rows):
+        add(bpl, f"`{pg}` and `{og}` take the body's end values after the site's rows on `{tp}`, the liveness row among them" + why)
+    taken = _carried_assignments(src, d, tp)[0][0]
+    # from the first row after the site's pointer is taken: between the two stand the pointers of the loop's other atoms, and one may be read through the ghosts (`owns(**pv)` beside the site of `v->data`)
+    taken = next((n for n in rows if n > taken), bpl)
+    for n in range(taken + 1, bpl):
+        if any(m.group("t") == t for m in CARRIED_GHOST_RE.finditer(src.code[n - 1])):
+            add(n, f"`{pg}` or `{og}` is read between the site's rows and the assignment that moves them to the body's end" + why)
+    fixed = {pl, ol, bpl, bol} | conjuncts
+    held_text = "\n".join(norm_viper(rest) for _n, rest in clauses)
+    for n in range(d.line, d.end_line + 1):
+        code = src.code[n - 1]
+        if n in fixed or not any(m.group("t") == t for m in CARRIED_GHOST_RE.finditer(code)):
+            continue
+        if re.match(rf"^\s*var\s+(?:{pg}|{og})\s*:", code):
+            continue
+        if re.match(r"^\s*(?:inhale|assume)\b", code):
+            add(n, f"`{og}` or `{pg}` in an `inhale` or `assume`: the carried ghosts are proved, never assumed" + why)
+            continue
+        spans = []
+        for m in re.finditer(r"(?<![\w$'.])" + re.escape(og) + r"(?![\w$'])", code):
+            span = _carried_read(code, m.start(), og, pg, npt, held_text)
+            if span is None:
+                add(n, f"`{og}` outside the guard of a read of a cell of `{pg}`'s block (`? A.f : d`, `f` a field the loop holds there, `d` its zero value)" + why)
+            else:
+                spans.append(span)
+        for m in re.finditer(r"(?<![\w$'.])" + re.escape(pg) + r"(?![\w$'])", code):
+            if not any(a < m.start() < b for a, b in spans):
+                add(n, f"`{pg}` outside the address that a read under `{og}` compares" + why)
+
+
+# The rows of a written atom's own reads (record 0087 item 7; question 2314).  Where the pointer or a guard of a user's atom reads memory that the loop does not hold before the atom, the lowering asserts that read's
+# framing over the places before the atom, at the loop's entry and again at the end of its body.  With one of the two gone, a default is read there in silence: the atom is off, or names nothing, asks for nothing,
+# and a false claim about ownership is `verified`.  Which reads get a row the text does not show (the places before an atom are the lowering's); what it shows is the pair:
+#   before the loop   `assert F`, in the run of `assert` statements (and the loop's `label lh_..`) that ends at its `while`;
+#   at the body's end `assert F`, the same text, in the run of `assert` statements that the body's `}` closes;
+# each mapped as `permission`, at the same place of the source, with the same message.  The row of an `owns`, `reads` or `live` atom (a range's among them) ends with the words on the order of the reads, that of
+# an `owns_block` atom does not; the message shows the atom, and so its kind.  Before the loop, the entry of a kept walk (record 0077 item 3: from `w_h_<n> :=` on) stands behind the run.
+ATOM_READ_ROW_RE = re.compile(r"this loop invariant reads .+ for `(?P<atom>.*)`, which the loop does not hold before that atom(?P<order> \(`owns`, `reads` and `live` are read before every `owns_block`\))?\Z", re.S)
+ATOM_NAME_RE = re.compile(r"(?:cerastes(?:::|_))?(?P<name>[a-z_]+)\(")
+ORDERED_ATOMS = frozenset({"owns", "reads", "live", "owns_range", "reads_range"})
+KEPT_WALK_ENTRY_RE = re.compile(r"w_h_[0-9]+ := ")
+LOOP_STATE_LABEL_RE = re.compile(r"label lh_[0-9_]+\Z")
+
+
+def _closing_run(src: Source, stop: int, labels: bool) -> set[int]:
+    """The lines of the run of `assert` statements that ends right before the line `stop`, past the loop's state labels where `labels` says so (a block opens and closes with a line that is no `assert`, so a run
+    stays in the block of `stop`)."""
+    out: set[int] = set()
+    for n in range(stop - 1, 0, -1):
+        code = src.code[n - 1].strip()
+        if not code:
+            continue
+        if not (code.startswith("assert ") or (labels and LOOP_STATE_LABEL_RE.match(code))):
+            break
+        out.add(n)
+    return out
+
+
+def lint_atom_read_rows(src: Source, decls: list[Decl], entries: list[MapEntry], add: Callable[[int, str], None]) -> None:
+    why = " (record 0087 item 7)"
+    rows: dict[int, list[MapEntry]] = {}
+    for e in entries:
+        if m := ATOM_READ_ROW_RE.match(e.message):
+            rows.setdefault(e.vpr_line, []).append(e)
+            named = ATOM_NAME_RE.match(m.group("atom"))
+            name = named.group("name") if named else ""
+            if (name.endswith("_block") and m.group("order")) or (name in ORDERED_ATOMS and not m.group("order")):
+                add(e.vpr_line, f"the words on the order of the reads stand in the row of an `owns`, `reads` or `live` atom and in no `owns_block` atom's, and this is the row of `{name}`" + why)
+    if not rows:
+        return
+    for lineno, found in sorted(rows.items()):
+        for e in found:
+            if e.error_id != "assert.failed" or e.category != "permission" or e.expected_reason or e.note is not None:
+                add(lineno, f"the row of a written atom's own read is an `assert.failed` of category `permission`, with no note, not `{e.error_id}` of `{e.category}`" + why)
+    placed: set[int] = set()
+    for d in decls:
+        if d.kind != "method" or not d.has_body or not any(d.body_line <= n <= d.end_line for n in rows):
+            continue
+        chains = _brace_chains(src, d)
+        for head, body, _clauses in _loop_lines(src, d):
+            close = next((n for n in range(body + 1, d.end_line + 1) if chains[n] == chains[body] and src.code[n - 1].lstrip().startswith("}")), d.end_line)
+            # the entry of this loop's kept walk, where it has one, is the last thing before its `label` and `while`
+            stop = head
+            for n in range(head - 1, d.body_line, -1):
+                if chains[n] != chains[head]:
+                    continue
+                if src.code[n - 1].lstrip().startswith("while ("):
+                    break
+                if KEPT_WALK_ENTRY_RE.match(src.code[n - 1].lstrip()):
+                    stop = n
+                    break
+            entry = _closing_run(src, stop, stop == head)
+            end = _closing_run(src, close, False)
+            said = [collections.Counter((norm_viper(src.code[n - 1]), e.file, e.line, e.column, e.message) for n in run for e in rows.get(n, ())) for run in (entry, end)]
+            placed |= entry | end
+            if said[0] != said[1]:
+                add(head, f"the rows of a written atom's own reads stand at this loop's entry and at the end of its body, or at neither, with the same condition: {sum(said[0].values())} before the `while`, "
+                          f"{sum(said[1].values())} at the end, {sum((said[0] & said[1]).values())} of them the same" + why)
+    for lineno in sorted(rows.keys() - placed):
+        add(lineno, "the row of a written atom's own read is an `assert` in the run before a loop's `while`, or in the run that closes its body" + why)
+
+
 def lint_abp_ghosts(src: Source, decls: list[Decl], add: Callable[[int, str], None]) -> None:
     gb_names = {m.group("name") for l in src.code if (m := GB_DECL_RE.match(l))}
     for d in decls:
@@ -5667,6 +6034,9 @@ def has_offset_zero(conjuncts: list[str], pointer: str) -> bool:
 #             (`carried_binding_problem`);
 #   replaced  `P != null && t == loc(block_of(P), -1)` (a replaced or written loop's owner), with the nullness guards `!(P == null)` or
 #             `!(((P == null) ? n : n) != n)` of a block site read through a loop.
+#   stated    `G && P != null && t == loc(block_of(P), -1)`, `G` a user's guard (a loop's `owns_block` under `||`, the pointer a variable by name), where an invariant of the loop
+#             whose body ends with the row is `(G && P != null) ==> (.. offset_of(P) == 0 ..)`, the same conjuncts: the restatement stands there, and the back edge proves it
+#             (record 0087 item 7: the first of these in the corpus of lowering cases; `stated_offset_zero`).
 CARRY_ID = r"[A-Za-z_$][\w$']*"
 
 
@@ -5708,7 +6078,31 @@ def carried_term_family(leaves: list[str], term: str, pointer: str) -> str | Non
     return None
 
 
-def forperm_exemption_problem(body: str, carried_ok: bool = False) -> str | None:
+def stated_offset_zero(disjunct: str, term: str, pointer: str, invariants: list[str]) -> bool:
+    """Whether the whole disjunct is `A && (t == loc(block_of(P), (-1)))`, `A` in its own parentheses with `P != null` among its conjuncts, and the invariants of the row's own loop hold exactly
+    one `A ==> (acc(loc(block_of(P), (-1)).tok) && loc(block_of(P), (-1)).tok)`, so that the loop carries the token it exempts, and exactly one `A ==> (B)` with `offset_of(P) == 0` a conjunct
+    of `B`, `A` the same text in all three (the family `stated`): at every back edge that Silicon accepts, the token is carried and `P` is at the start of its block.  The text is compared
+    whole: a guard without its parentheses regroups in Viper and exempts more than it says."""
+    p, t, d = _nospace(pointer), _nospace(term), _nospace(_strip_wrap(disjunct.strip()))
+    if not re.fullmatch(CARRY_ID, p) or not d.endswith(f"&&({t})"):
+        return False
+    guard = d[:-len(f"&&({t})")]
+    if _strip_wrap(guard) == guard or f"{p}!=null" not in map(_nospace, _and_leaves(guard)):
+        return False
+    said = [_nospace(i) for i in invariants]
+    slot = f"loc(block_of({p}),(-1)).tok"
+
+    def states_offset(consequent: str) -> bool:
+        try:
+            return has_offset_zero(_flatten_and(consequent), p)
+        except ValueError:
+            return False
+
+    return (said.count(f"{guard}==>(acc({slot})&&{slot})") == 1
+            and sum(i.startswith(f"{guard}==>(") and states_offset(i[len(guard) + 3:]) for i in said) == 1)
+
+
+def forperm_exemption_problem(body: str, carried_ok: bool = False, invariants: list[str] | None = None) -> str | None:
     """Decision 0054 item 8: the exemption of a `forperm` leak row is `false` or a disjunction of terms, each a conjunction of guards
     with exactly one `t == loc(block_of(<pointer>), -1)`; `t` appears nowhere else, so an exemption only names the token of a block
     by its location (a carried token), never `true`, `t != ...` or a negated term.  The loop-carry families of `carried_term_family` (terms
@@ -5724,7 +6118,8 @@ def forperm_exemption_problem(body: str, carried_ok: bool = False) -> str | None
         if len(terms) == 1:
             pointer = token_term_pointer(re.match(r"^t\s*==\s*(?P<loc>loc\(.*\))$", terms[0], re.S).group("loc"))
             if (pointer is None or not has_offset_zero(conjuncts, pointer)) and (
-                    pointer is None or not carried_ok or carried_term_family(conjuncts, terms[0], pointer) is None):
+                    pointer is None or not carried_ok
+                    or (carried_term_family(conjuncts, terms[0], pointer) is None and not stated_offset_zero(disjunct, terms[0], pointer, invariants or []))):
                 return ("an exemption term of a `forperm` leak row holds `offset_of(<pointer>) == 0` for the pointer of its `t == loc(block_of(<pointer>), -1)`: "
                         "a pointer into the middle of a block carries no token, unless the row is a loop's back edge and the term exactly one of "
                         "the loop-carry families of decisions 0050 and 0056 (decision 0059 item 10)")
@@ -5767,6 +6162,15 @@ def carried_binding_problem(body: str, invariants: list[str] | None) -> str | No
                     f"with `G` the guard of the one invariant `G ==> acc(loc(block_of({_nospace(pointer)}), (-1)).tok, {kt})` of the loop in whose own block the "
                     "row stands: it may exempt a token the loop does not carry (record 0065 item 19b)")
     return None
+
+
+def _invariants_at(src: Source, decls: list[Decl], lineno: int) -> list[str]:
+    """The invariant clauses of the loop in whose own block the line stands; none where it stands in no loop's."""
+    for d in decls:
+        if d.kind == "method" and d.has_body and d.body_line < lineno <= d.end_line:
+            block = method_blocks(src, d).get(lineno)
+            return next(([rest for _line, rest in lp.invariants] for lp in viper_loops(src, d, blank_ok=True) if lp.open == block), [])
+    return []
 
 
 def lint_carried_exemptions(src: Source, decls: list[Decl], add: Callable[[int, str], None], loop_rows: frozenset[int]) -> None:
@@ -11250,7 +11654,9 @@ def lint_heap_token(src: Source, decls: list[Decl], add: Callable[[int, str], No
                 add(lineno, "the exemption of a `forperm` leak row does not mention `tok`: it names the places the method "
                             "hands back (decision 0047 item 7)")
             elif (why := forperm_exemption_problem(m.group("body"), lineno in loop_rows)) is not None:
-                add(lineno, why)
+                # the family `stated` alone needs the invariants of the row's loop: read them only for a row that is about to be refused
+                if lineno not in loop_rows or forperm_exemption_problem(m.group("body"), True, _invariants_at(src, decls, lineno)) is not None:
+                    add(lineno, why)
             forperm_lines.add(lineno)
             continue
         for h in tok_hits:
@@ -36628,6 +37034,7 @@ def _lint_vpr_once(text: str, map_text: str | None, name: str = "<vpr>",
                    map_name: str | None = None) -> list[str]:
     """One run of `lint_vpr` over the tables that `_ONLY_ALLOC` lets the readers see."""
     src, decls, seq_problems, blocks = masked_source(text)
+    unrewritten = src  # every line as it is written: `lint_atom_read_rows` reads it, not a view
     has_block = blocks.seq
     problems: list[str] = []
     seq_lines = seq_declaration_lines(src, decls)
@@ -36868,6 +37275,8 @@ def _lint_vpr_once(text: str, map_text: str | None, name: str = "<vpr>",
     lint_owner_loop_ghosts(src, decls, add)
     lint_loop_entry_ghosts(src, decls, add)
     lint_abp_ghosts(src, decls, add)
+    lint_carried_places(src, decls, add)
+    lint_atom_read_rows(unrewritten, decls, parse_map(map_text, "")[0] if map_text is not None else [], add)
     lint_carrier_clauses(src, decls, add)
     lint_owning_global_tags(src, decls, add)
     lint_ghost_refs(src, decls, add)

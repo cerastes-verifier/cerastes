@@ -53079,6 +53079,517 @@ class HeapWholeBlockBesideGroupTests(unittest.TestCase):
         self.assertTrue(any("loop place" in p for p in found), [p[:200] for p in found])
 
 
+# Record 0087 items 2 and 4 (M4.8, S21): a method whose loop carries the site of an address-taken owner (the ghosts `lpb_0__0` and `lob_0__0`, site guard `v_q != null`, pointer `v_p`) and a user's site over the
+# member it reads through them, in the shape `lower.cpp` writes (the rows cut down to the liveness row), and a second loop that carries nothing.
+def _carried_cell(member=0, ghost="0__0"):
+    return f"(lob_{ghost} && ((loc(member(v_p, 0), 0) == loc(member(lpb_{ghost}, {member}), 0)) && true)) ? loc(member(v_p, 0), 0).v_ptr_int"
+
+
+CARRIED_READ = f"{_carried_cell()} : null"
+# a second `owning` member of the same type: the read tries both members of the block, one layer each
+CARRIED_CHAIN = f"{_carried_cell()} : (({_carried_cell(2)} : null)"
+CARRIED_VPR = f"""\
+field v_int: Int
+field d_int: Bool
+field v_ptr_int: Ref
+field d_ptr_int: Bool
+field tok: Bool
+field lv: Bool
+
+method f_f__0(v_p: Ref, v_q: Ref, v_n: Int)
+  decreases
+{{
+  var v_i: Int
+  var lpb_0__0: Ref
+  var lob_0__0: Bool
+  var t__1: Ref
+  var t__2: Bool
+  var t__3: Ref
+  lpb_0__0 := v_p
+  lob_0__0 := (v_q != null) && (v_p != null)
+  v_i := 0
+  while (v_i < v_n)
+    invariant lob_0__0 == ((v_q != null) && (v_p != null))
+    invariant lob_0__0 ==> (v_p == lpb_0__0)
+    invariant (v_q != null) ==> (v_p != null)
+    invariant ((v_q != null) && (v_p != null)) ==> acc(lvloc(block_of(v_p)).lv)
+    invariant ((v_q != null) && (v_p != null)) ==> (acc(loc(member(v_p, 0), 0).v_ptr_int) && acc(loc(member(v_p, 0), 0).d_ptr_int))
+    invariant ((v_q != null) && (({CARRIED_READ}) != null)) ==> acc(loc(block_of({CARRIED_READ}), (-1)).tok)
+    decreases v_n - v_i
+  {{
+    t__3 := {CARRIED_READ}
+    v_i := v_i + 1
+    t__1 := v_p
+    t__2 := v_q != null
+    if (!(t__2 ==> (perm(lvloc(block_of(t__1)).lv) == write))) {{
+      assert false
+    }}
+    lpb_0__0 := t__1
+    lob_0__0 := t__2 && (t__1 != null)
+    t__3 := {CARRIED_READ}
+  }}
+  while (v_i < v_n)
+    invariant v_i <= v_n
+    decreases v_n - v_i
+  {{
+    v_i := v_i + 1
+  }}
+  label l_end
+  assert forperm t: Ref [t.tok] :: false
+}}
+"""
+
+
+def carried_map(text):
+    """`string_map`, with the leak row's category."""
+    lines = text.split("\n")
+    rows = [r.split("\t") for r in string_map(text).split("\n")]
+    for r in rows:
+        if r[0].isdigit() and lines[int(r[0]) - 1].strip().startswith("assert forperm"):
+            r[2] = "leak"
+    return "\n".join("\t".join(r) for r in rows)
+
+
+class CarriedGhostTests(unittest.TestCase):
+    """Record 0087 items 2 and 4 (M4.8, S21): `lint_carried_places`, over the ghosts `lpb_` and `lob_` of a block site whose pointer the loop may write: where they are assigned, the two conjuncts, the read
+    that names them, and that a site of the loop is read through them, over `CARRIED_VPR`."""
+
+    def problems(self, text):
+        return lv.lint_vpr(text, carried_map(text), "t.vpr", "t.vpr.map")
+
+    def carried(self, text):
+        return [p for p in self.problems(text) if "record 0087 item" in p]
+
+    def edit(self, old, new, nth=0, text=CARRIED_VPR):
+        parts = text.split(old)
+        self.assertGreater(len(parts), nth + 1, old)
+        return old.join(parts[:nth + 1]) + new + old.join(parts[nth + 1:])
+
+    def refused(self, cases):
+        for name, text, fragment in cases:
+            with self.subTest(case=name):
+                found = self.problems(text)
+                self.assertTrue(any(fragment in p and "record 0087 item" in p for p in found), (fragment, [p[:300] for p in found]))
+
+    def test_the_text_the_lowering_writes_is_clean(self):
+        self.assertEqual(self.problems(CARRIED_VPR), [])
+        # a site with no guard: `lob` is the null test alone
+        unguarded = CARRIED_VPR.replace("(v_q != null) && (v_p != null)", "v_p != null").replace("t__2 && (t__1 != null)", "t__1 != null")
+        unguarded = unguarded.replace("    invariant (v_q != null) ==> (v_p != null)\n", "    invariant v_p != null\n").replace("    t__2 := v_q != null\n", "").replace("t__2 ==> (perm(lvloc(block_of(t__1)).lv) == write)", "perm(lvloc(block_of(t__1)).lv) == write")
+        self.assertEqual(self.problems(unguarded), [])
+
+    def test_the_ghosts_are_assigned_before_the_loop_and_at_the_end_of_its_body_and_nowhere_else(self):
+        entry = "  lpb_0__0 := v_p\n  lob_0__0 := (v_q != null) && (v_p != null)\n"
+        end = "    lpb_0__0 := t__1\n    lob_0__0 := t__2 && (t__1 != null)\n"
+        count = "are each assigned once before their loop and once at the end of its body"
+        row = "    if (!(t__2 ==> (perm(lvloc(block_of(t__1)).lv) == write))) {\n      assert false\n    }\n"
+        self.refused((
+            ("no entry value of the pointer", self.edit("  lpb_0__0 := v_p\n", ""), count),
+            ("no entry value of the flag", self.edit("  lob_0__0 := (v_q != null) && (v_p != null)\n", ""), count),
+            ("no end values", self.edit(end, ""), count),
+            ("assigned a third time", self.edit("  v_i := 0\n", "  v_i := 0\n  lpb_0__0 := v_q\n"), count),
+            ("assigned in the other loop", self.edit("    v_i := v_i + 1\n  }\n  label l_end", "    v_i := v_i + 1\n    lob_0__0 := true\n  }\n  label l_end"), count),
+            ("the entry values apart", self.edit(entry, "  lob_0__0 := (v_q != null) && (v_p != null)\n  lpb_0__0 := v_p\n"), "take their first values in one run"),
+            ("the entry values under an `if`", self.edit(entry, "  if (v_i == 0) {\n  " + entry.replace("\n  l", "\n    l") + "  }\n"), "take their first values in one run"),
+            ("the end values apart", self.edit(end, "    lob_0__0 := t__2 && (t__1 != null)\n    lpb_0__0 := t__1\n"), "take the body's end values in one run"),
+            ("the end values before the rows", self.edit(row + end, end + row), "after the site's rows"),
+            ("no liveness row before them", self.edit(row, ""), "after the site's rows"),
+            ("the end values after the later read", self.edit(end + f"    t__3 := {CARRIED_READ}\n", f"    t__3 := {CARRIED_READ}\n" + end), "is read between the site's rows"),
+        ))
+
+    def test_the_ghosts_take_the_sites_pointer_and_guard(self):
+        begins = "which is not the site's guard and"
+        end = "take at the body's end `t` and `guard && (t != null)`"
+        temps = "is not assigned once, in this body before them, from the "
+        self.refused((
+            ("true whatever the pointer", self.edit("lob_0__0 := (v_q != null) && (v_p != null)", "lob_0__0 := v_q != null"), begins),
+            ("another pointer's test", self.edit("lob_0__0 := (v_q != null) && (v_p != null)", "lob_0__0 := (v_q != null) && (v_q != null)"), begins),
+            ("another pointer at entry", self.edit("lpb_0__0 := v_p", "lpb_0__0 := v_q"), begins),
+            ("the end without the null test", self.edit("lob_0__0 := t__2 && (t__1 != null)", "lob_0__0 := t__2"), end),
+            ("the end without the guard", self.edit("lob_0__0 := t__2 && (t__1 != null)", "lob_0__0 := t__1 != null"), end),
+            ("the end pointer from no local", self.edit("lpb_0__0 := t__1", "lpb_0__0 := v_p"), end),
+            ("the end from another pointer", self.edit("t__1 := v_p", "t__1 := v_q"), temps),
+            ("the end under another guard", self.edit("t__2 := v_q != null", "t__2 := true"), temps),
+            ("the guard taken twice", self.edit("    t__2 := v_q != null\n", "    t__2 := v_q != null\n    t__2 := true\n"), temps),
+            ("another guard in all three places", CARRIED_VPR.replace("lob_0__0 := (v_q != null) && (v_p != null)", "lob_0__0 := v_p != null").replace("lob_0__0 == ((v_q != null) && (v_p != null))", "lob_0__0 == (v_p != null)")
+             .replace("lob_0__0 := t__2 && (t__1 != null)", "lob_0__0 := t__1 != null").replace("    t__2 := v_q != null\n", "").replace("t__2 ==> (perm", "perm").replace("t__2 := true", ""), "the site's own clause"),
+            ("the site's clause under another guard", self.edit("    invariant (v_q != null) ==> (v_p != null)\n", "    invariant v_p != null\n"), "the site's own clause"),
+        ))
+
+    def test_the_two_conjuncts_stand_in_their_loop_and_nothing_assumes_them(self):
+        live = "    invariant lob_0__0 == ((v_q != null) && (v_p != null))\n"
+        tie = "    invariant lob_0__0 ==> (v_p == lpb_0__0)\n"
+        is_live, is_tie = "states the invariant `lob_0__0 == (guard && pointer != null)` 0 times", "states the invariant `lob_0__0 ==> pointer == lpb_0__0` 0 times"
+        other = "    invariant v_i <= v_n\n"
+        self.refused((
+            ("no liveness conjunct", self.edit(live, ""), is_live),
+            ("no pointer conjunct", self.edit(tie, ""), is_tie),
+            ("the liveness conjunct without the guard", self.edit(live, "    invariant lob_0__0 == (v_p != null)\n"), is_live),
+            ("the liveness conjunct as an implication", self.edit(live, live.replace(" == (", " ==> (")), is_live),
+            ("the pointer conjunct of another pointer", self.edit(tie, "    invariant lob_0__0 ==> (v_q == lpb_0__0)\n"), is_tie),
+            ("the conjuncts in the other loop", self.edit(other, other + live + tie, text=self.edit(live + tie, "")), is_live),
+            ("the liveness conjunct in the other loop too", self.edit(other, other + live), "outside the guard of a read"),
+            ("assumed in the body", self.edit("    v_i := v_i + 1\n", "    v_i := v_i + 1\n    inhale lob_0__0 == (v_p != null)\n"), "never assumed"),
+        ))
+
+    def test_a_cell_read_under_the_flag_names_the_ghost_pointer(self):
+        outside, lone = "outside the guard of a read of a cell of `lpb_0__0`'s block", "outside the address that a read under `lob_0__0` compares"
+        self.refused((
+            ("the read compares the current pointer", self.edit(CARRIED_READ, CARRIED_READ.replace("member(lpb_0__0, 0)", "member(v_p, 0)"), nth=1), outside),
+            ("a member the loop does not hold", self.edit(CARRIED_READ, CARRIED_READ.replace("member(lpb_0__0, 0)", "member(lpb_0__0, 1)"), nth=1), outside),
+            ("another cell is read than compared", self.edit(CARRIED_READ, CARRIED_READ.replace("? loc(member(v_p, 0), 0)", "? loc(member(v_q, 0), 0)"), nth=1), outside),
+            ("another field is read than the loop holds", self.edit(CARRIED_READ, CARRIED_READ.replace(".v_ptr_int", ".v_int").replace(": null", ": 0"), nth=1), outside),
+            ("a value where the guard fails", self.edit(CARRIED_READ, CARRIED_READ.replace(": null", ": v_q"), nth=1), outside),
+            ("no `true` in the guard", self.edit(CARRIED_READ, CARRIED_READ.replace("&& true", "&& v_q1"), nth=1), outside),
+            ("the flag as a condition of its own", self.edit("    v_i := v_i + 1\n", "    if (lob_0__0) { }\n    v_i := v_i + 1\n"), outside),
+            ("the ghost pointer read as a pointer", self.edit("    v_i := v_i + 1\n", "    t__3 := lpb_0__0\n    v_i := v_i + 1\n"), lone),
+        ))
+
+    def test_a_read_may_try_a_second_member_of_the_block(self):
+        # the loop holds member 2's cell too: each layer gives the same cell, or the next layer's answer
+        second = "    invariant ((v_q != null) && (v_p != null)) ==> (acc(loc(member(v_p, 2), 0).v_ptr_int) && acc(loc(member(v_p, 2), 0).d_ptr_int))\n"
+        base = self.edit("    decreases v_n - v_i\n  {", second + "    decreases v_n - v_i\n  {")
+        chain = CARRIED_CHAIN + ")"
+        text = self.edit(f"    t__3 := {CARRIED_READ}\n", f"    t__3 := {chain}\n", text=base)
+        self.assertEqual(self.problems(text), [])
+        outside = "outside the guard of a read of a cell of `lpb_0__0`'s block"
+        layer = _carried_cell(2)
+        self.refused((
+            ("the next layer reads another cell", text.replace(layer, layer.replace("? loc(member(v_p, 0), 0)", "? loc(member(v_q, 0), 0)")), outside),
+            ("the next layer compares another cell", text.replace(layer, layer.replace("(loc(member(v_p, 0), 0) ==", "(loc(member(v_q, 0), 0) ==")), outside),
+            ("the next layer's guard compares nothing", text.replace(layer, layer.replace("&& true", "&& (v_q != null)")), outside),
+            ("the last layer gives a value", text.replace(f"{layer} : null", f"{layer} : v_q"), outside),
+            ("the next layer gives a value for the zero", text.replace(f"({layer} : null)", "v_q"), outside),
+        ))
+
+    def test_the_next_place_may_be_one_that_no_carried_ghost_guards(self):
+        # the other places of the same cell (a static one, an entry ghost's) follow in the chain: each compares the same cell and reads it, and the last gives the zero value
+        place = "((v_q != null) && ((loc(member(v_p, 0), 0) == loc(member(v_p, 2), 0)) && true)) ? loc(member(v_p, 0), 0).v_ptr_int : null"
+        text = self.edit(f"    t__3 := {CARRIED_READ}\n", f"    t__3 := {_carried_cell()} : ({place})\n")
+        self.assertEqual(self.problems(text), [])
+        outside = "outside the guard of a read of a cell of `lpb_0__0`'s block"
+        cell, read = "(loc(member(v_p, 0), 0) == loc(member(v_p, 2), 0))", "? loc(member(v_p, 0), 0).v_ptr_int : null"
+
+        def of_place(old, new):
+            # the one place no ghost guards: the carried layers elsewhere have the same texts
+            self.assertIn(old, place)
+            return text.replace(place, place.replace(old, new))
+
+        self.refused((
+            ("another cell read", of_place(read, read.replace("member(v_p, 0)", "member(v_q, 0)")), outside),
+            ("another cell compared", of_place(cell, "(loc(member(v_q, 0), 0) == loc(member(v_p, 2), 0))"), outside),
+            ("no `true`", of_place(cell + " && true", cell + " && v_q1"), outside),
+            ("no comparison", of_place(cell + " && true", "true"), outside),
+            ("a value at the end", of_place(read, read.replace(": null", ": v_q")), outside),
+        ))
+
+    def test_a_layer_of_another_member_may_not_stand_alone(self):
+        # member 0 read through member 2 of the carried block alone: where the loop holds no such cell the read's guard is off, and the leak row exempts the token all the same
+        second = "    invariant ((v_q != null) && (v_p != null)) ==> (acc(loc(member(v_p, 2), 0).v_ptr_int) && acc(loc(member(v_p, 2), 0).d_ptr_int))\n"
+        base = self.edit("    decreases v_n - v_i\n  {", second + "    decreases v_n - v_i\n  {")
+        other = f"{_carried_cell(2)} : null"
+        outside = "outside the guard of a read of a cell of `lpb_0__0`'s block"
+        cell = "(lob_0__0 && ((loc(member(v_p, 0), 0) == loc(member(lpb_0__0, 2), 0)) && true))"
+        self.refused((
+            ("in a temporary", self.edit(f"    t__3 := {CARRIED_READ}\n", f"    t__3 := {other}\n", text=base), outside),
+            ("in an invariant", self.edit(f"!= null)) ==> acc(loc(block_of({CARRIED_READ})", f"!= null)) ==> acc(loc(block_of({other})", text=base), outside),
+            ("in a row", self.edit("    v_i := v_i + 1\n", f"    v_i := v_i + 1\n    assert (v_i > 0) ==> ((v_q == null) || {cell})\n", text=base), outside),
+        ))
+        # in either order beside the layer of member 0 it is the chain of places
+        both = f"{_carried_cell(2)} : (({_carried_cell()} : null))"
+        self.assertEqual(self.problems(self.edit(f"    t__3 := {CARRIED_READ}\n", f"    t__3 := {both}\n", text=base)), [])
+
+    def test_the_own_member_of_a_nested_cell_is_the_whole_path(self):
+        a, held = "loc(member(loc(member(v_p, 0), 0), 2), 0)", "acc(loc(member(loc(member(v_p, 1), 0), 2), 0).v_int)\nacc(loc(member(loc(member(v_p, 0), 0), 2), 0).v_int)"
+
+        def layer(path, rest):
+            return f"(lob_0__0 && (({a} == loc(member(loc(member(lpb_0__0, {path[0]}), 0), {path[1]}), 0)) && true)) ? {a}.v_int : {rest}"
+
+        for code, found in ((layer((0, 2), "0"), True), (layer((1, 2), "0"), False), (layer((1, 2), f"(({layer((0, 2), '0')}))"), True)):
+            line = f"  t__3 := {code}"
+            with self.subTest(code=code):
+                self.assertEqual(lv._carried_read(line, line.index("lob_0__0"), "lob_0__0", "lpb_0__0", "v_p", lv.norm_viper(held)) is not None, found)
+
+    def nested_and_flat(self, read, other):
+        """The guard of a read of `read` (a member path) with the one layer of `other`, and with both, as `_carried_read` finds them: the loop holds both cells of `v_p`'s block."""
+        def cell(root, path):
+            for member in path:
+                root = f"loc(member({root}, {member}), 0)"
+            return root
+
+        def layer(path, rest):
+            return f"(lob_0__0 && (({cell('v_q', read)} == {cell('lpb_0__0', path)}) && true)) ? {cell('v_q', read)}.v_int : {rest}"
+
+        held = lv.norm_viper("\n".join(f"acc({cell('v_p', path)}.v_int)" for path in (read, other)))
+        for code, kept in ((layer(other, "0"), held), (layer(other, f"(({layer(read, '0')}))"), held), (layer(other, "0"), lv.norm_viper(f"acc({cell('v_p', other)}.v_int)"))):
+            line = f"  t__3 := {code}"
+            yield lv._carried_read(line, line.index("lob_0__0"), "lob_0__0", "lpb_0__0", "v_p", kept) is not None
+
+    def test_a_member_read_only_through_a_member_of_an_inner_structure(self):
+        # `v->data` through the cell of `v->in.x` alone is refused; beside its own layer it is the chain, and where the loop holds no cell of its own there is none to ask for
+        self.assertEqual(list(self.nested_and_flat((0,), (1, 2))), [False, True, True])
+
+    def test_a_member_of_an_inner_structure_read_only_through_a_member(self):
+        # the reverse: `v->in.x` through the cell of `v->data` alone
+        self.assertEqual(list(self.nested_and_flat((1, 0), (0,))), [False, True, True])
+
+    def test_the_row_of_an_invariants_read_may_name_the_ghost_cell(self):
+        # the row that asks whether the loop holds a cell an invariant reads: the carried cell is one of its disjuncts, or its whole consequent
+        cell = "(lob_0__0 && ((loc(member(v_p, 0), 0) == loc(member(lpb_0__0, 0), 0)) && true))"
+        row = "    v_i := v_i + 1\n    assert (v_i > 0) ==> ((v_q == null) || " + cell + ")\n"
+        self.assertEqual(self.problems(self.edit("    v_i := v_i + 1\n", row)), [])
+        whole = "    v_i := v_i + 1\n    assert (v_i > 0) ==> " + cell + "\n"
+        self.assertEqual(self.problems(self.edit("    v_i := v_i + 1\n", whole)), [])
+        outside = "outside the guard of a read of a cell of `lpb_0__0`'s block"
+        self.refused((
+            ("negated", self.edit("    v_i := v_i + 1\n", row.replace("|| " + cell, "|| !" + cell)), outside),
+            ("a conjunct", self.edit("    v_i := v_i + 1\n", row.replace("|| " + cell, "&& " + cell)), outside),
+            ("another cell", self.edit("    v_i := v_i + 1\n", row.replace("member(lpb_0__0, 0)", "member(lpb_0__0, 1)")), outside),
+            ("not a check row", self.edit("    v_i := v_i + 1\n", row.replace("    assert ", "    inhale ")), "never assumed"),
+            ("a branch's condition", self.edit("    v_i := v_i + 1\n", "    v_i := v_i + 1\n    if ((v_q == null) || " + cell + ") { }\n"), outside),
+        ))
+
+    def test_the_address_of_a_read_under_the_flag_may_itself_be_one(self):
+        # `*v->data` beside the site of `v`: `A` is what a read under the flag gives, with an `==` of its own
+        inner = f"(({CARRIED_READ}) == null)"
+        first = "(lob_0__0 && ((loc(member(v_p, 0), 0) == loc(member(lpb_0__0, 0), 0)) && true)) ? loc(member(v_p, 0), 0).v_ptr_int : null"
+        cell = f"(lob_0__0 && ((({first}) == loc(member(lpb_0__0, 0), 0)) && true))"
+        row = f"    v_i := v_i + 1\n    assert {inner} ==> {cell}\n"
+        self.assertEqual(self.problems(self.edit("    v_i := v_i + 1\n", row)), [])
+        self.refused((("another block's pointer", self.edit("    v_i := v_i + 1\n", row.replace(f"== loc(member(lpb_0__0, 0), 0)) && true))\n", "== loc(member(v_q, 0), 0)) && true))\n")), "outside the guard of a read"),))
+
+    def test_another_atoms_pointer_may_be_read_before_the_sites_first_row(self):
+        taken = "    t__2 := v_q != null\n"
+        read = f"    t__3 := {CARRIED_READ}\n"
+        self.assertEqual(self.problems(self.edit(taken, taken + read)), [])
+        row = "    if (!(t__2 ==> (perm(lvloc(block_of(t__1)).lv) == write))) {\n      assert false\n    }\n"
+        self.refused((("after the row", self.edit(row, row + read), "is read between the site's rows"),))
+
+    def test_the_ghosts_stand_only_in_a_loop_that_reads_a_block_through_them(self):
+        clause = f"    invariant ((v_q != null) && (({CARRIED_READ}) != null)) ==> acc(loc(block_of({CARRIED_READ}), (-1)).tok)\n"
+        lone = "holds no block whose pointer it reads under `lob_0__0`"
+        other = "    invariant v_i <= v_n\n"
+        self.refused((
+            ("no site through them", self.edit(clause, ""), lone),
+            ("the site under another pointer", self.edit(clause, clause.replace(CARRIED_READ, "v_q")), lone),
+            ("the site in the other loop", self.edit(other, other + clause, text=self.edit(clause, "")), lone),
+        ))
+
+    def test_a_carried_site_has_no_entry_ghost_and_its_locals_are_declared(self):
+        declared = "are not the declared `Ref` and `Bool` locals of one carried site"
+        self.refused((
+            ("an entry flag beside", self.edit("  var v_i: Int\n", "  var v_i: Int\n  var eob_0__0: Bool\n"), "has `eob_0__0` too"),
+            ("an entry pointer beside", self.edit("  var v_i: Int\n", "  var v_i: Int\n  var epb_0__0: Ref\n"), "has `epb_0__0` too"),
+            ("a value kept", self.edit("  var v_i: Int\n", "  var v_i: Int\n  var vsb_0_1__0: Int\n"), "has `vsb_0_1__0` too"),
+            ("a flag that is a Ref", self.edit("var lob_0__0: Bool", "var lob_0__0: Ref"), declared),
+            ("no pointer ghost", self.edit("  var lpb_0__0: Ref\n", ""), declared),
+            ("a loop that is not there", CARRIED_VPR.replace("lpb_0__0", "lpb_0__7").replace("lob_0__0", "lob_0__7"), "names loop 7, which the method does not have"),
+        ))
+
+
+# Record 0087 item 7 (M4.8, S21): two loops, one in the other, each with the rows of a written atom's own read at its entry and at the end of its body, in the places `lower.cpp` writes them (the conditions cut
+# down to a name).  `// row:N` marks a line that the map names as such a row; a label of the loop's state stands between the outer loop's entry rows and its `while`.
+ATOM_ROWS_VPR = """\
+method f_f__0(v_n: Int, h_a: Bool, h_b: Bool)
+  decreases
+{
+  var v_i: Int
+  var v_j: Int
+  v_i := 0
+  assert v_i <= v_n ==> h_a // row:1
+  assert v_i <= v_n ==> h_b // row:2
+  assert v_i <= v_n
+  label lh_0
+  while (v_i < v_n)
+    invariant v_i <= v_n
+    decreases v_n - v_i
+  {
+    v_j := 0
+    assert v_j <= v_n ==> h_b // row:3
+    while (v_j < v_n)
+      invariant v_j <= v_n
+      decreases v_n - v_j
+    {
+      v_j := v_j + 1
+      assert v_j <= v_n ==> h_b // row:3
+    }
+    v_i := v_i + 1
+    assert v_i <= v_n ==> h_a // row:1
+    assert v_i <= v_n ==> h_b // row:2
+    assert v_i <= v_n
+  }
+}
+"""
+
+
+ATOM_ORDER_WORDS = " (`owns`, `reads` and `live` are read before every `owns_block`)"
+
+
+def atom_map(text, category="permission", error_id="assert.failed", atom="owns_block(p->q)", order=""):
+    """One entry for each line marked `// row:N`, the message and the place of row `N`."""
+    out = []
+    for n, line in enumerate(text.split("\n"), start=1):
+        if m := re.search(r"// row:(\d+)", line):
+            out.append(f"{n}\t{error_id}\t{category}\tt.c\t{m[1]}\t3\tthis loop invariant reads `p->q` for `{atom}`, which the loop does not hold before that atom{order}")
+    return "\n".join(out)
+
+
+class AtomReadRowTests(unittest.TestCase):
+    """Record 0087 item 7 (M4.8, S21): `lint_atom_read_rows`, over the rows of a written atom's own read: at a loop's entry and at the end of its body, or at neither."""
+
+    def found(self, text, mapped=None):
+        return [p for p in lv.lint_vpr(text, atom_map(text) if mapped is None else mapped, "t.vpr", "t.vpr.map") if "record 0087 item 7" in p]
+
+    def edit(self, old, new, nth=0):
+        parts = ATOM_ROWS_VPR.split(old)
+        self.assertGreater(len(parts), nth + 1, old)
+        return old.join(parts[:nth + 1]) + new + old.join(parts[nth + 1:])
+
+    def refused(self, cases, fragment):
+        for name, text in cases:
+            with self.subTest(case=name):
+                found = self.found(text)
+                self.assertTrue(any(fragment in p for p in found), (fragment, found))
+
+    ENTRY = "  assert v_i <= v_n ==> h_a // row:1\n"
+    END = "    assert v_i <= v_n ==> h_a // row:1\n"
+
+    def test_the_text_the_lowering_writes_is_clean(self):
+        self.assertEqual(self.found(ATOM_ROWS_VPR), [])
+
+    def test_a_row_stands_at_the_entry_and_at_the_end_or_at_neither(self):
+        self.assertEqual(self.found(self.edit(self.ENTRY, "").replace(self.END, "")), [])
+        self.refused((
+            ("the entry row dropped", self.edit(self.ENTRY, "")),
+            ("the end row dropped", self.edit(self.END, "")),
+            ("another condition at the end", self.edit(self.END, "    assert v_i <= v_n ==> h_b // row:1\n")),
+            ("another condition at the entry", self.edit(self.ENTRY, "  assert v_i < v_n ==> h_a // row:1\n")),
+            ("the rows of another place of the source", self.edit(self.END, "    assert v_i <= v_n ==> h_a // row:2\n")),
+            ("stated twice at the end", self.edit(self.END, self.END * 2)),
+            ("the inner loop's end row at the end of the outer", self.edit("      assert v_j <= v_n ==> h_b // row:3\n", "").replace("    assert v_i <= v_n\n  }", "    assert v_j <= v_n ==> h_b // row:3\n  }")),
+        ), "stand at this loop's entry and at the end of its body")
+
+    def test_the_words_on_the_order_of_the_reads_are_the_kinds(self):
+        for atom in ("owns(*p->q)", "reads(*p->q)", "live(p->q)", "owns_range(p->q, 2)", "reads_range(p->q, 2)"):
+            with self.subTest(atom=atom):
+                self.assertEqual(self.found(ATOM_ROWS_VPR, atom_map(ATOM_ROWS_VPR, atom=atom, order=ATOM_ORDER_WORDS)), [])
+                self.assertTrue(any("the words on the order of the reads" in p for p in self.found(ATOM_ROWS_VPR, atom_map(ATOM_ROWS_VPR, atom=atom))))
+        for atom in ("owns_block(p->q)", "owns_vlibc_block(p->q)"):
+            with self.subTest(atom=atom):
+                self.assertEqual(self.found(ATOM_ROWS_VPR, atom_map(ATOM_ROWS_VPR, atom=atom)), [])
+                self.assertTrue(any("the words on the order of the reads" in p for p in self.found(ATOM_ROWS_VPR, atom_map(ATOM_ROWS_VPR, atom=atom, order=ATOM_ORDER_WORDS))))
+        # a message that names no atom shows no kind: either text
+        for order in ("", ATOM_ORDER_WORDS):
+            self.assertEqual(self.found(ATOM_ROWS_VPR, atom_map(ATOM_ROWS_VPR, atom="", order=order)), [])
+        # the words at one place alone are another message
+        rows = atom_map(ATOM_ROWS_VPR, atom="").split("\n")
+        self.assertTrue(any("stand at this loop's entry" in p for p in self.found(ATOM_ROWS_VPR, "\n".join([rows[0] + ATOM_ORDER_WORDS, *rows[1:]]))))
+
+    def test_the_entry_of_a_kept_walk_stands_behind_the_run(self):
+        walk = "  w_h_0 := v_n\n  w_r_0 := true\n  package h_a --* h_b {\n  }\n"
+        self.assertEqual(self.found(self.edit("  label lh_0\n", walk + "  label lh_0\n")), [])
+        self.refused((("the rows behind the walk's entry", self.edit(self.ENTRY, walk + self.ENTRY)),), "stand at this loop's entry")
+
+    def test_a_row_stands_where_the_state_it_speaks_of_is(self):
+        self.refused((
+            ("the end row before the body's last step", self.edit("    v_i := v_i + 1\n" + self.END, self.END + "    v_i := v_i + 1\n")),
+            ("the entry row before the loop's first assignment", self.edit("  v_i := 0\n" + self.ENTRY, self.ENTRY + "  v_i := 0\n")),
+            ("behind a label that a `goto` may reach", self.edit("  label lh_0\n", "  label l_case_0_1\n")),
+            ("a label in the body's end run", self.edit(self.END, self.END + "    label lh_1\n")),
+            ("the end row in a branch", self.edit(self.END, "    if (h_a) {\n  " + self.END + "    }\n")),
+            ("the rows outside any loop", self.edit("  }\n}\n", "  }\n  assert v_i <= v_n ==> h_a // row:1\n}\n")),
+        ), "the run before a loop's `while`, or in the run that closes its body")
+
+    def test_a_row_is_asserted_as_permission(self):
+        self.refused((("assumed", self.edit(self.END, "    assume v_i <= v_n ==> h_a // row:1\n")),), "is an `assert`")
+        for name, mapped in (("another category", atom_map(ATOM_ROWS_VPR, "invariant-entry")), ("another error id", atom_map(ATOM_ROWS_VPR, error_id="assignment.failed"))):
+            with self.subTest(case=name):
+                self.assertTrue(any("of category `permission`" in p for p in self.found(ATOM_ROWS_VPR, mapped)))
+        rows = atom_map(ATOM_ROWS_VPR).split("\n")
+        for name, first, fragment in (
+            ("a marked row", rows[0].replace("assert.failed", "assert.failed[insufficient.permission]"), "of category `permission`"),
+            ("a noted row", rows[0] + "\ta note", "of category `permission`"),
+            ("another column at one place", rows[0].replace("\t3\t", "\t4\t"), "stand at this loop's entry"),
+            ("another file at one place", rows[0].replace("\tt.c\t", "\tu.c\t"), "stand at this loop's entry"),
+            ("another read at one place", rows[0].replace("`p->q` for", "`p->r` for"), "stand at this loop's entry"),
+        ):
+            with self.subTest(case=name):
+                self.assertTrue(any(fragment in p for p in self.found(ATOM_ROWS_VPR, "\n".join([first, *rows[1:]]))))
+        # a row whose message says another thing at one place is no row there: its partner stands alone
+        mapped = atom_map(ATOM_ROWS_VPR).split("\n")
+        mapped[0] = mapped[0].replace("which the loop does not hold before that atom", "which the loop holds")
+        self.assertTrue(any("stand at this loop's entry" in p for p in self.found(ATOM_ROWS_VPR, "\n".join(mapped))))
+
+
+ATOM_READS_DATA = Path(__file__).resolve().parent / "testdata" / "atom_reads" / "siteread_order_after.vpr"
+
+
+class StatedExemptionTests(unittest.TestCase):
+    """The family `stated` of a back-edge `forperm` exemption (`stated_offset_zero`; record 0087 item 7's lowering case `siteread_order_after`): a user's guarded `owns_block` of a pointer by name, whose
+    token and whose `offset_of == 0` the loop's own invariants state under the same guard."""
+
+    A = "((!(0 == 0)) && (v_q__1 != null))"
+    TERM = f"({A} && (t == loc(block_of(v_q__1), (-1))))"
+    TOKEN = f"{A} ==> (acc(loc(block_of(v_q__1), (-1)).tok) && loc(block_of(v_q__1), (-1)).tok)"
+    STATED = f"{A} ==> (((offset_of(v_q__1) == 0) && (lvloc(block_of(v_q__1)) == loc(block_of(v_q__1), (-2)))) && (len(block_of(v_q__1)) == 1))"
+    OTHER = "((v_w__0 != null) && (t == loc(block_of(v_w__0), (-1))))"
+    REFUSED = "offset_of(<pointer>) == 0"
+
+    def problem(self, invariants, term=None, carried=True):
+        return lv.forperm_exemption_problem(f"{term or self.TERM} || {self.OTHER}", carried, invariants) or ""
+
+    def test_the_term_is_accepted_only_beside_its_two_invariants(self):
+        self.assertEqual(self.problem([self.TOKEN, self.STATED]), "")
+        t, o = self.TOKEN, self.STATED
+        for name, invariants in (
+            ("no invariant", []),
+            ("no token clause", [o]),
+            ("the token clause replaced by `true`", ["true", o]),
+            ("no offset clause", [t]),
+            ("the token under another guard", [t.replace("!(0 == 0)", "true", 1), o]),
+            ("the offset under another guard", [t, o.replace("!(0 == 0)", "true", 1)]),
+            ("a guard more", [t, o.replace("(v_q__1 != null))", "(v_q__1 != null) && h)", 1)]),
+            ("another pointer's token", [t.replace("block_of(v_q__1)", "block_of(v_w__0)"), o]),
+            ("the token's permission without its value", [t.replace("acc(loc(block_of(v_q__1), (-1)).tok) && ", ""), o]),
+            ("the token clause twice", [t, t, o]),
+            ("the offset clause twice", [t, o, o]),
+            ("another pointer's offset", [t, o.replace("offset_of(v_q__1) == 0", "offset_of(v_w__0) == 0")]),
+            ("no offset", [t, o.replace("offset_of(v_q__1) == 0", "true")]),
+            ("the offset under an inner implication", [t, f"{self.A} ==> (v_c ==> (offset_of(v_q__1) == 0))"]),
+            ("the offset under an inner `||`", [t, f"{self.A} ==> (v_c || (offset_of(v_q__1) == 0))"]),
+            ("the consequent beside a `||`", [t, f"{self.A} ==> (offset_of(v_q__1) == 0) || v_c"]),
+            ("no implication", [t, f"{self.A} && (offset_of(v_q__1) == 0)"]),
+            ("the guards alone", [t, self.A]),
+        ):
+            with self.subTest(case=name):
+                self.assertIn(self.REFUSED, self.problem(invariants))
+        self.assertIn(self.REFUSED, self.problem([t, o], carried=False))
+        # without the null test the guard alone names no block's start
+        bare = "(!(0 == 0))"
+        self.assertIn(self.REFUSED, self.problem([t.replace(self.A, bare), o.replace(self.A, bare)], f"({bare} && (t == loc(block_of(v_q__1), (-1))))"))
+
+    def test_a_guard_without_its_parentheses_is_refused_with_its_invariants_alike(self):
+        # Viper reads `==>` and `?:` looser than `&&`: the term then exempts more than the invariants carry
+        for guard in ("v_q__1 != null && v_x ==> v_x", "v_x ? true : v_y && v_q__1 != null", "(!(0 == 0)) && (v_q__1 != null)"):
+            with self.subTest(guard=guard):
+                alike = [self.TOKEN.replace(self.A, guard), self.STATED.replace(self.A, guard)]
+                for term in (f"({guard} && t == loc(block_of(v_q__1), (-1)))", f"({guard} && (t == loc(block_of(v_q__1), (-1))))"):
+                    self.assertIn(self.REFUSED, self.problem(alike, term))
+
+    def test_the_lowering_case_is_clean_and_needs_its_invariant(self):
+        text, mapped = ATOM_READS_DATA.read_text(), Path(str(ATOM_READS_DATA) + ".map").read_text()
+        self.assertEqual(lv.lint_vpr(text, mapped, "t.vpr", "t.vpr.map"), [])
+        for clause in (self.TOKEN, self.STATED):
+            line = f"    invariant {clause}\n"
+            self.assertEqual(text.count(line), 1)
+            found = lv.lint_vpr(text.replace(line, "    invariant true\n"), mapped, "t.vpr", "t.vpr.map")
+            self.assertTrue(any(self.REFUSED in p for p in found), (clause, found))
+        # the family is a back edge's: the same row under the map message of another leak row is refused
+        other = mapped.replace(lv.LOOP_LEAK_ROW_MESSAGE, "this function may return while it still owns an allocation")
+        self.assertNotEqual(other, mapped)
+        found = lv.lint_vpr(text, other, "t.vpr", "t.vpr.map")
+        self.assertTrue(any("offset_of(<pointer>) == 0" in p for p in found), found)
+
 
 if __name__ == "__main__":
     unittest.main()
