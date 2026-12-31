@@ -69,7 +69,7 @@ Cerastes/
     differential/verifast/  # original //@ versions from the VeriFast PRs
   scripts/
     bootstrap.sh  check.sh  run_tests.py  mutate.py  lint_viper.py  build_docs.sh
-  .claude/agents/           # orchestrator (an execution session's main session); subagents (soundness-auditor, test-mutator, edg-backend, il-analyst, counsel, advisor)
+  .claude/agents/           # orchestrator (an execution session's main session); subagents (soundness-auditor, test-mutator, edg-backend, il-analyst, counsel, advisor, security-evaluator)
 ```
 
 ### Test format (used from M0 on)
@@ -133,8 +133,8 @@ rows and scope sentences as they stood: `internal/notes/done.md`).
 
 | # | Session | Needs | Estimate (likely) |
 |---|---|---|---|
-| 3 | **S10 Security evaluation** | done sessions only (M4.8 is done): **the last row of M4** (deferred, the owner, 2026-12-24) | 1, and one for its fixes |
-| 17 | **S23 Live pointers in annotations** | with S10 | not sized; the owner, 2235 (b): every annotation asks that a pointer it uses points to a live object (today a known gap on the annotations page, not fail-closed), and, 2354 (a), an ordering that its two pointers are not both null; `internal/notes/s10.md`, "From S19 session 1" |
+| 3 | **S10 Security evaluation** (planned 2026-12-31: `.claude/plans/s10-security-evaluation.md`, §3 and §4; branch `s10`) | done sessions only (M4.8 is done): **the last row of M4** (deferred, the owner, 2026-12-24) | 1 for the evaluation, then 1 (2) for its fixes, which open when the evaluation and S23 are closed |
+| 17 | **S23 Live pointers in annotations** (planned 2026-12-31: the same plan, §5; record 0090; branch `s23`) | with S10, at once, in a worktree of its own | **3 (4)**; the owner, 2235 (b): every annotation asks, where it is proved, that a pointer it uses points to a live object; 2354 (a) and 2404: an ordering that neither pointer is null; 2405: the stop-gap refusals of record 0086 item 8 end; 2408: the `ensures` of a function without a body shows its own evidence; `internal/notes/s10.md` |
 | 18 | **S24 Arrays of wide structures** | done sessions only | 1 (2); the owner, 2242 (b): three cheaper texts for the same checks, a trusted contract among them, so a record and an audit; `internal/notes/m8.md`, "From S19 session 2" |
 
 **Rows 11 to 13 and M5b "keep what was written" are done:** M5b's pin move (2026-12-26; EDG `9a224d16f2` then), S17 Contracts
@@ -155,7 +155,7 @@ item 17); the row freeze stays parked (`internal/notes/s9.md`).
 
 | Session | Scope (the full lists: `internal/notes/<session>.md`) |
 |---|---|
-| **S10 Security evaluation** | a Claude Mythos 5.2 agent evaluates the whole application, the analysis of pointers and memory management first; after M4.8; its findings are fixed in a session of their own, which closes M4. Candidate outside reference: Krebbers' C semantics (CH2O), whose example programs could be ported as tests (`internal/notes/references.md`) |
+| **S10 Security evaluation** | a Claude Mythos 5.2 agent evaluates the whole application, the analysis of pointers and memory management first, in six areas on the frozen commit `16b59a7724` (the plan's §3); after M4.8; its findings are fixed in a session of their own, which closes M4. Candidate outside reference: Krebbers' C semantics (CH2O), whose example programs could be ported as tests (`internal/notes/references.md`) |
 
 **Reference: VerCors** (owner, 2026-10-20). VerCors (University of Twente) verifies C through Viper, and its pointer
 encoding is the reference for M4.5. Ideas only: VerCors is MPL-2.0 and its pointer prelude rests on axioms; cerastes
@@ -456,6 +456,10 @@ the soundness-auditor, and Sonnet agents with disjoint files (edg-backend, il-an
 **Fable is used where a plan names a call** (owner, 2026-12-24, question 1401): the `advisor`'s one read of a record
 before it is filed, and one audit of each session's riskiest new semantics; every other audit round and re-read is
 Opus, and so is `counsel`, the advisor of the orchestrator's checkpoints and of the Sonnet agents, who call it directly.
+**Mythos is used where a plan names a call, and only there** (owner, 2026-12-31, question 2401): the agent
+`security-evaluator` (`model: claude-mythos-5-2`), in the first session of a security evaluation; regular agents
+prepare its tools, confirm its findings and make every fix. It is spawned without a `model` argument, after the
+plan's smoke test (`.claude/agents/orchestrator.md`).
 
 **Running a session** (the re-plan of 2026-12-04, decisions 1 and 4 and the changes the owner approved; the rules of
 2026-12-28 against waste, with the measurements behind them: `internal/notes/process.md`, "Where a session's time and usage go"):

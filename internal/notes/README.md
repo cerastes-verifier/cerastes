@@ -19,7 +19,7 @@ to the handoff.
 | `m4.5e3.md` | M4.5e3 (closed 2026-12-28; quantifiers over structure members, record 0082): what a change of a quantifier's code needs to know |
 | `m4.5f3.md` | M4.5f3's notes for its later sessions: Audit B's unread walkers, Part D's page items (contract applications, reserved names, two message and page items), S9's unpinned default |
 | `m4.6.md`, `m4.7.md` | M4.6 Chars and strings (rewritten at its planning, 2026-12-15: the facts behind its plan), M4.7 Function pointers (its planned parts closed on 2026-12-23; the input of its sessions 6 and 7, and how it is built, by session; written at its planning: the facts behind its plan; the full reports in `internal/pending/m4.7/planning/`) |
-| `s10.md` | S10 Security evaluation |
+| `s10.md` | S10 Security evaluation and S23 Live pointers in annotations (both planned 2026-12-31: `.claude/plans/s10-security-evaluation.md`): what the plan cites and does not restate; later, the fix list `s10-fixes.md` |
 | `m4.8.md` | M4.8 C parity close-out: its full list of internal errors, false alarms and deferred forms |
 | `s19.md` | S19 Repairs at calls (closed 2026-12-30; record 0086): what the join of M4.8 needs: the inverse tool, the conflicts, the edits outside its column |
 | `m4.8-triage.md` | the triage of `m4.8.md` (2026-12-24, by reading only): each entry done, M4.8, M8, S9 or the owner's to say; what to run again; read it first when M4.8 is planned |
@@ -32,7 +32,6 @@ to the handoff.
 | `s14.md` | S14 Walks that keep their structure (built, 2026-12-25): where its rule, reports and leftovers are, and what a session that touches the code should know |
 | `s15.md` | S15 `const` objects (done 2026-12-30; cut at its close): what later sessions that read constants, addresses or amounts should know |
 | `s21.md` | S21 Loop owners: what its session 2 starts from (F3's repair, F5, the join's notes) |
-| `s18.md` | S18 (closed): questions 842 (b) and 1210 (b), where each is built and what it leaves |
 | `s22.md` | S22 Tests for lost checks (beside M5; the owner's 2348, 2026-12-30): the rule, the numbers, what its planning needs first |
 | `s9.md` | the Viper lint's open list (S9 as planned before record 0067) |
 | `side-sessions.md` | the EDG box session, the vlibc shim session, the claims audit |

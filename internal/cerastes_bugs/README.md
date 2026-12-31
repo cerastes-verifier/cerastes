@@ -7,6 +7,9 @@ referenced and actioned"), with the lane MF (`internal/notes/formalizations.md`)
 the first source of entries.
 
 - **What counts.** A defect of cerastes at a named commit, with a program that shows it, found by one of:
+  - **the security evaluation** (S10; `.claude/plans/s10-security-evaluation.md`, §3): a finding of an area's
+    evaluator that an independent round confirmed on the frozen build. The file says "Found: by S10's evaluation,
+    area A<n>"; its "Suggested fix" and "Impact" are written by the fix part (§4 of that plan);
   - **the oracle** (lane MF, F1): a program cerastes verifies in which Cerberus, CompCert's interpreter or a
     sanitizer reports undefined behaviour; a difference between EDG's reading of a C++ program and g++'s and
     clang's;

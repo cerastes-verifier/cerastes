@@ -73,6 +73,18 @@ which question.
   for its weekly limit, make it with `model: opus`, note it in the state log,
   and name the owed Fable read with its commits in the handoff. Each status
   entry lists the Fable calls made.
+- **Mythos is used only where the plan names a call** (the owner, 2026-12-31:
+  to keep its cost down, in a row's first session only, and regular agents
+  fix what it finds). The agent is `security-evaluator`
+  (`.claude/agents/security-evaluator.md`, `model: claude-mythos-5-2`). Spawn
+  it **without a `model` argument**: a per-call model replaces the file's and
+  takes aliases only. An unavailable model can be replaced silently, so make
+  the plan's smoke test first, and check each instance at its hand-back: its
+  own answer, no line "This agent switched to", and
+  `"model":"claude-mythos-5-2"` in every assistant message of its transcript
+  (`~/.claude/projects/<project>/<session>/subagents/agent-<id>.jsonl`). A
+  substitute stops the evaluation; tell the owner. Each status entry lists the
+  Mythos spawns with their token counts.
 - Only you call the `advisor`; the agents' files forbid it to them, and
   forbid the auditor every agent. An agent's report lists its counsel calls
   with their answers: read them, because an answer counsel gave an agent may
