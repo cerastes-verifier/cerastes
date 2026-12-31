@@ -274,7 +274,7 @@ def tool_command(listing: Path) -> list[str]:
     if not JAR.is_file():
         raise TokenToolError(f"{JAR} is missing (scripts/bootstrap.sh builds it with scripts/viper_tokens/build.sh): "
                              "the token-level check cannot run, so the lint refuses")
-    return [java, "-Xss128m", "-XX:+UseSerialGC", "-Dfile.encoding=UTF-8", "-cp", f"{silicon}{os.pathsep}{JAR}", MAIN_CLASS, f"@{listing}"]
+    return [java, "-Xss256m", "-XX:+UseSerialGC", "-Dfile.encoding=UTF-8", "-cp", f"{silicon}{os.pathsep}{JAR}", MAIN_CLASS, f"@{listing}"]
 
 
 def source_hash() -> str:

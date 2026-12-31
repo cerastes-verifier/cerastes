@@ -707,16 +707,234 @@ void define_quantifier_position_cases()
         f->body = k.blk({k.decl(i, N(k, 0)), l});
         k.done(f);
     };
-    lc("fqp_inv_string_length_argument",
-       "`g || forall(nz, s, cerastes_strlen(s))` in a loop invariant: the length reads through `s`",
-       [=](Kit& k)
-       {
-           over_string(k, false);
-       });
     rc("fqp_rej_argument_beside_string_length", argument_text,
        [=](Kit& k)
        {
            over_string(k, true);
+       });
+
+    // question 2243 (the owner's (c)): an opened position refuses `cerastes_strlen` in an argument; a conjunct of a loop invariant (today's position) accepts it
+    // void f(bool g, const char *s) requires(string(s)) ensures(string(s)); the statement of clause(g, forall(nz, s, strlen(s), false))
+    const auto over_length = [=](Kit& k, In in, const Clause1& clause)
+    {
+        Function* f {k.fn("f", k.vd, {{"g", k.bl}, {"s", k.ptr(k.i8)}})};
+        const Expr* s {k.b.text(k.F(f, 1), "s")};
+        const auto string = [&]()
+        {
+            return k.b.string_atom(AtomKind::ReadsRange, s, k.u64, 0, k.at());
+        };
+        k.req(f, string());
+        k.ens(f, string());
+        const Expr* j {k.b.bound(0, k.u64.int_type, "k", k.at())};
+        const Expr* x {k.b.forall_arg(0, 0, k.ptr(k.i8), "s", k.at())};
+        const Expr* n {k.b.forall_arg(0, 1, k.u64, "n", k.at())};
+        const Expr* body {k.lor(k.lnot(k.lt(j, n)), k.ne(k.deref(k.b.elem_addr(x, j, k.at())), k.num(k.i8, "0")))};
+        const Expr* q {k.b.forall(0, k.u64.int_type, body, {k.pv(f, 1), k.b.str_len(s, k.u64, k.at())}, "forall(nz)",
+                                  "nz", k.at())};
+        const Expr* c {clause(k, k.pv(f, 0), q)};
+        std::vector<const Stmt*> st;
+        if (in == In::Check)
+        {
+            st.push_back(k.chk(c));
+        }
+        else if (in == In::Invariant)
+        {
+            Var* i {k.local(f, "i", k.i32)};
+            st.push_back(k.decl(i, N(k, 0)));
+            const Clause range {k.cl(k.land(k.ge_c(k.v(i), k.i32, "0"), k.le(k.v(i), N(k, 2))))};
+            st.push_back(k.loop(k.lt(k.v(i), N(k, 2)), {range, k.cl(c)}, {k.cl(k.sub(N(k, 2), k.v(i)))},
+                                k.blkc({k.incS(i)}), nullptr, LoopForm::While, k.jid()));
+        }
+        else
+        {
+            st.push_back(k.loop(k.no(), {k.cl(c)}, {}, k.blkc({}), nullptr, LoopForm::DoOnce, k.jid()));
+        }
+        f->body = k.blkc(std::move(st));
+        k.done(f);
+    };
+    lc("fqp_inv_string_length_argument",
+       "`forall(nz, s, cerastes_strlen(s))` as a conjunct of a loop invariant (today's position)",
+       [=](Kit& k)
+       {
+           over_length(k, In::Invariant, alone);
+       });
+    const std::string length_text {"with `cerastes_strlen` in an argument"};
+    const auto length_rejected = [=](const char* name, In in, const Clause1& clause)
+    {
+        rc(name, length_text,
+           [=](Kit& k)
+           {
+               over_length(k, in, clause);
+           });
+    };
+    length_rejected("fqp_rej_length_check_right_of_or", In::Check, right);
+    length_rejected("fqp_rej_length_check_arm", In::Check, arm);
+    length_rejected("fqp_rej_length_invariant_right_of_or", In::Invariant, right);
+    length_rejected("fqp_rej_length_invariant_left_of_or", In::Invariant, left);
+    length_rejected("fqp_rej_length_once", In::Once, alone);
+
+    // question 2243 (c): an opened position refuses a pointer argument made by pointer arithmetic (an element's address), also over no element
+    // void f(bool g) { int a[3] = {1, 2, 3}; <statement of clause(g, forall(nonneg, a + 1, 2))> }
+    const auto moved = [=](Kit& k, In in, const Clause1& clause)
+    {
+        Function* f {k.fn("f", k.vd, {{"g", k.bl}})};
+        Var* a {array3(k, f)};
+        std::vector<const Stmt*> st {filled(k, a, 3)};
+        const Expr* c {clause(k, k.pv(f, 0), nonneg(k, k.b.elem_addr(k.addr(a), N(k, 1), k.at()), N(k, 2)))};
+        if (in == In::Check)
+        {
+            st.push_back(k.chk(c));
+        }
+        else if (in == In::Invariant)
+        {
+            Var* i {k.local(f, "i", k.i32)};
+            st.push_back(k.decl(i, N(k, 0)));
+            const Clause range {k.cl(k.land(k.ge_c(k.v(i), k.i32, "0"), k.le(k.v(i), N(k, 2))))};
+            st.push_back(k.loop(k.lt(k.v(i), N(k, 2)), {range, k.cl(c)}, {k.cl(k.sub(N(k, 2), k.v(i)))},
+                                k.blkc({k.incS(i)}), nullptr, LoopForm::While, k.jid()));
+        }
+        else
+        {
+            st.push_back(k.loop(k.no(), {k.cl(c)}, {}, k.blkc({}), nullptr, LoopForm::DoOnce, k.jid()));
+        }
+        f->body = k.blkc(std::move(st));
+        k.done(f);
+    };
+    lc("fqp_inv_moved_argument_conjunct",
+       "`forall(nonneg, a + 1, 2)` as a conjunct of a loop invariant (today's position)",
+       [=](Kit& k)
+       {
+           moved(k, In::Invariant, alone);
+       });
+    const std::string moved_text {"with a pointer argument that is an element's address or an array member"};
+    const auto moved_rejected = [=](const char* name, In in, const Clause1& clause)
+    {
+        rc(name, moved_text,
+           [=](Kit& k)
+           {
+               moved(k, in, clause);
+           });
+    };
+    moved_rejected("fqp_rej_moved_check_right_of_or", In::Check, right);
+    moved_rejected("fqp_rej_moved_check_other_arm", In::Check, other_arm);
+    moved_rejected("fqp_rej_moved_invariant_right_of_or", In::Invariant, right);
+    moved_rejected("fqp_rej_moved_invariant_arm", In::Invariant, arm);
+    moved_rejected("fqp_rej_moved_once", In::Once, alone);
+
+    // ... and on the left of `||` in a contract: `void f(const int *a, bool g)`, the range in `requires` and `ensures`, forall(nonneg, a + 1, 2) || g on the side named
+    const auto moved_contract = [=](Kit& k, Side side)
+    {
+        Function* f {k.fn("f", k.vd, {{"a", k.ptr(k.i32)}, {"g", k.bl}})};
+        const Expr* a {k.b.text(k.F(f, 0), "a")};
+        const auto range = [&]()
+        {
+            return k.b.range_atom(AtomKind::ReadsRange, a, N(k, 3), 0, k.at());
+        };
+        const Expr* c {left(k, k.F(f, 1), nonneg(k, k.b.elem_addr(a, N(k, 1), k.at()), N(k, 2)))};
+        k.req(f, side == Side::Requires ? k.land(range(), c) : range());
+        k.ens(f, side == Side::Requires ? range() : k.land(range(), c));
+        f->body = k.blk({});
+        k.done(f);
+    };
+    rc("fqp_rej_moved_requires_left_of_or", moved_text,
+       [=](Kit& k)
+       {
+           moved_contract(k, Side::Requires);
+       });
+    rc("fqp_rej_moved_ensures_left_of_or", moved_text,
+       [=](Kit& k)
+       {
+           moved_contract(k, Side::Ensures);
+       });
+
+    // ... and a member array reached through a pointer: `struct S { int x; int arr[2]; };`
+    // void f(bool g) { struct S s; s.arr[0] = 1; s.arr[1] = 2; struct S *p = &s; <statement of clause(g, forall(nonneg, p->arr, 2))> }; `named`: `s.arr`, no pointer
+    const auto member_type = [](Kit& k)
+    {
+        return k.strukt("S", {{"x", k.i32}, {"arr", k.prog.array_of(k.i32, 2U)}});
+    };
+    const auto through = [=](Kit& k, In in, bool named, const Clause1& clause)
+    {
+        StructType* S {member_type(k)};
+        Function* f {k.fn("f", k.vd, {{"g", k.bl}})};
+        Var* v {k.local(f, "s", k.st(S))};
+        f->mark_address_taken(v);
+        Var* p {k.local(f, "p", k.ptr(k.st(S)))};
+        std::vector<const Stmt*> st {k.decl(v, nullptr)};
+        for (int j {0}; j < 2; ++j)
+        {
+            st.push_back(k.store(k.b.elem_addr(k.mem(k.addr(v), 1), N(k, j), k.at()), N(k, j + 1)));
+        }
+        st.push_back(k.decl(p, k.addr(v)));
+        const Expr* base {k.mem(named ? k.addr(v) : k.v(p), 1)};
+        const Expr* c {clause(k, k.pv(f, 0), nonneg(k, base, N(k, 2)))};
+        if (in == In::Check)
+        {
+            st.push_back(k.chk(c));
+        }
+        else if (in == In::Invariant)
+        {
+            Var* i {k.local(f, "i", k.i32)};
+            st.push_back(k.decl(i, N(k, 0)));
+            const Clause range {k.cl(k.land(k.ge_c(k.v(i), k.i32, "0"), k.le(k.v(i), N(k, 2))))};
+            st.push_back(k.loop(k.lt(k.v(i), N(k, 2)), {range, k.cl(c)}, {k.cl(k.sub(N(k, 2), k.v(i)))},
+                                k.blkc({k.incS(i)}), nullptr, LoopForm::While, k.jid()));
+        }
+        else
+        {
+            st.push_back(k.loop(k.no(), {k.cl(c)}, {}, k.blkc({}), nullptr, LoopForm::DoOnce, k.jid()));
+        }
+        f->body = k.blkc(std::move(st));
+        k.done(f);
+    };
+    lc("fqp_inv_member_named_right_of_or", "`g || forall(nonneg, s.arr, 2)` in a loop invariant: a named object",
+       [=](Kit& k)
+       {
+           through(k, In::Invariant, true, right);
+       });
+    lc("fqp_inv_member_through_pointer_conjunct",
+       "`forall(nonneg, p->arr, 2)` as a conjunct of a loop invariant (today's position)",
+       [=](Kit& k)
+       {
+           through(k, In::Invariant, false, alone);
+       });
+    const auto through_rejected = [=](const char* name, In in, const Clause1& clause)
+    {
+        rc(name, moved_text,
+           [=](Kit& k)
+           {
+               through(k, in, false, clause);
+           });
+    };
+    through_rejected("fqp_rej_member_check_right_of_or", In::Check, right);
+    through_rejected("fqp_rej_member_invariant_right_of_or", In::Invariant, right);
+    through_rejected("fqp_rej_member_invariant_left_of_or", In::Invariant, left);
+    through_rejected("fqp_rej_member_invariant_arm", In::Invariant, arm);
+    // ... on the left of `||` in a contract: `void f(struct S *p, bool g) requires(owns(*p)) ensures(owns(*p))`, forall(nonneg, p->arr, 0) || g on the side named
+    const auto through_contract = [=](Kit& k, Side side)
+    {
+        StructType* S {member_type(k)};
+        Function* f {k.fn("f", k.vd, {{"p", k.ptr(k.st(S))}, {"g", k.bl}})};
+        const Expr* p {k.b.text(k.F(f, 0), "p")};
+        const auto owns = [&]()
+        {
+            return k.b.atom(AtomKind::Owns, p, 0, k.at());
+        };
+        const Expr* c {left(k, k.F(f, 1), nonneg(k, k.mem(p, 1), N(k, 0)))};
+        k.req(f, side == Side::Requires ? k.land(owns(), c) : owns());
+        k.ens(f, side == Side::Requires ? owns() : k.land(owns(), c));
+        f->body = k.blk({});
+        k.done(f);
+    };
+    rc("fqp_rej_member_requires_left_of_or", moved_text,
+       [=](Kit& k)
+       {
+           through_contract(k, Side::Requires);
+       });
+    rc("fqp_rej_member_ensures_left_of_or", moved_text,
+       [=](Kit& k)
+       {
+           through_contract(k, Side::Ensures);
        });
 
     // `cerastes_old` in the body of a quantifier of the invariant of a `do { } while (0)`, as in a `check`

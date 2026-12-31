@@ -407,7 +407,7 @@ void test_silicon_output(Checks& c)
         // Decision 0071 item 13: `--exhaleMode=2` exactly when the Viper declares a predicate, after the prover count.
         const SiliconTools tools {"/j/java", "/s/silicon.jar", "/z/z3"};
         const std::vector<std::string> plain {"/j/java",
-                                              "-Xss128m",
+                                              "-Xss256m",
                                               "-jar",
                                               "/s/silicon.jar",
                                               "--z3Exe",

@@ -3466,7 +3466,7 @@ def silicon_command(path: Path, env: dict[str, str]) -> list[str]:
     """The command line of one Silicon run on a `.vpr` file: the number of parallel provers is the hardware thread count, at most `SILICON_PROVER_CAP`;
     `--exhaleMode=2` follows it when the file declares a predicate (record 0071 item 13), else the list is today's, byte for byte."""
     provers = min(os.cpu_count() or 1, SILICON_PROVER_CAP)
-    return [env["CERASTES_JAVA"], "-Xss128m", "-jar", env["SILICON_JAR"],
+    return [env["CERASTES_JAVA"], "-Xss256m", "-jar", env["SILICON_JAR"],
             "--z3Exe", env["Z3_EXE"], "--numberOfErrorsToReport", "0",
             "--numberOfParallelVerifiers", str(provers), *silicon_exhale_args(path), str(path)]
 
