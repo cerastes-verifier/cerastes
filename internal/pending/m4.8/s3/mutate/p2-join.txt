@@ -1,0 +1,7 @@
+tests/memory/negative/const_mem_loop_owns_lend_call_wrong.c
+tests/memory/negative/const_mem_loop_owns_range_guard_loaded_unheld.c
+tests/memory/negative/const_mem_loop_owns_range_guard_member_unheld.c
+tests/memory/negative/heldgroup_loop_literal_ten_calls_wrong.c
+tests/memory/negative/loop_keep_beside_owns_block_wrong.c
+tests/memory/negative/loop_keep_call_lends_members_wrong.c
+tests/memory/negative/struct_framed_loop_member_wrong.c

@@ -1,0 +1,10 @@
+90 m48 program changed by s19
+6 m48 program changed by s20
+10 s15 program changed by s19
+6 s15 program changed by s19+s20
+21 s15 program changed by s20
+2 s19 program changed by m48
+8 s20 program changed by s19
+56 s21 program changed by s19
+38 two owners: s19+s20
+24 two owners: s19+s21

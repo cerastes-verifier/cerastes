@@ -2245,7 +2245,7 @@ include::example$memory/function_pointer_table.c[tag=result]
   value; a callback in ghost code or in a measure.
 * A file in which many `static` locals live beside callbacks or functions defined in other files takes longer with each such local and each such call, because a call that may come
   back speaks of every one of them (<<static-locals-callbacks,Calls that may come back>>). A file with four such locals, each in a callback of its own, takes about 15 seconds, and one with
-  eight may end without a verdict (exit status 3). Move them to file scope.
+  eight about 40 seconds and 4 GB of memory. Move them to file scope.
 * A call through a pointer that is lent a local array, in a function that has or reaches a `static` local of another type, can end in a tool failure ("cerastes bug", exit
   status 3) although the program is correct. Move the `static` variable to file scope.
 

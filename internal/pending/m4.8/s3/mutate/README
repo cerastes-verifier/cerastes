@@ -1,0 +1,9 @@
+M4.8, last session: the rest of the mutation work (test-mutator-M2).  STATE 2026-12-31 08:06 UTC: both runs under way, no results here yet.
+A. scripts/mutate.py over the doc examples (335 tests) and the mask positives, on clang4, container cerastes-m4.8-mutate, lane
+   ~/cerastes-lanes/m4.8-mutate (snap/ = copy of the built check lane at 651d033aa9, code 442d031b66, before Commit T 9cd08cf44e;
+   bin/ frozen there, sums in bin/SHA256SUMS).  Runner mutate_run.py (session 2's); watch.sh does the switch to 48 jobs.
+   End: progress.txt ends "DONE (tests/memory not run: ...)", report.txt is written.  tests/memory is not run (no file run-memory).
+B. The Viper mutants of the rows' new must-fail tests, on this workstation: p2chain.sh (part2.py): S19's 20 tests (575 mutants), the
+   seven of commit 7a2b4151c1 (103), S21's three long (124).  Binary S/frozen/side-join1 (442d031b66).  S15's 636 are not run again
+   (its 172 unsorted groups go to row S22).  Results in build/m4.8/s3/tmM/{p2,p2j}/.
+A survivor is a row for S22 unless it shows a wrong program verified by the unchanged tool.

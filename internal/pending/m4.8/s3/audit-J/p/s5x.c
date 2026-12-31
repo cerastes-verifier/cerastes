@@ -1,0 +1,24 @@
+#include <cerastes.h>
+#include <stddef.h>
+#include <stdlib.h>
+struct buf { int *data CERASTES_OWNING; long n; };
+int *get(void) CERASTES_ENSURES(r, r == NULL || cerastes_owns_block(r));
+int main(void)
+{
+  struct buf *v CERASTES_OWNING = (struct buf *)calloc(1, sizeof(struct buf));
+  if (v == NULL) { return 0; }
+  struct buf **pv = &v;
+  int i = 0;
+  CERASTES_INVARIANT(0 <= i && i <= 3)
+  CERASTES_INVARIANT(v->data == NULL || cerastes_owns_block(v->data))
+  CERASTES_DECREASES(3 - i)
+  while (i < 3) {
+    (*pv)->n = i;
+    v->data = NULL; // wrong: the block of the iteration before is lost
+    v->data = get();
+    i++;
+  }
+  free(v->data);
+  free(v);
+  return 0;
+}

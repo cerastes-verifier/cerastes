@@ -1,0 +1,3 @@
+tests/long/memory/negative/owning_field_loop_taken_nested_dfree.c
+tests/long/memory/negative/owning_field_loop_taken_second_leak.c
+tests/long/memory/negative/owning_field_loop_taken_second_false_alarm.c
