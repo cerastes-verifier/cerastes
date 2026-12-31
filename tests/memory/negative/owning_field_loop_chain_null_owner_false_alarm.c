@@ -4,8 +4,8 @@
 // expect: error invalid-free @ L36
 // mode: c23, c++20
 // twin: tests/memory/owning_field_loop_chain.c
-// Pins: 0056 item 6 (a false alarm pinned, the program is correct; audit round 2 B2, owner question 212: kept as built, M4.8): a chain loop that frees and nulls the middle owner (`if (a.b != NULL) { free(a.b->x); free(a.b); a.b = NULL; }`) under the written invariant `i == 0 || a.b == NULL`: the places test of item 6 gives a site's cells no places where the loop writes an address-taken local by name or the site's pointer, so the loop's free of a.b->x is not backed by anything it holds (invalid-free) and the rows at the back edge and the return follow; the base verified the first and reported one error for the second (the old struct-local special case gave the cells places under the live guard)
-// Pre-registered from the L-2 build's own errors (build/m4.5d2b2c/cerastes-L2, audit probes p5 and p6; a pin records what the encoder reports): the expect lines are its outcome in both modes; M4.8 revisits the places test and re-expects this test
+// Pins: 0056 item 6 (a false alarm pinned, the program is correct; audit round 2 B2, owner question 212: kept as built; M8, question 2312): a chain loop that frees and nulls the middle owner (`if (a.b != NULL) { free(a.b->x); free(a.b); a.b = NULL; }`) under the written invariant `i == 0 || a.b == NULL`: the places test of item 6 gives a site's cells no places where the loop writes an address-taken local by name or the site's pointer, so the loop's free of a.b->x is not backed by anything it holds (invalid-free) and the rows at the back edge and the return follow; the base verified the first and reported one error for the second (the old struct-local special case gave the cells places under the live guard)
+// Pre-registered from the L-2 build's own errors (build/m4.5d2b2c/cerastes-L2, audit probes p5 and p6; a pin records what the encoder reports): the expect lines are its outcome in both modes; M8 revisits the places test and re-expects this test
 #include <cerastes.h>
 #include <stdlib.h>
 

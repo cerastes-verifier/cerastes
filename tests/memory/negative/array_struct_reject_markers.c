@@ -3,7 +3,7 @@
 // expect: rejected cerastes-unsupported_annotation @ L45
 // mode: c23, c++20
 // twin: tests/memory/array_struct_access.c
-// Pins: 0064 items 1 and 2 (lifted by M4.8): an array whose element structure has an owning member and one whose element structure has a marked (ref_to_uninit) member are rejected as unsupported_type (item 2), and owning, ref_to_uninit and uninit on an array of aggregates as unsupported_annotation (item 2 as revised by audit round 1: uninit stays accepted on a local array of scalars, 0059 item 11); the first two tags are item 2's wording, the third's is the revised item's
+// Pins: 0064 items 1 and 2 (lifted by M8): an array whose element structure has an owning member and one whose element structure has a marked (ref_to_uninit) member are rejected as unsupported_type (item 2), and owning, ref_to_uninit and uninit on an array of aggregates as unsupported_annotation (item 2 as revised by audit round 1: uninit stays accepted on a local array of scalars, 0059 item 11); the first two tags are item 2's wording, the third's is the revised item's
 // Pre-registered from record 0064 items 1 and 2 (Part B), before any run: rejected
 #include <cerastes.h>
 #include <stddef.h>

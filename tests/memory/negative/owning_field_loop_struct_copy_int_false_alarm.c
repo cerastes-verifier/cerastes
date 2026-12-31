@@ -1,7 +1,7 @@
 // expect: error uninitialized @ L34
 // mode: c23, c++20
 // twin: tests/memory/owning_field_loop_struct_copy.c
-// Pins: 0055 item 7 and 0054 item 5's wef heuristic (a false alarm pinned, the program is correct; a question for the owner, M4.8): the same loop as owning_field_loop_struct_copy.c with an `int n` member in the structure: the copy `s = t;` also stores an int, so the older stores_type clause (a loop that stores values of the pointee type is held to initializing the objects it owns) makes wef true, and the loop's back-edge row reports that s.data may end an iteration with no value, though the program never reads the block. Pre-existing: the base reports the same error at the same line (checked on cerastes-base)
+// Pins: 0055 item 7 and 0054 item 5's wef heuristic (a false alarm pinned, the program is correct; question 2311, M8): the same loop as owning_field_loop_struct_copy.c with an `int n` member in the structure: the copy `s = t;` also stores an int, so the older stores_type clause (a loop that stores values of the pointee type is held to initializing the objects it owns) makes wef true, and the loop's back-edge row reports that s.data may end an iteration with no value, though the program never reads the block. Pre-existing: the base reports the same error at the same line (checked on cerastes-base)
 // Pre-registered from edg-backend report 4 (F/c/ss2.c, reformatted: uninitialized at the loop's closing brace on the base and on the build with 208-211, 213, in both modes; a pin records what the encoder reports)
 #include <cerastes.h>
 #include <stdlib.h>

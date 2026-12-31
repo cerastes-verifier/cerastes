@@ -2,7 +2,7 @@
 // expect: rejected cerastes-unsupported_expression @ L27
 // mode: c23, c++20
 // twin: tests/memory/ptr_step_struct.c
-// Pins: 0065 item 6 (audit round B, finding 5 (f); the owner's questions 481 to 483): two operand refusals at an update. A pointer to a structure with an owning member stepped (bp++): 'an element of a pointer to a structure with an owning or ref_to_uninit member, at any depth (M4.8, decision 0064 item 2)' (the auditor's rej2.c L31, measured on e2-jb1: unsupported_expression); and an enumeration value as the operand of p += e (enum_op.c L17: 'an enumeration value added to or subtracted from a pointer (write a cast to an integer type)', unsupported_expression)
+// Pins: 0065 item 6 (audit round B, finding 5 (f); the owner's questions 481 to 483): two operand refusals at an update. A pointer to a structure with an owning member stepped (bp++): 'an element of a pointer to a structure with an owning or ref_to_uninit member, at any depth (M8, decision 0064 item 2)' (the auditor's rej2.c L31, measured on e2-jb1: unsupported_expression); and an enumeration value as the operand of p += e (enum_op.c L17: 'an enumeration value added to or subtracted from a pointer (write a cast to an integer type)', unsupported_expression)
 // Pre-registered from the auditor's probes rej2.c and enum_op.c (measured on e2-jb1: both rejected, both modes), before any run on the recomposed joined build: rejected
 #include <cerastes.h>
 #include <stddef.h>

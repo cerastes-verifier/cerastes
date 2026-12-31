@@ -1,7 +1,7 @@
 // expect: rejected cerastes-unsupported_annotation @ L15
 // mode: c23, c++20
 // twin: tests/memory/forall_requires_read.c
-// Pins: 0061 item 1 (M4.8, question 249): a forall as an operand of == is unsupported_annotation
+// Pins: 0061 item 1 (M8, question 249): a forall as an operand of == is unsupported_annotation
 // Pre-registered from record 0061 item 1 (Part B), before the code
 #include <cerastes.h>
 #include <stddef.h>
