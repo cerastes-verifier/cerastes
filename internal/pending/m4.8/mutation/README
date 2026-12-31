@@ -32,3 +32,7 @@ How these tables were made (basis: every out/*.jsonl but *.strong.jsonl, the sam
      (T = ../s2/mutation-tools; B = build/m4.8/s1/base, B-tree = build/m4.8/s1/base-wt; W's scripts/viper_mutate.py, last changed by e9bda2bc15)
   4. read by hand: base_differs.txt (the two tests above), failed_tests.txt (empty), not_measured.txt (above)
 The plan's "Read with the run" entries: s2/mutation-tools/method.md, section 5.
+
+Added 2026-12-31 (M4.8's last session): results.jsonl.xz is step 1's results.jsonl (103,511 lines: phase 1 whole, on the base 6a648313a2). The run was
+stopped the same day in the last test of phase 2; its container cerastes-m4.8-mut (stopped) and lane hold phase 2's files (*.strong.jsonl) and nothing else
+that is not here. S22 starts again on the joined tree, so both may go.
