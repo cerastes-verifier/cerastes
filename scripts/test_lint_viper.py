@@ -55523,5 +55523,160 @@ class StatedExemptionTests(unittest.TestCase):
         self.assertTrue(any("offset_of(<pointer>) == 0" in p for p in found), found)
 
 
+class NegatedLeakRowTests(unittest.TestCase):
+    """Record 0088 item 1c meets record 0087 item 7: the token leak row of a loop states a written atom's guards, and a guard under `!` reads memory through a framed read, whose condition compares blocks and offsets.
+    The rule reads the row's exemption where the line holds `!(`, `== block_of(` and `offset_of(`.  A contract's ordering under a `!` is refused there as on any line.  Under a `!`, two sides that are both arithmetic
+    over offsets are compared only inside a membership test that the rule knows: of a place held by name, of a range, of a local array.  A `?:` on such a test reads that cell and field, else the field's zero or
+    the next such read.  The test of an array of structures is not known: beside one of these it is refused, and a row that holds it alone is not read."""
+
+    # the cell that the guard reads (`a[0]`), the range `[p, p + 2)` that holds it, and the place `x` that holds it by name
+    X = "loc(block_of(v_a__0), offset_of(v_a__0) + 0)"
+    RANGE = f"(((block_of({X}) == block_of(p_a__0)) && (offset_of(p_a__0) <= offset_of({X}))) && (offset_of({X}) < (offset_of(p_a__0) + 2)))"
+    NAMED = f"(({X} == v_x__1) && (kv_v_x__1__0 > none))"
+    READ = f"({RANGE} ? {X}.v_int : 0)"
+    # a local array that holds the cell by name
+    LOCAL = f"(((block_of({X}) == block_of(v_h__3)) && (0 <= offset_of({X}))) && (offset_of({X}) < 2))"
+    # an offset comparison of two pointers, with no test of their blocks
+    BARE = "offset_of(v_p__2) < offset_of(v_q__2)"
+    # the statement of an ordering as a contract's clause writes it
+    STATEMENT = "(((v_p__2 != null) && (v_q__2 != null)) && (block_of(v_p__2) == block_of(v_q__2))) && (offset_of(v_p__2) < offset_of(v_q__2))"
+
+    @staticmethod
+    def row(guard, site="v_q__2"):
+        return f"assert forperm t: Ref [t.tok] :: (({guard}) && ({site} != null)) && (t == loc(block_of({site}), (-1)))"
+
+    def run_rule(self, statement, nested=False):
+        body = ["  while (t__0 > 0)", "  {", f"    {statement}", "  }"] if nested else [f"  {statement}"]
+        lines = ["method f__1(p_a__0: Ref, p_q__1: Ref)", "  decreases", "{", *body, "}"]
+        src, decls, _seq, _blocks = lv.masked_source("\n".join(lines) + "\n")
+        found = []
+        lv.lint_pointer_order(src, decls, lambda n, why: found.append(f"{n}: {why}"))
+        return found
+
+    def assert_refused(self, guard, fragment):
+        found = self.run_rule(self.row(guard))
+        self.assertTrue(any(fragment in p for p in found), (fragment, guard, found))
+
+    def test_the_shapes_that_the_lowering_writes_are_accepted(self):
+        off = f"({self.NAMED} ? {self.X}.v_int : {self.READ})"
+        element = "loc(block_of(v_a__0), offset_of(v_a__0) + (v_n__1 - 1))"
+        behind = self.READ.replace(self.X, element)
+        for what, guard in (("plain", f"!({self.READ} == 0)"), ("behind a guard", f"!((v_n__1 == 0) || ({behind} == 0))"), ("a range guard, turned", f"!({self.READ} == 1)"),
+                            ("a range guard off, and a local", f"!({off} == 0)"), ("the named place alone", f"!(({self.NAMED} ? {self.X}.v_int : 0) == 0)"),
+                            ("a place named through a member", f"!(({self.NAMED.replace('== v_x__1)', '== loc(member(eb_2, 0), 0))')} ? {self.X}.v_int : {self.READ}) == 0)"),
+                            ("a pointer cell", f"!(({self.RANGE} ? {self.X}.v_ptr_int : null) == null)"), ("two ranges", f"!(({self.RANGE.replace('p_a__0', 'p_b__1')} ? {self.X}.v_int : {self.READ}) == 0)")):
+            for nested in (False, True):
+                with self.subTest(what=what, nested=nested):
+                    self.assertEqual(self.run_rule(self.row(guard), nested), [])
+        # as the files hold it: the `!` turned into a number and compared again
+        self.assertEqual(self.run_rule(self.row(f"(!((({self.READ} == 0) ? 1 : 0) != 0))")), [])
+
+    def test_an_order_of_the_value_read_or_of_a_pointer_difference_is_no_order_of_offsets(self):
+        for guard in (f"!({self.READ} > 0)", f"!(t__0 <= {self.READ})", f"!((offset_of(v_p__2) - offset_of(v_q__2)) < {self.READ})"):
+            with self.subTest(guard=guard):
+                self.assertEqual(self.run_rule(self.row(guard)), [])
+
+    def test_an_ordering_of_a_contracts_meaning_beside_a_framed_read_is_refused(self):
+        for guard in (f"!(({self.STATEMENT}) && ({self.READ} == 0))", f"!(({self.READ} == 0) || ({self.STATEMENT}))", f"(!({self.STATEMENT})) && (!({self.READ} == 0))"):
+            with self.subTest(guard=guard):
+                self.assert_refused(guard, "under a `!`")
+
+    def test_an_ordering_in_the_value_of_the_read_is_refused(self):
+        self.assert_refused(f"!(({self.RANGE} ? (({self.STATEMENT}) ? 1 : 0) : 0) == 0)", "under a `!`")
+        for value in ("((offset_of(v_p__2) < offset_of(v_q__2)) ? 1 : 0)", f"{self.X}.v_int + ((offset_of(v_p__2) < offset_of(v_q__2)) ? 1 : 0)"):
+            with self.subTest(value=value):
+                self.assert_refused(f"!(({self.RANGE} ? {value} : 0) == 0)", "cannot read")
+
+    def test_a_membership_test_of_another_cell_than_the_read_is_refused(self):
+        other = self.X.replace("+ 0", "+ 1")
+        for guard in (f"!(({self.RANGE} ? {other}.v_int : 0) == 0)", f"!(({self.NAMED.replace(self.X, other)} ? {self.X}.v_int : {self.READ}) == 0)",
+                      f"!(({self.NAMED} ? {other}.v_int : {self.READ}) == 0)", f"!(({self.NAMED} ? {self.X}.v_int : {self.READ.replace(self.X, other)}) == 0)",
+                      f"!(({self.NAMED} ? {self.X}.v_int : ({self.RANGE} ? {self.X}.v_long : 0)) == 0)"):
+            with self.subTest(guard=guard):
+                self.assert_refused(guard, "cannot read")
+
+    def test_a_branch_that_is_not_the_read_is_refused(self):
+        for guard in (f"!(({self.RANGE} ? 1 : 0) == 0)", f"!(({self.RANGE} ? {self.X}.v_int : 1) == 0)", f"!(({self.RANGE} ? {self.X}.v_int : null) == 0)",
+                      f"!(({self.RANGE} ? {self.X}.v_int : t__0) == 0)", f"!(({self.NAMED} ? {self.X}.v_int : ({self.RANGE} ? 1 : 0)) == 0)", f"!({self.RANGE} ? true : false)"):
+            with self.subTest(guard=guard):
+                self.assert_refused(guard, "cannot read")
+
+    def test_offsets_compared_outside_a_membership_test_are_refused(self):
+        bare = "offset_of(v_p__2) < offset_of(v_q__2)"
+        one_block = "block_of(v_p__2) == block_of(v_q__2)"
+        for guard in (f"!(({one_block}) && ({bare}))", f"(!({self.READ} == 0)) && (!(({one_block}) && ({bare})))",
+                      # a range test with a bound too few, or its upper bound not strict, is none
+                      f"!(((block_of({self.X}) == block_of(p_a__0)) && (offset_of(p_a__0) <= offset_of({self.X}))) ? {self.X}.v_int : 0)",
+                      f"!(({self.READ.replace('< (offset_of', '<= (offset_of')}) == 0)"):
+            with self.subTest(guard=guard):
+                self.assert_refused(guard, "cannot read")
+
+    def test_the_read_of_a_local_array_is_known_alone_and_behind_another(self):
+        other = self.X.replace("+ 0", "+ 1")
+        read = f"({self.LOCAL} ? {self.X}.v_int : 0)"
+        for guard in (f"!({read} == 0)", f"!(({self.NAMED} ? {self.X}.v_int : {read}) == 0)", f"!(({self.RANGE} ? {self.X}.v_int : {read}) == 0)"):
+            with self.subTest(accepted=guard):
+                self.assertEqual(self.run_rule(self.row(guard)), [])
+        for guard in (f"!(({self.LOCAL} ? {other}.v_int : 0) == 0)", f"!(({self.LOCAL} ? {self.X}.v_int : 7) == 0)", f"!({self.LOCAL} ? true : false)",
+                      f"!(({self.NAMED} ? {self.X}.v_int : ({self.LOCAL} ? {other}.v_int : 0)) == 0)"):
+            with self.subTest(refused=guard):
+                self.assert_refused(guard, "cannot read")
+        # its end is a number, and its start is 0: else the range's form is asked, whose bounds are offsets
+        for test in (self.LOCAL.replace("< 2))", "< offset_of(v_q__2)))"), self.LOCAL.replace("(0 <= offset_of", "(offset_of(v_p__2) <= offset_of")):
+            with self.subTest(test=test):
+                self.assert_refused(f"!(({test} ? {self.X}.v_int : 0) == 0)", "cannot read")
+
+    def test_both_bounds_of_a_range_are_checked(self):
+        lower = f"(offset_of(p_a__0) <= offset_of({self.X}))"
+        for bound in (f"(offset_of(p_a__0) >= offset_of({self.X}))", f"(offset_of(p_a__0) < offset_of({self.X}))", "(offset_of(p_a__0) <= offset_of(p_b__1))"):
+            with self.subTest(bound=bound):
+                self.assert_refused(f"!(({self.RANGE.replace(lower, bound)} ? {self.X}.v_int : 0) == 0)", "cannot read")
+        # the end is the same base's offset plus the count
+        for end in ("(offset_of(p_b__1) + 2)", "(offset_of(p_a__0) - 2)"):
+            with self.subTest(end=end):
+                self.assert_refused(f"!(({self.RANGE.replace('(offset_of(p_a__0) + 2)', end)} ? {self.X}.v_int : 0) == 0)", "cannot read")
+
+    def test_a_range_counts_no_offsets(self):
+        for count in ("(offset_of(v_q__2) - offset_of(p_a__0))", "(t__0 + offset_of(v_q__2))", "((t__0 > 0) ? offset_of(v_q__2) : 2)"):
+            with self.subTest(count=count):
+                self.assert_refused(f"!(({self.RANGE.replace('+ 2))', f'+ {count}))')} ? {self.X}.v_int : 0) == 0)", "cannot read")
+
+    def test_offsets_through_arithmetic_and_a_conditional_are_compared_offsets(self):
+        one_block = "block_of(v_p__2) == block_of(v_q__2)"
+        for compare in ("(offset_of(v_p__2) + 1) < offset_of(v_q__2)", "(-offset_of(v_p__2)) < offset_of(v_q__2)", "((t__0 > 0) ? offset_of(v_p__2) : 0) < offset_of(v_q__2)",
+                        "offset_of(v_p__2) < ((t__0 > 0) ? 0 : offset_of(v_q__2))"):
+            with self.subTest(compare=compare):
+                self.assert_refused(f"!((({one_block}) && ({compare})) || ({self.READ} == 0))", "cannot read")
+
+    def test_the_named_place_is_held_by_its_permission(self):
+        for held in ("(foo > none)", "(kv_v_x__1__0 > write)", "(kv_v_x__1__0 >= none)"):
+            test = f"(({self.X} == v_x__1) && {held})"
+            with self.subTest(held=held):
+                self.assert_refused(f"!(({self.RANGE} ? {self.X}.v_int : ({test} ? {self.X}.v_int : 0)) == 0)", "cannot read")
+
+    def test_the_terms_of_a_membership_test_are_read(self):
+        base = f"(({self.BARE}) ? p_a__0 : v_q__2)"
+        ranged = self.RANGE.replace("p_a__0", base)
+        counted = self.RANGE.replace("+ 2))", f"+ (({self.BARE}) ? 1 : 2)))")
+        named = self.NAMED.replace("== v_x__1)", f"== (({self.BARE}) ? v_x__1 : v_y__2))")
+        for test in (ranged, counted, named):
+            with self.subTest(test=test):
+                # (a named place alone holds no `== block_of(`, so its row has the range behind it, as the lowering writes it)
+                self.assert_refused(f"!(({test} ? {self.X}.v_int : {self.READ}) == 0)", "cannot read")
+                # and in the last branch, behind a test that holds none
+                self.assert_refused(f"!(({self.NAMED} ? {self.X}.v_int : ({test} ? {self.X}.v_int : {self.READ})) == 0)", "cannot read")
+
+    def test_an_array_of_structures_is_not_known_beside_a_range(self):
+        element = f"parent_of(block_of({self.X}))"
+        structure = f"((offset_of(p_s__4) <= offset_of({element})) && (offset_of({element}) < (offset_of(p_s__4) + 2)))"
+        self.assert_refused(f"!(({structure} ? {self.X}.v_int : {self.READ}) == 0)", "cannot read")
+
+    def test_only_the_token_leak_row_is_read_this_way(self):
+        for head in ("assert forperm x: Ref [P__0(x)] ::", "assert forperm t: Ref [t.lv] ::", "assert forperm t: Ref [u.tok] ::"):
+            with self.subTest(head=head):
+                found = self.run_rule(f"{head} (!({self.READ} == 0))")
+                self.assertTrue(any("cannot read" in p for p in found), found)
+
+
 if __name__ == "__main__":
     unittest.main()

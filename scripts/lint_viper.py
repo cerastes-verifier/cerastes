@@ -35511,6 +35511,76 @@ def _negated_statements(node, negated: bool = False) -> Iterator[bool]:
             yield from _negated_statements(x, negated)
 
 
+def _membership_cell(cond):
+    """The cell whose membership `cond` tests, as the condition of a framed read writes it (record 0087 item 7): `A == v && kv_.. > none` of a place held by name,
+    `block_of(A) == block_of(B) && offset_of(B) <= offset_of(A) && offset_of(A) < offset_of(B) + K` of a range (`K` no arithmetic over offsets), or
+    `block_of(A) == block_of(h) && 0 <= offset_of(A) && offset_of(A) < <number>` of a local array held by name; else None.  The test of an array of structures
+    (`offset_of(parent_of(block_of(A)))`) is not known."""
+    if cond[0] != "and":
+        return None
+    if len(cond) == 3:
+        same, held = cond[1], cond[2]
+        if (same[:2] == ("rel", "==") and held[:2] == ("rel", ">") and held[2][0] == "atom" and held[2][1].startswith("kv_") and held[3] == ("atom", "none")):
+            return same[2]
+        return None
+    if len(cond) != 4 or cond[1][:2] != ("rel", "==") or cond[1][2][:2] != ("call", "block_of") or cond[1][3][:2] != ("call", "block_of") or len(cond[1][2]) != 3 or len(cond[1][3]) != 3:
+        return None
+    a, b = cond[1][2][2], cond[1][3][2]
+    oa, ob = _call("offset_of", a), _call("offset_of", b)
+    if cond[3][:3] != ("rel", "<", oa):
+        return None
+    end = cond[3][3]
+    if cond[2] == ("rel", "<=", ("atom", "0"), oa):
+        return a if end[0] == "atom" and end[1].isdigit() else None
+    if cond[2] != ("rel", "<=", ob, oa) or end[:3] != ("add", "+", ob) or _offset_term(end[3]):
+        return None
+    return a
+
+
+def _framed_read(node) -> tuple | None:
+    """(the cell, its field) if `node` is the framed read of one cell: `test ? A.v_T : <the zero of T>`, `test` the membership of `A`, or with the next framed read of the same cell and field for the zero."""
+    if node[0] != "ite" or (cell := _membership_cell(node[1])) is None:
+        return None
+    read, other = node[2], node[3]
+    if read[0] != "field" or read[1] != cell or not read[2].startswith("v_"):
+        return None
+    if other == ("atom", ro_zero(read[2][2:])) or (other[0] == "ite" and _framed_read(other) == (cell, read[2])):
+        return (cell, read[2])
+    return None
+
+
+def _offset_term(node) -> bool:
+    """Whether `node` is arithmetic over `offset_of`, or a `?:` with an arm that is; an offset inside an address (the `loc` of a cell that is read) is none."""
+    if node[0] == "call":
+        return node[1] == "offset_of"
+    if node[0] == "ite":
+        return _offset_term(node[2]) or _offset_term(node[3])
+    return node[0] in ("add", "mul", "unary") and any(_offset_term(x) for x in node[1:] if isinstance(x, tuple))
+
+
+def _negated_offsets(node, negated: bool = False) -> Iterator[bool]:
+    """One for each thing under a `!` of `node` that this rule does not admit: an order comparison whose two sides are arithmetic over offsets and that is part of no membership test that
+    `_membership_cell` knows, or a `?:` on such a test that is not the framed read of its cell (`_framed_read`)."""
+    if node[0] == "unary" and node[1] == "!":
+        negated = True
+    if negated and node[0] == "ite" and _membership_cell(node[1]) is not None:
+        if _framed_read(node) is None:
+            yield True
+            return
+        # the membership test's own comparisons are the read's condition; the terms that they compare, the read and the other branch are read on
+        for part in node[1][1:]:
+            for side in part[2:]:
+                yield from _negated_offsets(side, negated)
+        yield from _negated_offsets(node[2], negated)
+        yield from _negated_offsets(node[3], negated)
+        return
+    if negated and node[0] == "rel" and node[1] in ORDER_OPS and _offset_term(node[2]) and _offset_term(node[3]):
+        yield True
+    for x in node[1:]:
+        if isinstance(x, tuple):
+            yield from _negated_offsets(x, negated)
+
+
 def _negation_marked(code: str) -> bool:
     """Whether a line can hold a contract's meaning of an ordering under a `!`."""
     return "!(" in code and "== block_of(" in code and "offset_of(" in code
@@ -35720,12 +35790,17 @@ def _lint_negated(src: Source, d: Decl, add: Callable[[int, str], None]) -> None
     for n in range(d.line, d.end_line + 1):
         if not _negation_marked(src.code[n - 1]):
             continue
-        expressions = _order_statement(src.code[n - 1].strip())
+        # the leak row of the tokens states the guards of a loop's written atoms (record 0087 item 7), a `!` among them: its exemption is read, and `_negated_offsets` says what may compare offsets there
+        leak = FORPERM_LINE_RE.match(src.code[n - 1])
+        expressions = [leak.group("body")] if leak else _order_statement(src.code[n - 1].strip())
         trees = None if expressions is None else [_order_tree(e) for e in expressions]
+        unread = "a line with a `!` beside pointers' blocks and offsets that this rule cannot read (record 0088 item 1c)"
         if trees is None or any(t is None for t in trees):
-            add(n, "a line with a `!` beside pointers' blocks and offsets that this rule cannot read (record 0088 item 1c)")
+            add(n, unread)
         elif any(True for t in trees for _ in _negated_statements(t)):
             add(n, "an ordering of two pointers with the meaning of a contract's statement under a `!`: a negated ordering has C's order (record 0088 item 1c)")
+        elif leak and any(True for t in trees for _ in _negated_offsets(t)):
+            add(n, unread)
 
 
 def _lint_order_method(src: Source, d: Decl, add: Callable[[int, str], None]) -> bool:
