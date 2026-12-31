@@ -76,3 +76,4 @@ Plan: .claude/plans/m4-8-c-parity-close-out.md, §6 session 1. S = build/m4.8/s1
 2026-12-30T05:46:38Z COMMIT 1L = 3ec5331046. Split point reached (after a compaction: close here).
 2026-12-30T05:50:08Z COMMIT T = a0ec37e7af (pair ptr_order_member_equal; 12 passed on p2; H-4's reading: 637 mutants, 174 groups, 108 covering groups without a kill in this set: 92 old shapes, 16 new, each with a reason by reading). First cleanup command DENIED as a whole by the harness's check (rm on a variable path), nothing ran; rewritten with literal paths as the check proposes.
 2026-12-30T05:51:16Z CLOSE: status entry, handoff passages, plan.md row, notes/m4.8-s2.md written; cleanup done (six worktrees, five refs, scratch; two containers on clang4 kept and named). Full check OWED.
+2026-12-30T06:41:50Z after the close: s20-75's report on F18 and its lint functions entered in notes/m4.8-s2.md.
