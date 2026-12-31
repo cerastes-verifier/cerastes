@@ -1,0 +1,10 @@
+# Counsel, checkpoint before the close (S19 session 1)
+
+W = /home/matt/Documents/cerastes/cerastes/.claude/worktrees/s19, S = $W/build/s19/s1. Plan: `$W/.claude/plans/m4-8-c-parity-close-out.md` (§2 "The close of a session" and "Documents on four branches", §3, §7). State log: `$S/orchestrator-state.md`. Your report: `$S/counsel-report-3.md` (hand it back as text too). Your predecessors': `counsel-report-1.md`, `-2.md`.
+**State.** Commit 1 `69e4885832` (tool, tests, page), Commit 1L `9d881c00e4` (lint), both after the owner's answer to 2236 (a) and 2235 (c) of 2026-12-30, 13:15Z. The session closes here because its orchestrator's context was compacted twice. What is uncommitted is documents: `git -C $W diff` (handoff, status, plan.md, questions, notes s19, s10, owner-review). Read the status entry ("## S19 Repairs at calls, session 1", top of `internal/status.md`), the handoff's S19 passage, §1's line on owed checks and §8, and `internal/notes/s19.md`.
+**Questions**
+1. Is a claim in these documents, or in the two commit messages, not borne out by the state log, a report (`$W/internal/pending/s19/s1/`) or the code? Name each with its line. Numbers above all: the proof's counts, the times (18 s, 15 s, 14 s), 41 new tests, the lint's 26,132 files.
+2. Can a fresh orchestrator start session 2 from the plan, the handoff and `internal/notes/s19.md` alone? What is missing? Does `internal/pending/s19/s1/part-b.patch` with its reports suffice for Part B? (It applies to HEAD: checked.)
+3. The owner's two answers are entered in `internal/questions.md` (2235, 2236), record 0086 ("Tests", "Not built"), record 0081, `m8.md`, the Memory page: is anything stale left that says the old thing? (Reports under `internal/pending/` and older plans are history.)
+4. The handoff's §8 lost its paragraph "Answered before" (settled answers, all in `internal/questions.md`) for the size limit of 40 KB, against the plan's "leaves the rest of this file as it is": listed as a deviation. Objection?
+Not to do: no audit of the code, no test, verifier or build runs. At most 30 minutes.

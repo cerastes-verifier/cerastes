@@ -1,0 +1,139 @@
+30	not.wellformed	internal	call_cond_index_count.c	33	7	internal check: well-formedness of the trusted contract of the allocation of an array of `int`
+31	not.wellformed	internal	call_cond_index_count.c	33	7	internal check: well-formedness of the trusted contract of the allocation of an array of `int`
+31	postcondition.violated	internal	call_cond_index_count.c	33	7	internal check: Silicon's own check of the trusted contract of the allocation of an array of `int`
+32	not.wellformed	internal	call_cond_index_count.c	33	7	internal check: well-formedness of the trusted contract of the allocation of an array of `int`
+32	postcondition.violated	internal	call_cond_index_count.c	33	7	internal check: Silicon's own check of the trusted contract of the allocation of an array of `int`
+33	not.wellformed	internal	call_cond_index_count.c	33	7	internal check: well-formedness of the trusted contract of the allocation of an array of `int`
+33	postcondition.violated	internal	call_cond_index_count.c	33	7	internal check: Silicon's own check of the trusted contract of the allocation of an array of `int`
+34	not.wellformed	internal	call_cond_index_count.c	33	7	internal check: well-formedness of the trusted contract of the allocation of an array of `int`
+34	postcondition.violated	internal	call_cond_index_count.c	33	7	internal check: Silicon's own check of the trusted contract of the allocation of an array of `int`
+35	not.wellformed	internal	call_cond_index_count.c	33	7	internal check: well-formedness of the trusted contract of the allocation of an array of `int`
+35	postcondition.violated	internal	call_cond_index_count.c	33	7	internal check: Silicon's own check of the trusted contract of the allocation of an array of `int`
+40	not.wellformed	internal	call_cond_index_count.c	33	7	internal check: well-formedness of the trusted contract of the initialization of an array of `int`
+41	not.wellformed	internal	call_cond_index_count.c	33	7	internal check: well-formedness of the trusted contract of the initialization of an array of `int`
+42	not.wellformed	internal	call_cond_index_count.c	33	7	internal check: well-formedness of the trusted contract of the initialization of an array of `int`
+43	not.wellformed	internal	call_cond_index_count.c	33	7	internal check: well-formedness of the trusted contract of the initialization of an array of `int`
+43	postcondition.violated	internal	call_cond_index_count.c	33	7	internal check: Silicon's own check of the trusted contract of the initialization of an array of `int`
+44	not.wellformed	internal	call_cond_index_count.c	33	7	internal check: well-formedness of the trusted contract of the initialization of an array of `int`
+44	postcondition.violated	internal	call_cond_index_count.c	33	7	internal check: Silicon's own check of the trusted contract of the initialization of an array of `int`
+45	not.wellformed	internal	call_cond_index_count.c	33	7	internal check: well-formedness of the trusted contract of the initialization of an array of `int`
+45	postcondition.violated	internal	call_cond_index_count.c	33	7	internal check: Silicon's own check of the trusted contract of the initialization of an array of `int`
+46	not.wellformed	internal	call_cond_index_count.c	33	7	internal check: well-formedness of the trusted contract of the initialization of an array of `int`
+46	postcondition.violated	internal	call_cond_index_count.c	33	7	internal check: Silicon's own check of the trusted contract of the initialization of an array of `int`
+51	not.wellformed	internal	call_cond_index_count.c	9	12	internal check: well-formedness of the contract of `h1`
+51	postcondition.violated	internal	call_cond_index_count.c	9	12	internal check: Silicon's own check of the postcondition of `h1`
+52	not.wellformed	internal	call_cond_index_count.c	10	5	internal check: well-formedness of the contract of `h1`
+52	postcondition.violated	internal	call_cond_index_count.c	10	5	internal check: Silicon's own check of the postcondition of `h1`
+56	assert.failed	postcondition	call_cond_index_count.c	12	3	the postcondition of `h1` may not hold	call_cond_index_count.c:10:this is the postcondition
+58	assert.failed	missing-return	call_cond_index_count.c	13	1	control may reach the end of `h1` without returning a value
+64	not.wellformed	internal	call_cond_index_count.c	15	12	internal check: well-formedness of the contract of `h2`
+64	postcondition.violated	internal	call_cond_index_count.c	15	12	internal check: Silicon's own check of the postcondition of `h2`
+65	not.wellformed	internal	call_cond_index_count.c	16	5	internal check: well-formedness of the contract of `h2`
+65	postcondition.violated	internal	call_cond_index_count.c	16	5	internal check: Silicon's own check of the postcondition of `h2`
+69	assert.failed	postcondition	call_cond_index_count.c	18	3	the postcondition of `h2` may not hold	call_cond_index_count.c:16:this is the postcondition
+71	assert.failed	missing-return	call_cond_index_count.c	19	1	control may reach the end of `h2` without returning a value
+77	not.wellformed	internal	call_cond_index_count.c	21	12	internal check: well-formedness of the contract of `gn`
+78	not.wellformed	internal	call_cond_index_count.c	21	12	internal check: well-formedness of the contract of `gn`
+79	not.wellformed	internal	call_cond_index_count.c	21	12	internal check: well-formedness of the contract of `gn`
+80	not.wellformed	internal	call_cond_index_count.c	21	12	internal check: well-formedness of the contract of `gn`
+81	not.wellformed	internal	call_cond_index_count.c	22	5	internal check: well-formedness of the contract of `gn`
+82	not.wellformed	internal	call_cond_index_count.c	23	5	internal check: well-formedness of the contract of `gn`
+83	not.wellformed	internal	call_cond_index_count.c	23	5	internal check: well-formedness of the contract of `gn`
+84	not.wellformed	internal	call_cond_index_count.c	23	5	internal check: well-formedness of the contract of `gn`
+85	not.wellformed	internal	call_cond_index_count.c	23	5	internal check: well-formedness of the contract of `gn`
+86	not.wellformed	internal	call_cond_index_count.c	23	5	internal check: well-formedness of the contract of `gn`
+87	not.wellformed	internal	call_cond_index_count.c	23	5	internal check: well-formedness of the contract of `gn`
+88	not.wellformed	internal	call_cond_index_count.c	23	5	internal check: well-formedness of the contract of `gn`
+89	not.wellformed	internal	call_cond_index_count.c	23	5	internal check: well-formedness of the contract of `gn`
+90	not.wellformed	internal	call_cond_index_count.c	23	5	internal check: well-formedness of the contract of `gn`
+91	not.wellformed	internal	call_cond_index_count.c	21	12	internal check: well-formedness of the contract of `gn`
+91	postcondition.violated	internal	call_cond_index_count.c	21	12	internal check: Silicon's own check of the postcondition of `gn`
+92	not.wellformed	internal	call_cond_index_count.c	24	5	internal check: well-formedness of the contract of `gn`
+92	postcondition.violated	internal	call_cond_index_count.c	24	5	internal check: Silicon's own check of the postcondition of `gn`
+93	not.wellformed	internal	call_cond_index_count.c	24	5	internal check: well-formedness of the contract of `gn`
+93	postcondition.violated	internal	call_cond_index_count.c	24	5	internal check: Silicon's own check of the postcondition of `gn`
+94	not.wellformed	internal	call_cond_index_count.c	24	5	internal check: well-formedness of the contract of `gn`
+94	postcondition.violated	internal	call_cond_index_count.c	24	5	internal check: Silicon's own check of the postcondition of `gn`
+95	not.wellformed	internal	call_cond_index_count.c	24	5	internal check: well-formedness of the contract of `gn`
+95	postcondition.violated	internal	call_cond_index_count.c	24	5	internal check: Silicon's own check of the postcondition of `gn`
+96	not.wellformed	internal	call_cond_index_count.c	24	5	internal check: well-formedness of the contract of `gn`
+96	postcondition.violated	internal	call_cond_index_count.c	24	5	internal check: Silicon's own check of the postcondition of `gn`
+97	not.wellformed	internal	call_cond_index_count.c	24	5	internal check: well-formedness of the contract of `gn`
+97	postcondition.violated	internal	call_cond_index_count.c	24	5	internal check: Silicon's own check of the postcondition of `gn`
+98	not.wellformed	internal	call_cond_index_count.c	24	5	internal check: well-formedness of the contract of `gn`
+98	postcondition.violated	internal	call_cond_index_count.c	24	5	internal check: Silicon's own check of the postcondition of `gn`
+99	not.wellformed	internal	call_cond_index_count.c	24	5	internal check: well-formedness of the contract of `gn`
+99	postcondition.violated	internal	call_cond_index_count.c	24	5	internal check: Silicon's own check of the postcondition of `gn`
+100	not.wellformed	internal	call_cond_index_count.c	24	5	internal check: well-formedness of the contract of `gn`
+100	postcondition.violated	internal	call_cond_index_count.c	24	5	internal check: Silicon's own check of the postcondition of `gn`
+101	not.wellformed	internal	call_cond_index_count.c	24	5	internal check: well-formedness of the contract of `gn`
+101	postcondition.violated	internal	call_cond_index_count.c	24	5	internal check: Silicon's own check of the postcondition of `gn`
+110	assert.failed	lifetime	call_cond_index_count.c	27	9	uses `p` after the object it points to may have ended
+112	assert.failed[insufficient.permission]	permission	call_cond_index_count.c	28	3	returns without owning `p[0..n)`, which its contract promises	call_cond_index_count.c:24:this is the postcondition
+113	assert.failed[insufficient.permission]	permission	call_cond_index_count.c	28	3	returns without owning `p[0..n)`, which its contract promises	call_cond_index_count.c:24:this is the postcondition
+114	assert.failed	permission	call_cond_index_count.c	28	3	returns without owning `p[0..n)`, which its contract promises	call_cond_index_count.c:24:this is the postcondition
+115	assert.failed	permission	call_cond_index_count.c	28	3	returns without owning `p[0..n)`, which its contract promises	call_cond_index_count.c:24:this is the postcondition
+116	assert.failed	permission	call_cond_index_count.c	28	3	returns without owning `p[0..n)`, which its contract promises	call_cond_index_count.c:24:this is the postcondition
+117	assert.failed	permission	call_cond_index_count.c	28	3	returns without owning `p[0..n)`, which its contract promises	call_cond_index_count.c:24:this is the postcondition
+118	assert.failed	postcondition	call_cond_index_count.c	28	3	the postcondition of `gn` may not hold	call_cond_index_count.c:24:this is the postcondition
+120	assert.failed	missing-return	call_cond_index_count.c	29	1	control may reach the end of `gn` without returning a value
+126	not.wellformed	internal	call_cond_index_count.c	31	5	internal check: well-formedness of the contract of `pass`
+127	not.wellformed	internal	call_cond_index_count.c	31	5	internal check: well-formedness of the contract of `pass`
+127	postcondition.violated	internal	call_cond_index_count.c	31	5	internal check: Silicon's own check of the postcondition of `pass`
+147	call.precondition	internal	call_cond_index_count.c	33	7	internal check: Silicon's own check of the allocation of `a`
+148	call.precondition	internal	call_cond_index_count.c	34	7	internal check: Silicon's own check of the allocation of `b`
+149	call.precondition	internal	call_cond_index_count.c	33	7	internal check: Silicon's own check of the initialization of `a`
+150	assert.failed	out-of-bounds	call_cond_index_count.c	33	15	writes `a[0]`, whose index may be outside `a`
+152	assert.failed	permission	call_cond_index_count.c	33	15	writes `a[0]` without owning it: a callee may have kept its object
+155	call.precondition	internal	call_cond_index_count.c	34	7	internal check: Silicon's own check of the initialization of `b`
+156	assert.failed	out-of-bounds	call_cond_index_count.c	34	15	writes `b[0]`, whose index may be outside `b`
+158	assert.failed	permission	call_cond_index_count.c	34	15	writes `b[0]` without owning it: a callee may have kept its object
+161	assert.failed	out-of-bounds	call_cond_index_count.c	35	16	forms `&a[0]` beyond one past the end of `a`
+162	assert.failed	precondition	call_cond_index_count.c	35	13	the precondition of `gn` may not hold	call_cond_index_count.c:22:this is the requirement of `gn`
+163	assert.failed	out-of-bounds	call_cond_index_count.c	35	45	forms `&b[0]` beyond one past the end of `b`
+166	assert.failed	permission	call_cond_index_count.c	35	42	calls `gn`, which needs to own `b[0..1)`, without owning it
+167	assert.failed	permission	call_cond_index_count.c	35	42	calls `gn`, which needs to own `b[0..1)`, without owning it
+169	assert.failed	permission	call_cond_index_count.c	35	42	calls `gn`, which needs to own `b[0..1)`, without owning it
+170	assert.failed	permission	call_cond_index_count.c	35	42	calls `gn`, which needs to own `b[0..1)`, without owning it
+171	assert.failed[insufficient.permission]	permission	call_cond_index_count.c	35	42	calls `gn`, which needs to own `b[0..1)`, without owning it
+172	assert.failed[insufficient.permission]	permission	call_cond_index_count.c	35	42	calls `gn`, which needs to own `b[0..1)`, without owning it
+173	assert.failed	uninitialized	call_cond_index_count.c	35	42	passes `&b[0]` to `gn`, whose parameter `p` needs every element of `p[0..n)` to have a value; it may not have one here
+174	assert.failed	permission	call_cond_index_count.c	35	42	calls `gn`, which needs to own `b[0..1)`, without owning it
+175	assert.failed	permission	call_cond_index_count.c	35	42	calls `gn`, which needs to own `b[0..1)`, without owning it
+176	assert.failed	precondition	call_cond_index_count.c	35	42	the precondition of `gn` may not hold	call_cond_index_count.c:22:this is the requirement of `gn`
+177	call.precondition	internal	call_cond_index_count.c	35	34	internal check: Silicon's own check of the precondition of `h1`
+180	assert.failed	permission	call_cond_index_count.c	35	13	calls `gn`, which needs to own the range the pointer points to, without owning it
+181	assert.failed	permission	call_cond_index_count.c	35	13	calls `gn`, which needs to own the range the pointer points to, without owning it
+183	assert.failed	permission	call_cond_index_count.c	35	13	calls `gn`, which needs to own the range the pointer points to, without owning it
+184	assert.failed	permission	call_cond_index_count.c	35	13	calls `gn`, which needs to own the range the pointer points to, without owning it
+185	assert.failed[insufficient.permission]	permission	call_cond_index_count.c	35	13	calls `gn`, which needs to own the range the pointer points to, without owning it
+186	assert.failed[insufficient.permission]	permission	call_cond_index_count.c	35	13	calls `gn`, which needs to own the range the pointer points to, without owning it
+187	assert.failed	uninitialized	call_cond_index_count.c	35	13	passes `&a[0]` to `gn`, whose parameter `p` needs every element of `p[0..n)` to have a value; it may not have one here
+188	assert.failed	permission	call_cond_index_count.c	35	13	calls `gn`, which needs to own the range the pointer points to, without owning it
+189	assert.failed	permission	call_cond_index_count.c	35	13	calls `gn`, which needs to own the range the pointer points to, without owning it
+190	assert.failed	unsequenced	call_cond_index_count.c	35	42	the calls to `gn` and `gn` may both access `b[0..1)`, in an order C leaves unspecified
+191	call.precondition	internal	call_cond_index_count.c	35	13	internal check: Silicon's own check of the precondition of `gn`
+192	call.precondition	internal	call_cond_index_count.c	35	56	internal check: Silicon's own check of the precondition of `h2`
+193	call.precondition	internal	call_cond_index_count.c	35	42	internal check: Silicon's own check of the precondition of `gn`
+194	assert.failed	overflow	call_cond_index_count.c	35	38	signed `int` addition may overflow
+196	assert.failed	check	call_cond_index_count.c	36	25	this `check` may not hold
+198	assert.failed[insufficient.permission]	lifetime	call_cond_index_count.c	37	3	the address of an element of `b` may still be in use when its lifetime ends
+199	assert.failed[insufficient.permission]	lifetime	call_cond_index_count.c	37	3	the address of an element of `b` may still be in use when its lifetime ends
+200	assert.failed	lifetime	call_cond_index_count.c	37	3	the address of `b` may still be in use when its lifetime ends
+204	assert.failed[insufficient.permission]	lifetime	call_cond_index_count.c	37	3	the address of an element of `a` may still be in use when its lifetime ends
+205	assert.failed[insufficient.permission]	lifetime	call_cond_index_count.c	37	3	the address of an element of `a` may still be in use when its lifetime ends
+206	assert.failed	lifetime	call_cond_index_count.c	37	3	the address of `a` may still be in use when its lifetime ends
+211	assert.failed[insufficient.permission]	lifetime	call_cond_index_count.c	38	1	the address of an element of `b` may still be in use when its lifetime ends
+212	assert.failed[insufficient.permission]	lifetime	call_cond_index_count.c	38	1	the address of an element of `b` may still be in use when its lifetime ends
+213	assert.failed	lifetime	call_cond_index_count.c	38	1	the address of `b` may still be in use when its lifetime ends
+217	assert.failed[insufficient.permission]	lifetime	call_cond_index_count.c	38	1	the address of an element of `a` may still be in use when its lifetime ends
+218	assert.failed[insufficient.permission]	lifetime	call_cond_index_count.c	38	1	the address of an element of `a` may still be in use when its lifetime ends
+219	assert.failed	lifetime	call_cond_index_count.c	38	1	the address of `a` may still be in use when its lifetime ends
+223	assert.failed	missing-return	call_cond_index_count.c	38	1	control may reach the end of `pass` without returning a value
+229	not.wellformed	internal	call_cond_index_count.c	9	12	internal check: well-formedness of the contract of `h1 (well-formedness)`
+237	not.wellformed	internal	call_cond_index_count.c	15	12	internal check: well-formedness of the contract of `h2 (well-formedness)`
+245	not.wellformed	internal	call_cond_index_count.c	21	12	internal check: well-formedness of the contract of `gn (well-formedness)`
+246	not.wellformed	internal	call_cond_index_count.c	21	12	internal check: well-formedness of the contract of `gn (well-formedness)`
+247	not.wellformed	internal	call_cond_index_count.c	21	12	internal check: well-formedness of the contract of `gn (well-formedness)`
+248	not.wellformed	internal	call_cond_index_count.c	21	12	internal check: well-formedness of the contract of `gn (well-formedness)`
+249	not.wellformed	internal	call_cond_index_count.c	21	12	internal check: well-formedness of the contract of `gn (well-formedness)`

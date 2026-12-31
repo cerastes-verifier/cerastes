@@ -1,0 +1,265 @@
+43	not.wellformed	internal	t.c	54	3	internal check: well-formedness of the trusted contract of the allocation of an array of `signed char`
+44	not.wellformed	internal	t.c	54	3	internal check: well-formedness of the trusted contract of the allocation of an array of `signed char`
+44	postcondition.violated	internal	t.c	54	3	internal check: Silicon's own check of the trusted contract of the allocation of an array of `signed char`
+45	not.wellformed	internal	t.c	54	3	internal check: well-formedness of the trusted contract of the allocation of an array of `signed char`
+45	postcondition.violated	internal	t.c	54	3	internal check: Silicon's own check of the trusted contract of the allocation of an array of `signed char`
+46	not.wellformed	internal	t.c	54	3	internal check: well-formedness of the trusted contract of the allocation of an array of `signed char`
+46	postcondition.violated	internal	t.c	54	3	internal check: Silicon's own check of the trusted contract of the allocation of an array of `signed char`
+47	not.wellformed	internal	t.c	54	3	internal check: well-formedness of the trusted contract of the allocation of an array of `signed char`
+47	postcondition.violated	internal	t.c	54	3	internal check: Silicon's own check of the trusted contract of the allocation of an array of `signed char`
+48	not.wellformed	internal	t.c	54	3	internal check: well-formedness of the trusted contract of the allocation of an array of `signed char`
+48	postcondition.violated	internal	t.c	54	3	internal check: Silicon's own check of the trusted contract of the allocation of an array of `signed char`
+54	not.wellformed	internal	t.c	3	3	internal check: well-formedness of the contract of `int (char *, char *)`
+55	not.wellformed	internal	t.c	3	3	internal check: well-formedness of the contract of `int (char *, char *)`
+56	not.wellformed	internal	t.c	3	3	internal check: well-formedness of the contract of `int (char *, char *)`
+57	not.wellformed	internal	t.c	3	3	internal check: well-formedness of the contract of `int (char *, char *)`
+58	not.wellformed	internal	t.c	3	3	internal check: well-formedness of the contract of `int (char *, char *)`
+59	not.wellformed	internal	t.c	3	3	internal check: well-formedness of the contract of `int (char *, char *)`
+60	not.wellformed	internal	t.c	6	3	internal check: well-formedness of the contract of `int (char *, char *)`
+61	not.wellformed	internal	t.c	6	3	internal check: well-formedness of the contract of `int (char *, char *)`
+62	not.wellformed	internal	t.c	6	3	internal check: well-formedness of the contract of `int (char *, char *)`
+63	not.wellformed	internal	t.c	6	3	internal check: well-formedness of the contract of `int (char *, char *)`
+64	not.wellformed	internal	t.c	6	3	internal check: well-formedness of the contract of `int (char *, char *)`
+65	not.wellformed	internal	t.c	6	3	internal check: well-formedness of the contract of `int (char *, char *)`
+66	not.wellformed	internal	t.c	6	3	internal check: well-formedness of the contract of `int (char *, char *)`
+67	not.wellformed	internal	t.c	6	3	internal check: well-formedness of the contract of `int (char *, char *)`
+68	not.wellformed	internal	t.c	6	3	internal check: well-formedness of the contract of `int (char *, char *)`
+69	not.wellformed	internal	t.c	6	3	internal check: well-formedness of the contract of `int (char *, char *)`
+70	not.wellformed	internal	t.c	6	3	internal check: well-formedness of the contract of `int (char *, char *)`
+71	not.wellformed	internal	t.c	12	3	internal check: well-formedness of the contract of `int (char *, char *)`
+72	not.wellformed	internal	t.c	12	3	internal check: well-formedness of the contract of `int (char *, char *)`
+73	not.wellformed	internal	t.c	12	3	internal check: well-formedness of the contract of `int (char *, char *)`
+74	not.wellformed	internal	t.c	12	3	internal check: well-formedness of the contract of `int (char *, char *)`
+75	not.wellformed	internal	t.c	12	3	internal check: well-formedness of the contract of `int (char *, char *)`
+76	not.wellformed	internal	t.c	12	3	internal check: well-formedness of the contract of `int (char *, char *)`
+77	not.wellformed	internal	t.c	12	3	internal check: well-formedness of the contract of `int (char *, char *)`
+78	not.wellformed	internal	t.c	12	3	internal check: well-formedness of the contract of `int (char *, char *)`
+79	not.wellformed	internal	t.c	12	3	internal check: well-formedness of the contract of `int (char *, char *)`
+80	not.wellformed	internal	t.c	12	3	internal check: well-formedness of the contract of `int (char *, char *)`
+81	not.wellformed	internal	t.c	12	3	internal check: well-formedness of the contract of `int (char *, char *)`
+82	not.wellformed	internal	t.c	3	3	internal check: well-formedness of the contract of `int (char *, char *)`
+82	postcondition.violated	internal	t.c	3	3	internal check: Silicon's own check of the postcondition of `int (char *, char *)`
+83	not.wellformed	internal	t.c	9	3	internal check: well-formedness of the contract of `int (char *, char *)`
+83	postcondition.violated	internal	t.c	9	3	internal check: Silicon's own check of the postcondition of `int (char *, char *)`
+84	not.wellformed	internal	t.c	9	3	internal check: well-formedness of the contract of `int (char *, char *)`
+84	postcondition.violated	internal	t.c	9	3	internal check: Silicon's own check of the postcondition of `int (char *, char *)`
+85	not.wellformed	internal	t.c	9	3	internal check: well-formedness of the contract of `int (char *, char *)`
+85	postcondition.violated	internal	t.c	9	3	internal check: Silicon's own check of the postcondition of `int (char *, char *)`
+86	not.wellformed	internal	t.c	9	3	internal check: well-formedness of the contract of `int (char *, char *)`
+86	postcondition.violated	internal	t.c	9	3	internal check: Silicon's own check of the postcondition of `int (char *, char *)`
+87	not.wellformed	internal	t.c	9	3	internal check: well-formedness of the contract of `int (char *, char *)`
+87	postcondition.violated	internal	t.c	9	3	internal check: Silicon's own check of the postcondition of `int (char *, char *)`
+88	not.wellformed	internal	t.c	9	3	internal check: well-formedness of the contract of `int (char *, char *)`
+88	postcondition.violated	internal	t.c	9	3	internal check: Silicon's own check of the postcondition of `int (char *, char *)`
+89	not.wellformed	internal	t.c	9	3	internal check: well-formedness of the contract of `int (char *, char *)`
+89	postcondition.violated	internal	t.c	9	3	internal check: Silicon's own check of the postcondition of `int (char *, char *)`
+90	not.wellformed	internal	t.c	9	3	internal check: well-formedness of the contract of `int (char *, char *)`
+90	postcondition.violated	internal	t.c	9	3	internal check: Silicon's own check of the postcondition of `int (char *, char *)`
+91	not.wellformed	internal	t.c	9	3	internal check: well-formedness of the contract of `int (char *, char *)`
+91	postcondition.violated	internal	t.c	9	3	internal check: Silicon's own check of the postcondition of `int (char *, char *)`
+92	not.wellformed	internal	t.c	15	3	internal check: well-formedness of the contract of `int (char *, char *)`
+92	postcondition.violated	internal	t.c	15	3	internal check: Silicon's own check of the postcondition of `int (char *, char *)`
+93	not.wellformed	internal	t.c	15	3	internal check: well-formedness of the contract of `int (char *, char *)`
+93	postcondition.violated	internal	t.c	15	3	internal check: Silicon's own check of the postcondition of `int (char *, char *)`
+94	not.wellformed	internal	t.c	15	3	internal check: well-formedness of the contract of `int (char *, char *)`
+94	postcondition.violated	internal	t.c	15	3	internal check: Silicon's own check of the postcondition of `int (char *, char *)`
+95	not.wellformed	internal	t.c	15	3	internal check: well-formedness of the contract of `int (char *, char *)`
+95	postcondition.violated	internal	t.c	15	3	internal check: Silicon's own check of the postcondition of `int (char *, char *)`
+96	not.wellformed	internal	t.c	15	3	internal check: well-formedness of the contract of `int (char *, char *)`
+96	postcondition.violated	internal	t.c	15	3	internal check: Silicon's own check of the postcondition of `int (char *, char *)`
+97	not.wellformed	internal	t.c	15	3	internal check: well-formedness of the contract of `int (char *, char *)`
+97	postcondition.violated	internal	t.c	15	3	internal check: Silicon's own check of the postcondition of `int (char *, char *)`
+98	not.wellformed	internal	t.c	15	3	internal check: well-formedness of the contract of `int (char *, char *)`
+98	postcondition.violated	internal	t.c	15	3	internal check: Silicon's own check of the postcondition of `int (char *, char *)`
+99	not.wellformed	internal	t.c	15	3	internal check: well-formedness of the contract of `int (char *, char *)`
+99	postcondition.violated	internal	t.c	15	3	internal check: Silicon's own check of the postcondition of `int (char *, char *)`
+100	not.wellformed	internal	t.c	15	3	internal check: well-formedness of the contract of `int (char *, char *)`
+100	postcondition.violated	internal	t.c	15	3	internal check: Silicon's own check of the postcondition of `int (char *, char *)`
+101	not.wellformed	internal	t.c	25	3	internal check: well-formedness of the contract of `int (char *, char *)`
+101	postcondition.violated	internal	t.c	25	3	internal check: Silicon's own check of the postcondition of `int (char *, char *)`
+106	not.wellformed	internal	t.c	3	3	internal check: well-formedness of the contract of `int (char *, char *)`
+107	not.wellformed	internal	t.c	3	3	internal check: well-formedness of the contract of `int (char *, char *)`
+108	not.wellformed	internal	t.c	3	3	internal check: well-formedness of the contract of `int (char *, char *)`
+109	not.wellformed	internal	t.c	3	3	internal check: well-formedness of the contract of `int (char *, char *)`
+110	not.wellformed	internal	t.c	3	3	internal check: well-formedness of the contract of `int (char *, char *)`
+111	not.wellformed	internal	t.c	3	3	internal check: well-formedness of the contract of `int (char *, char *)`
+112	not.wellformed	internal	t.c	28	3	internal check: well-formedness of the contract of `int (char *, char *)`
+113	not.wellformed	internal	t.c	28	3	internal check: well-formedness of the contract of `int (char *, char *)`
+114	not.wellformed	internal	t.c	28	3	internal check: well-formedness of the contract of `int (char *, char *)`
+115	not.wellformed	internal	t.c	28	3	internal check: well-formedness of the contract of `int (char *, char *)`
+116	not.wellformed	internal	t.c	28	3	internal check: well-formedness of the contract of `int (char *, char *)`
+117	not.wellformed	internal	t.c	28	3	internal check: well-formedness of the contract of `int (char *, char *)`
+118	not.wellformed	internal	t.c	28	3	internal check: well-formedness of the contract of `int (char *, char *)`
+119	not.wellformed	internal	t.c	28	3	internal check: well-formedness of the contract of `int (char *, char *)`
+120	not.wellformed	internal	t.c	28	3	internal check: well-formedness of the contract of `int (char *, char *)`
+121	not.wellformed	internal	t.c	28	3	internal check: well-formedness of the contract of `int (char *, char *)`
+122	not.wellformed	internal	t.c	28	3	internal check: well-formedness of the contract of `int (char *, char *)`
+123	not.wellformed	internal	t.c	34	3	internal check: well-formedness of the contract of `int (char *, char *)`
+124	not.wellformed	internal	t.c	34	3	internal check: well-formedness of the contract of `int (char *, char *)`
+125	not.wellformed	internal	t.c	34	3	internal check: well-formedness of the contract of `int (char *, char *)`
+126	not.wellformed	internal	t.c	34	3	internal check: well-formedness of the contract of `int (char *, char *)`
+127	not.wellformed	internal	t.c	34	3	internal check: well-formedness of the contract of `int (char *, char *)`
+128	not.wellformed	internal	t.c	34	3	internal check: well-formedness of the contract of `int (char *, char *)`
+129	not.wellformed	internal	t.c	34	3	internal check: well-formedness of the contract of `int (char *, char *)`
+130	not.wellformed	internal	t.c	34	3	internal check: well-formedness of the contract of `int (char *, char *)`
+131	not.wellformed	internal	t.c	34	3	internal check: well-formedness of the contract of `int (char *, char *)`
+132	not.wellformed	internal	t.c	34	3	internal check: well-formedness of the contract of `int (char *, char *)`
+133	not.wellformed	internal	t.c	34	3	internal check: well-formedness of the contract of `int (char *, char *)`
+134	not.wellformed	internal	t.c	3	3	internal check: well-formedness of the contract of `int (char *, char *)`
+135	not.wellformed	internal	t.c	3	3	internal check: well-formedness of the contract of `int (char *, char *)`
+135	postcondition.violated	internal	t.c	3	3	internal check: Silicon's own check of the postcondition of `int (char *, char *)`
+136	not.wellformed	internal	t.c	31	3	internal check: well-formedness of the contract of `int (char *, char *)`
+136	postcondition.violated	internal	t.c	31	3	internal check: Silicon's own check of the postcondition of `int (char *, char *)`
+137	not.wellformed	internal	t.c	31	3	internal check: well-formedness of the contract of `int (char *, char *)`
+137	postcondition.violated	internal	t.c	31	3	internal check: Silicon's own check of the postcondition of `int (char *, char *)`
+138	not.wellformed	internal	t.c	31	3	internal check: well-formedness of the contract of `int (char *, char *)`
+138	postcondition.violated	internal	t.c	31	3	internal check: Silicon's own check of the postcondition of `int (char *, char *)`
+139	not.wellformed	internal	t.c	31	3	internal check: well-formedness of the contract of `int (char *, char *)`
+139	postcondition.violated	internal	t.c	31	3	internal check: Silicon's own check of the postcondition of `int (char *, char *)`
+140	not.wellformed	internal	t.c	31	3	internal check: well-formedness of the contract of `int (char *, char *)`
+140	postcondition.violated	internal	t.c	31	3	internal check: Silicon's own check of the postcondition of `int (char *, char *)`
+141	not.wellformed	internal	t.c	31	3	internal check: well-formedness of the contract of `int (char *, char *)`
+141	postcondition.violated	internal	t.c	31	3	internal check: Silicon's own check of the postcondition of `int (char *, char *)`
+142	not.wellformed	internal	t.c	31	3	internal check: well-formedness of the contract of `int (char *, char *)`
+142	postcondition.violated	internal	t.c	31	3	internal check: Silicon's own check of the postcondition of `int (char *, char *)`
+143	not.wellformed	internal	t.c	31	3	internal check: well-formedness of the contract of `int (char *, char *)`
+143	postcondition.violated	internal	t.c	31	3	internal check: Silicon's own check of the postcondition of `int (char *, char *)`
+144	not.wellformed	internal	t.c	31	3	internal check: well-formedness of the contract of `int (char *, char *)`
+144	postcondition.violated	internal	t.c	31	3	internal check: Silicon's own check of the postcondition of `int (char *, char *)`
+145	not.wellformed	internal	t.c	37	3	internal check: well-formedness of the contract of `int (char *, char *)`
+145	postcondition.violated	internal	t.c	37	3	internal check: Silicon's own check of the postcondition of `int (char *, char *)`
+146	not.wellformed	internal	t.c	37	3	internal check: well-formedness of the contract of `int (char *, char *)`
+146	postcondition.violated	internal	t.c	37	3	internal check: Silicon's own check of the postcondition of `int (char *, char *)`
+147	not.wellformed	internal	t.c	37	3	internal check: well-formedness of the contract of `int (char *, char *)`
+147	postcondition.violated	internal	t.c	37	3	internal check: Silicon's own check of the postcondition of `int (char *, char *)`
+148	not.wellformed	internal	t.c	37	3	internal check: well-formedness of the contract of `int (char *, char *)`
+148	postcondition.violated	internal	t.c	37	3	internal check: Silicon's own check of the postcondition of `int (char *, char *)`
+149	not.wellformed	internal	t.c	37	3	internal check: well-formedness of the contract of `int (char *, char *)`
+149	postcondition.violated	internal	t.c	37	3	internal check: Silicon's own check of the postcondition of `int (char *, char *)`
+150	not.wellformed	internal	t.c	37	3	internal check: well-formedness of the contract of `int (char *, char *)`
+150	postcondition.violated	internal	t.c	37	3	internal check: Silicon's own check of the postcondition of `int (char *, char *)`
+151	not.wellformed	internal	t.c	37	3	internal check: well-formedness of the contract of `int (char *, char *)`
+151	postcondition.violated	internal	t.c	37	3	internal check: Silicon's own check of the postcondition of `int (char *, char *)`
+152	not.wellformed	internal	t.c	37	3	internal check: well-formedness of the contract of `int (char *, char *)`
+152	postcondition.violated	internal	t.c	37	3	internal check: Silicon's own check of the postcondition of `int (char *, char *)`
+153	not.wellformed	internal	t.c	37	3	internal check: well-formedness of the contract of `int (char *, char *)`
+153	postcondition.violated	internal	t.c	37	3	internal check: Silicon's own check of the postcondition of `int (char *, char *)`
+154	not.wellformed	internal	t.c	47	3	internal check: well-formedness of the contract of `int (char *, char *)`
+154	postcondition.violated	internal	t.c	47	3	internal check: Silicon's own check of the postcondition of `int (char *, char *)`
+178	assert.failed	internal	t.c	3	3	passes the argument as a string, but it points outside the string `a0` this function was given (past its terminator or before its start)
+180	assert.failed	internal	t.c	3	3	internal check: the length passed for `a0` of `int (char *, char *)` is in range
+183	assert.failed	internal	t.c	3	3	passes the argument as a string, but it points outside the string `a1` this function was given (past its terminator or before its start)
+185	assert.failed	internal	t.c	3	3	internal check: the length passed for `a1` of `int (char *, char *)` is in range
+187	assert.failed	internal	t.c	3	3	calls `int (char *, char *)`, which needs to read the range the pointer points to, without the permission to read it
+188	assert.failed	internal	t.c	3	3	calls `int (char *, char *)`, which needs to read the range the pointer points to, without the permission to read it
+189	assert.failed	internal	t.c	3	3	calls `int (char *, char *)`, which needs to read the range the pointer points to, without the permission to read it
+190	assert.failed	internal	t.c	3	3	calls `int (char *, char *)`, which needs to read the range the pointer points to, without the permission to read it
+191	assert.failed	internal	t.c	3	3	calls `int (char *, char *)`, which needs to read the range the pointer points to, without the permission to read it
+192	assert.failed	internal	t.c	3	3	calls `int (char *, char *)`, which needs to read the range the pointer points to, without the permission to read it
+199	assert.failed	internal	t.c	3	3	calls `int (char *, char *)`, which needs to read the range the pointer points to, without the permission to read it
+200	assert.failed	internal	t.c	3	3	calls `int (char *, char *)`, which needs to read the range the pointer points to, without the permission to read it
+201	assert.failed	internal	t.c	3	3	calls `int (char *, char *)`, which needs to read the range the pointer points to, without the permission to read it
+202	assert.failed	internal	t.c	3	3	calls `int (char *, char *)`, which needs to read the range the pointer points to, without the permission to read it
+203	assert.failed[insufficient.permission]	internal	t.c	3	3	calls `int (char *, char *)`, which needs to read the range the pointer points to, without the permission to read it
+204	assert.failed[insufficient.permission]	internal	t.c	3	3	calls `int (char *, char *)`, which needs to read the range the pointer points to, without the permission to read it
+205	assert.failed	internal	t.c	3	3	passes a pointer to `int (char *, char *)`, whose parameter `a0` needs every element of the range it points to to have a value; it may not have one here
+206	assert.failed	internal	t.c	3	3	calls `int (char *, char *)`, which needs to read the range the pointer points to, without the permission to read it
+207	assert.failed[insufficient.permission]	internal	t.c	3	3	calls `int (char *, char *)`, which needs to read the range the pointer points to, without the permission to read it
+208	assert.failed[insufficient.permission]	internal	t.c	3	3	calls `int (char *, char *)`, which needs to read the range the pointer points to, without the permission to read it
+209	assert.failed	internal	t.c	3	3	passes a pointer to `int (char *, char *)`, whose parameter `a1` needs every element of the range it points to to have a value; it may not have one here
+210	assert.failed	internal	t.c	3	3	calls `int (char *, char *)`, which needs to read the range the pointer points to, without the permission to read it
+211	assert.failed	internal	t.c	3	3	calls `int (char *, char *)`, which needs to read the range the pointer points to, without the permission to read it
+212	assert.failed	internal	t.c	3	3	calls `int (char *, char *)`, which needs to read the range the pointer points to, without the permission to read it
+213	assert.failed	internal	t.c	3	3	passes the argument as a string, but the element at the end of its length may no longer be 0	t.c:5:this is the requirement of `int (char *, char *)`
+214	assert.failed	internal	t.c	3	3	passes the argument as a string, but an element before its terminator may have been set to 0	t.c:5:this is the requirement of `int (char *, char *)`
+215	assert.failed	internal	t.c	3	3	passes the argument as a string, but the element at the end of its length may no longer be 0	t.c:11:this is the requirement of `int (char *, char *)`
+216	assert.failed	internal	t.c	3	3	passes the argument as a string, but an element before its terminator may have been set to 0	t.c:11:this is the requirement of `int (char *, char *)`
+217	call.precondition	internal	t.c	3	3	internal check: Silicon's own check of the precondition of `int (char *, char *)`
+219	assert.failed[insufficient.permission]	internal	t.c	3	3	returns without the permission to read the range it borrowed	t.c:31:this is the postcondition
+220	assert.failed[insufficient.permission]	internal	t.c	3	3	returns without the permission to read the range it borrowed	t.c:31:this is the postcondition
+221	assert.failed	internal	t.c	3	3	returns without the permission to read the range it borrowed	t.c:31:this is the postcondition
+222	assert.failed	internal	t.c	3	3	returns without the permission to read the range it borrowed	t.c:31:this is the postcondition
+223	assert.failed	internal	t.c	3	3	returns without the permission to read the range it borrowed	t.c:31:this is the postcondition
+224	assert.failed	internal	t.c	3	3	returns without the permission to read the range it borrowed	t.c:31:this is the postcondition
+225	assert.failed[insufficient.permission]	internal	t.c	3	3	returns without the permission to read the range it borrowed	t.c:37:this is the postcondition
+226	assert.failed[insufficient.permission]	internal	t.c	3	3	returns without the permission to read the range it borrowed	t.c:37:this is the postcondition
+227	assert.failed	internal	t.c	3	3	returns without the permission to read the range it borrowed	t.c:37:this is the postcondition
+228	assert.failed	internal	t.c	3	3	returns without the permission to read the range it borrowed	t.c:37:this is the postcondition
+229	assert.failed	internal	t.c	3	3	returns without the permission to read the range it borrowed	t.c:37:this is the postcondition
+230	assert.failed	internal	t.c	3	3	returns without the permission to read the range it borrowed	t.c:37:this is the postcondition
+231	assert.failed	internal	t.c	3	3	the postcondition of `int (char *, char *)` may not hold	t.c:47:this is the postcondition
+233	assert.failed	internal	t.c	3	3	control may reach the end of `int (char *, char *)` without returning a value
+239	not.wellformed	internal	t.c	53	3	internal check: well-formedness of the contract of `bufs`
+240	not.wellformed	internal	t.c	48	3	internal check: well-formedness of the contract of `bufs`
+240	postcondition.violated	internal	t.c	48	3	internal check: Silicon's own check of the postcondition of `bufs`
+262	call.precondition	internal	t.c	54	3	internal check: Silicon's own check of the allocation of `a`
+263	call.precondition	internal	t.c	55	3	internal check: Silicon's own check of the allocation of `b`
+264	assert.failed	out-of-bounds	t.c	62	3	writes `a[0]`, whose index may be outside `a`
+266	assert.failed	permission	t.c	62	3	writes `a[0]` without owning it: a callee may have kept its object
+269	assert.failed	out-of-bounds	t.c	67	3	writes `a[1]`, whose index may be outside `a`
+271	assert.failed	permission	t.c	67	3	writes `a[1]` without owning it: a callee may have kept its object
+274	assert.failed	out-of-bounds	t.c	72	3	writes `a[2]`, whose index may be outside `a`
+276	assert.failed	permission	t.c	72	3	writes `a[2]` without owning it: a callee may have kept its object
+279	assert.failed	out-of-bounds	t.c	78	3	writes `b[0]`, whose index may be outside `b`
+281	assert.failed	permission	t.c	78	3	writes `b[0]` without owning it: a callee may have kept its object
+284	assert.failed	out-of-bounds	t.c	83	3	writes `b[1]`, whose index may be outside `b`
+286	assert.failed	permission	t.c	83	3	writes `b[1]` without owning it: a callee may have kept its object
+289	assert.failed	out-of-bounds	t.c	86	3	forms `&a[0]` beyond one past the end of `a`
+290	assert.failed	out-of-bounds	t.c	89	3	forms `&b[0]` beyond one past the end of `b`
+292	assert.failed[insufficient.permission]	permission	t.c	91	3	searches `&a[0]` for the terminator of the string passed to `int (char *, char *)` without holding every element up to the end of its buffer: a callee may have kept them
+293	application.precondition	out-of-bounds	t.c	91	3	the buffer passed as a string is not shown to hold a terminator
+294	assert.failed	internal	t.c	91	3	internal check: the length passed for `a0` of `int (char *, char *)` is in range
+297	assert.failed[insufficient.permission]	permission	t.c	91	3	searches `&b[0]` for the terminator of the string passed to `int (char *, char *)` without holding every element up to the end of its buffer: a callee may have kept them
+298	application.precondition	out-of-bounds	t.c	91	3	the buffer passed as a string is not shown to hold a terminator
+299	assert.failed	internal	t.c	91	3	internal check: the length passed for `a1` of `int (char *, char *)` is in range
+301	assert.failed	permission	t.c	91	3	calls `int (char *, char *)`, which needs to read the range the pointer points to, without the permission to read it
+302	assert.failed	permission	t.c	91	3	calls `int (char *, char *)`, which needs to read the range the pointer points to, without the permission to read it
+303	assert.failed	permission	t.c	91	3	calls `int (char *, char *)`, which needs to read the range the pointer points to, without the permission to read it
+304	assert.failed	permission	t.c	91	3	calls `int (char *, char *)`, which needs to read the range the pointer points to, without the permission to read it
+305	assert.failed	permission	t.c	91	3	calls `int (char *, char *)`, which needs to read the range the pointer points to, without the permission to read it
+306	assert.failed	permission	t.c	91	3	calls `int (char *, char *)`, which needs to read the range the pointer points to, without the permission to read it
+309	assert.failed	permission	t.c	91	3	calls `int (char *, char *)`, which needs to read the range the pointer points to, without the permission to read it
+310	assert.failed	permission	t.c	91	3	calls `int (char *, char *)`, which needs to read the range the pointer points to, without the permission to read it
+311	assert.failed	permission	t.c	91	3	calls `int (char *, char *)`, which needs to read the range the pointer points to, without the permission to read it
+312	assert.failed	permission	t.c	91	3	calls `int (char *, char *)`, which needs to read the range the pointer points to, without the permission to read it
+313	assert.failed[insufficient.permission]	permission	t.c	91	3	calls `int (char *, char *)`, which needs to read the range the pointer points to, without the permission to read it
+314	assert.failed[insufficient.permission]	permission	t.c	91	3	calls `int (char *, char *)`, which needs to read the range the pointer points to, without the permission to read it
+315	assert.failed	uninitialized	t.c	91	3	passes `&a[0]` to `int (char *, char *)`, whose parameter `a0` needs every element of the range it points to to have a value; it may not have one here
+316	assert.failed	permission	t.c	91	3	calls `int (char *, char *)`, which needs to read the range the pointer points to, without the permission to read it
+317	assert.failed[insufficient.permission]	permission	t.c	91	3	calls `int (char *, char *)`, which needs to read the range the pointer points to, without the permission to read it
+318	assert.failed[insufficient.permission]	permission	t.c	91	3	calls `int (char *, char *)`, which needs to read the range the pointer points to, without the permission to read it
+319	assert.failed	uninitialized	t.c	91	3	passes `&b[0]` to `int (char *, char *)`, whose parameter `a1` needs every element of the range it points to to have a value; it may not have one here
+320	assert.failed	permission	t.c	91	3	calls `int (char *, char *)`, which needs to read the range the pointer points to, without the permission to read it
+321	assert.failed	permission	t.c	91	3	calls `int (char *, char *)`, which needs to read the range the pointer points to, without the permission to read it
+322	assert.failed	permission	t.c	91	3	calls `int (char *, char *)`, which needs to read the range the pointer points to, without the permission to read it
+323	assert.failed	precondition	t.c	91	3	passes `&a[0]` as a string, but the element at the end of its length may no longer be 0	t.c:27:this is the requirement of `int (char *, char *)`
+324	assert.failed	precondition	t.c	91	3	passes `&a[0]` as a string, but an element before its terminator may have been set to 0	t.c:27:this is the requirement of `int (char *, char *)`
+325	assert.failed	precondition	t.c	91	3	passes `&b[0]` as a string, but the element at the end of its length may no longer be 0	t.c:33:this is the requirement of `int (char *, char *)`
+326	assert.failed	precondition	t.c	91	3	passes `&b[0]` as a string, but an element before its terminator may have been set to 0	t.c:33:this is the requirement of `int (char *, char *)`
+327	assert.failed	null-dereference	t.c	91	3	calls `fp`, which may be null	t.c:91:a call through a function pointer needs it to be non-null
+328	call.precondition	internal	t.c	91	3	internal check: Silicon's own check of the precondition of `int (char *, char *)`
+331	assert.failed[insufficient.permission]	lifetime	t.c	96	3	the address of an element of `b` may still be in use when its lifetime ends
+332	assert.failed[insufficient.permission]	lifetime	t.c	96	3	the address of an element of `b` may still be in use when its lifetime ends
+333	assert.failed	lifetime	t.c	96	3	the address of `b` may still be in use when its lifetime ends
+337	assert.failed[insufficient.permission]	lifetime	t.c	96	3	the address of an element of `a` may still be in use when its lifetime ends
+338	assert.failed[insufficient.permission]	lifetime	t.c	96	3	the address of an element of `a` may still be in use when its lifetime ends
+339	assert.failed	lifetime	t.c	96	3	the address of `a` may still be in use when its lifetime ends
+344	assert.failed[insufficient.permission]	lifetime	t.c	98	3	the address of an element of `b` may still be in use when its lifetime ends
+345	assert.failed[insufficient.permission]	lifetime	t.c	98	3	the address of an element of `b` may still be in use when its lifetime ends
+346	assert.failed	lifetime	t.c	98	3	the address of `b` may still be in use when its lifetime ends
+350	assert.failed[insufficient.permission]	lifetime	t.c	98	3	the address of an element of `a` may still be in use when its lifetime ends
+351	assert.failed[insufficient.permission]	lifetime	t.c	98	3	the address of an element of `a` may still be in use when its lifetime ends
+352	assert.failed	lifetime	t.c	98	3	the address of `a` may still be in use when its lifetime ends
+356	assert.failed	missing-return	t.c	99	3	control may reach the end of `bufs` without returning a value
+362	not.wellformed	internal	t.c	3	3	internal check: well-formedness of the contract of `int (char *, char *) (well-formedness)`
+363	not.wellformed	internal	t.c	3	3	internal check: well-formedness of the contract of `int (char *, char *) (well-formedness)`
+364	not.wellformed	internal	t.c	3	3	internal check: well-formedness of the contract of `int (char *, char *) (well-formedness)`
+365	not.wellformed	internal	t.c	3	3	internal check: well-formedness of the contract of `int (char *, char *) (well-formedness)`
+366	not.wellformed	internal	t.c	3	3	internal check: well-formedness of the contract of `int (char *, char *) (well-formedness)`
+367	not.wellformed	internal	t.c	3	3	internal check: well-formedness of the contract of `int (char *, char *) (well-formedness)`
+368	not.wellformed	internal	t.c	3	3	internal check: well-formedness of the contract of `int (char *, char *) (well-formedness)`
+371	assert.failed	overflow	t.c	5	3	unsigned `unsigned long` addition may overflow (cerastes does not wrap)
+372	assert.failed	overflow	t.c	11	3	unsigned `unsigned long` addition may overflow (cerastes does not wrap)
+373	assert.failed	overflow	t.c	8	3	unsigned `unsigned long` addition may overflow (cerastes does not wrap)
+374	assert.failed	overflow	t.c	14	3	unsigned `unsigned long` addition may overflow (cerastes does not wrap)
+379	not.wellformed	internal	t.c	48	3	internal check: well-formedness of the contract of `bufs (well-formedness)`

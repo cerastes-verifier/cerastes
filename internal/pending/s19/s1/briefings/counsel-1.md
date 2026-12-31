@@ -1,0 +1,11 @@
+# Counsel, checkpoint before Commit 1 (S19 session 1, Part A: the amounts a call lends)
+
+W = /home/matt/Documents/cerastes/cerastes/.claude/worktrees/s19, S = $W/build/s19/s1. Plan: `$W/.claude/plans/m4-8-c-parity-close-out.md` (§3 "S19", Part A; §7 rules). State log: `$S/orchestrator-state.md`. Your report: `$S/counsel-report-1.md` (hand it back as text too).
+**What the commit holds:** `src/vir/lower.cpp`, `src/viper/selftest.cpp`, `src/viper/selftest_cases119.inc` exactly as in snapshot `a1` (`refs/tmp/s19-s1-a1` = 359f3d1f7a); 31 new tests `tests/memory/call_{lend_*,static_locals_hooked*,ten_pushes*,two_given_results*}` and their twins in `negative/`; `doc/modules/ROOT/pages/memory.adoc` (three passages); record 0086 as amended; `internal/questions.md`; reports under `internal/pending/s19/`. The lint (scripts/) is Commit 1L.
+**Evidence:** `$S/auditor-report-A.md` (Audit A: pass, nothing blocking); `$S/edg-backend-3-report-1.md` (the whole-tree proof); `$S/test-mutator-3-report-1.md`; `$S/il-analyst-C3-report-1.md` and `-2.md`; the capped programs through Silicon: `$S/c4-report-1.txt` (written when the run ends; if it is missing the run is still going: judge the rest and say so).
+**Questions**
+1. Is anything that the plan's Part A asks before its commit missing, or claimed without evidence? (Fails closed or not: say which.)
+2. Audit A's notes 4 to 6 (a cap's variables in `unname_gapped_lends`' `read`; the reset of `lend_state` beside `fn_`; the `internal_error` in `site_key`'s fallback) change no verdict today. Options: (a) commit the audited, proved text and make the three changes in Commit 2, whose proof is still to come (my recommendation); (b) make them now and prove and re-read again (one of the two proofs is used).
+3. Question 2233 (the amount of a function's own result is not capped: exit 3 as on the base): I give it M8 as its home and put it to the owner at the close. Does the plan ask for more?
+4. The page passages: is any number there without a measurement (`git -C $W diff -- doc`; the times are in test-mutator-3's table; "eight a minute or more" for static locals is my extrapolation from T-0 in `$S/test-mutator-report-1.md`, check it)?
+Not to do: no re-audit of the code, no test runs, no verifier runs. At most 45 minutes.

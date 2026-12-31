@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# memrun <cmd...>: run one verifier run in S19 session 1's memory-limited slice (12 GB for all runs of the session together, and for this one, no swap).
+# A whole runner with its workers (run_tests.py, viper_mutate.py): MEM_RUNNER=1 memrun python3 ...: then only the largest process of it is killed.
+# A run past its limit is killed alone (exit 137): report "not measured", do not repeat it at a higher limit.
+# After the tool of the same name of the session before (internal/pending/s15/s6/tools/).
+systemctl --user set-property --runtime cerastes-s19.slice MemoryMax=12G MemorySwapMax=0 >/dev/null 2>&1
+one=${MEM_ONE:-12G}; case "$one" in [1-9]G|1[0-2]G|*M) ;; *) one=12G;; esac
+policy="kill"; [ "${MEM_RUNNER:-}" = 1 ] && policy="continue"
+exec systemd-run --user --scope -q --slice=cerastes-s19.slice -p MemoryMax="$one" -p MemorySwapMax=0 -p OOMPolicy=$policy -- "$@"

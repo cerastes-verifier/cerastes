@@ -1,0 +1,8 @@
+# soundness-auditor, S19 session 2: the last scoped read of the lint of Parts B and C (Opus; time box 25 minutes)
+
+W = /home/matt/Documents/cerastes/cerastes/.claude/worktrees/s19, S = W/build/s19/s2. Read S/briefings/common.md for the shell rules (read-only in the repository; scratch and report under S/audit-ql3/).
+**The diff:** S/audit-ql3/fix.diff (snapshots l2 to l3; read `git -C W show refs/tmp/s19-s2-l3:scripts/lint_viper.py`). The author's report: S/lint-owner-6-report-1.md. The base's build, should you need to say that a program is older: S1 = W/build/s19/s1, `frozen/base`.
+1. **The findings of your predecessor** (S/audit-ql2/report.md, blocking 1 to 3, should-fix 1 to 3): are its edited texts (S/audit-ql2/p) refused, and two neighbours of your own for each blocking one?
+2. **The new rule `lint_bound_arguments`** (record 0086 items 10 (b) and 11; the forms: S/part-c-shapes.md): a call that passes a local bound to a conditional argument. Can a text pass in which the call's rows speak of another value than the one passed: a read before the binding, a second assignment, a change of an operand between the binding and the call, the written-out conditional passed beside the bound local? Which method-locals does the rule leave to other rules, and do those hold them?
+3. Is anything accepted now that l2 or HEAD's lint refused?
+A finding that needs an encoder fault of a kind HEAD's lint did not see either is a note for `internal/notes/s9.md`. `CERASTES_JOBS=1`; at most 1 Silicon run here. Report: S/audit-ql3/report.md, handed back: verdict, blocking for the lint's commit, should-fix, notes, what ran and what not.

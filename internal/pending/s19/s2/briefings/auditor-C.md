@@ -1,0 +1,15 @@
+# soundness-auditor, S19 session 2: Audit C (Opus; time box 45 minutes)
+
+W = /home/matt/Documents/cerastes/cerastes/.claude/worktrees/s19, S = W/build/s19/s2, S1 = W/build/s19/s1. Read S/briefings/common.md for the machine and shell rules (you are read-only in the repository; scratch and report under S/audit-c/).
+Rule text: W/internal/decisions/0086-repairs-at-calls.md item 10 and item 11; the plan §3, Part C.
+**The diff:** the snapshot `refs/tmp/s19-s2-c2` against HEAD (`git -C W diff a460cb493d refs/tmp/s19-s2-c2 -- src`), on Commit 1's code, without Part B (it is merged on top of Part B later; that merge is proved by regeneration). Frozen: S/frozen/c2 (S/audit-c/BUILD). Reports: S/il-analyst-C6-report-1.md, S/il-analyst-C8-report-1.md, S/edg-backend-5-report-2.md; forms: S/part-c-shapes.md; programs: S/tests-c/{e5,e6,memory}. Base builds: S1/frozen/base, S1/frozen/a2.
+
+Questions, in this order:
+1. **E6** (`gw(&v[c ? 1 : 0])`): the call passes the local that the rows bind, and later rows of the call read the local. It is an argument, not an amount: can the callee receive another value than C gives it, or the rows check another place than the callee gets? Look for: a statement between the binding and the call that changes an operand (another call of the same expression, a store in another argument, an increment, a loop's back edge, a call emitted between them); two arguments with a conditional each; the same expression in two calls; a condition that reads memory; an `ensures` that names the parameter after the call; the fallback `unbind_gapped_values`, which no program of the tree reaches: build one that reaches it.
+   **A verdict you must give: is the binding right as built, or must the form be refused by name** ("write a local first": the record's alternative)?
+2. **E5** (`with_wf` at the pass or return of a pointer local that a loop writes, of a copy of one, and of an assignment used as a value: question 2240, S/counsel-report-5.md): only stricter? Is the row's operand the value that is passed? Can the new row's failure hide or replace the error that the user needs (one `lifetime` error at the use)? A right program that verified on a2 and is refused now is a finding.
+3. **E2** (more than 256 cells by value refused in `signature_vtype`): does every by-value position go through it (parameter, result, function type, callback, a contract on a function type, a method in C++, a template instance, a lambda)? One that does not still crashes: fails closed, a note. Is any program refused that the record's text does not name?
+4. The self-test's argument check: nothing but a look.
+5. Regressions against a2 by the differential's list (S/c2/cmp.txt, 86 files): is each of the kind that E5's rule names?
+
+At most 4 verifier jobs on the lane (S/lane.md; Audit names `audc-*`), at most 1 here. **A run that a limit kills is "not measured".** Write S/audit-c/report.md and hand back: the verdict, the blocking list, should-fix, notes, what you ran and what not. For each finding: does it fail closed, and does the base have it?

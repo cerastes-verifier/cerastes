@@ -1,0 +1,275 @@
+30	not.wellformed	internal	call_cond_index_two.c	26	12	internal check: well-formedness of the trusted contract of the allocation of an array of `struct W`
+31	not.wellformed	internal	call_cond_index_two.c	26	12	internal check: well-formedness of the trusted contract of the allocation of an array of `struct W`
+31	postcondition.violated	internal	call_cond_index_two.c	26	12	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct W`
+32	not.wellformed	internal	call_cond_index_two.c	26	12	internal check: well-formedness of the trusted contract of the allocation of an array of `struct W`
+32	postcondition.violated	internal	call_cond_index_two.c	26	12	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct W`
+33	not.wellformed	internal	call_cond_index_two.c	26	12	internal check: well-formedness of the trusted contract of the allocation of an array of `struct W`
+33	postcondition.violated	internal	call_cond_index_two.c	26	12	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct W`
+34	not.wellformed	internal	call_cond_index_two.c	26	12	internal check: well-formedness of the trusted contract of the allocation of an array of `struct W`
+34	postcondition.violated	internal	call_cond_index_two.c	26	12	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct W`
+35	not.wellformed	internal	call_cond_index_two.c	26	12	internal check: well-formedness of the trusted contract of the allocation of an array of `struct W`
+35	postcondition.violated	internal	call_cond_index_two.c	26	12	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct W`
+36	not.wellformed	internal	call_cond_index_two.c	26	12	internal check: well-formedness of the trusted contract of the allocation of an array of `struct W`
+36	postcondition.violated	internal	call_cond_index_two.c	26	12	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct W`
+37	not.wellformed	internal	call_cond_index_two.c	26	12	internal check: well-formedness of the trusted contract of the allocation of an array of `struct W`
+37	postcondition.violated	internal	call_cond_index_two.c	26	12	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct W`
+38	not.wellformed	internal	call_cond_index_two.c	26	12	internal check: well-formedness of the trusted contract of the allocation of an array of `struct W`
+38	postcondition.violated	internal	call_cond_index_two.c	26	12	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct W`
+39	not.wellformed	internal	call_cond_index_two.c	26	12	internal check: well-formedness of the trusted contract of the allocation of an array of `struct W`
+39	postcondition.violated	internal	call_cond_index_two.c	26	12	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct W`
+44	not.wellformed	internal	call_cond_index_two.c	9	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct W`
+44	postcondition.violated	internal	call_cond_index_two.c	9	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct W`
+45	not.wellformed	internal	call_cond_index_two.c	9	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct W`
+45	postcondition.violated	internal	call_cond_index_two.c	9	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct W`
+46	not.wellformed	internal	call_cond_index_two.c	9	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct W`
+46	postcondition.violated	internal	call_cond_index_two.c	9	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct W`
+47	not.wellformed	internal	call_cond_index_two.c	9	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct W`
+47	postcondition.violated	internal	call_cond_index_two.c	9	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct W`
+48	not.wellformed	internal	call_cond_index_two.c	9	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct W`
+48	postcondition.violated	internal	call_cond_index_two.c	9	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct W`
+49	not.wellformed	internal	call_cond_index_two.c	9	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct W`
+49	postcondition.violated	internal	call_cond_index_two.c	9	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct W`
+50	not.wellformed	internal	call_cond_index_two.c	9	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct W`
+50	postcondition.violated	internal	call_cond_index_two.c	9	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct W`
+51	not.wellformed	internal	call_cond_index_two.c	9	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct W`
+51	postcondition.violated	internal	call_cond_index_two.c	9	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct W`
+56	not.wellformed	internal	call_cond_index_two.c	26	12	internal check: well-formedness of the trusted contract of the initialization of an array of `struct W`
+57	not.wellformed	internal	call_cond_index_two.c	26	12	internal check: well-formedness of the trusted contract of the initialization of an array of `struct W`
+58	not.wellformed	internal	call_cond_index_two.c	26	12	internal check: well-formedness of the trusted contract of the initialization of an array of `struct W`
+59	not.wellformed	internal	call_cond_index_two.c	26	12	internal check: well-formedness of the trusted contract of the initialization of an array of `struct W`
+60	not.wellformed	internal	call_cond_index_two.c	26	12	internal check: well-formedness of the trusted contract of the initialization of an array of `struct W`
+61	not.wellformed	internal	call_cond_index_two.c	26	12	internal check: well-formedness of the trusted contract of the initialization of an array of `struct W`
+61	postcondition.violated	internal	call_cond_index_two.c	26	12	internal check: Silicon's own check of the trusted contract of the initialization of an array of `struct W`
+62	not.wellformed	internal	call_cond_index_two.c	26	12	internal check: well-formedness of the trusted contract of the initialization of an array of `struct W`
+62	postcondition.violated	internal	call_cond_index_two.c	26	12	internal check: Silicon's own check of the trusted contract of the initialization of an array of `struct W`
+63	not.wellformed	internal	call_cond_index_two.c	26	12	internal check: well-formedness of the trusted contract of the initialization of an array of `struct W`
+63	postcondition.violated	internal	call_cond_index_two.c	26	12	internal check: Silicon's own check of the trusted contract of the initialization of an array of `struct W`
+64	not.wellformed	internal	call_cond_index_two.c	26	12	internal check: well-formedness of the trusted contract of the initialization of an array of `struct W`
+64	postcondition.violated	internal	call_cond_index_two.c	26	12	internal check: Silicon's own check of the trusted contract of the initialization of an array of `struct W`
+65	not.wellformed	internal	call_cond_index_two.c	26	12	internal check: well-formedness of the trusted contract of the initialization of an array of `struct W`
+65	postcondition.violated	internal	call_cond_index_two.c	26	12	internal check: Silicon's own check of the trusted contract of the initialization of an array of `struct W`
+66	not.wellformed	internal	call_cond_index_two.c	26	12	internal check: well-formedness of the trusted contract of the initialization of an array of `struct W`
+66	postcondition.violated	internal	call_cond_index_two.c	26	12	internal check: Silicon's own check of the trusted contract of the initialization of an array of `struct W`
+67	not.wellformed	internal	call_cond_index_two.c	26	12	internal check: well-formedness of the trusted contract of the initialization of an array of `struct W`
+67	postcondition.violated	internal	call_cond_index_two.c	26	12	internal check: Silicon's own check of the trusted contract of the initialization of an array of `struct W`
+68	not.wellformed	internal	call_cond_index_two.c	26	12	internal check: well-formedness of the trusted contract of the initialization of an array of `struct W`
+68	postcondition.violated	internal	call_cond_index_two.c	26	12	internal check: Silicon's own check of the trusted contract of the initialization of an array of `struct W`
+73	not.wellformed	internal	call_cond_index_two.c	16	13	internal check: well-formedness of the contract of `gw2`
+74	not.wellformed	internal	call_cond_index_two.c	16	13	internal check: well-formedness of the contract of `gw2`
+75	not.wellformed	internal	call_cond_index_two.c	16	13	internal check: well-formedness of the contract of `gw2`
+76	not.wellformed	internal	call_cond_index_two.c	16	13	internal check: well-formedness of the contract of `gw2`
+77	not.wellformed	internal	call_cond_index_two.c	17	5	internal check: well-formedness of the contract of `gw2`
+78	not.wellformed	internal	call_cond_index_two.c	17	5	internal check: well-formedness of the contract of `gw2`
+79	not.wellformed	internal	call_cond_index_two.c	17	5	internal check: well-formedness of the contract of `gw2`
+80	not.wellformed	internal	call_cond_index_two.c	17	5	internal check: well-formedness of the contract of `gw2`
+81	not.wellformed	internal	call_cond_index_two.c	17	5	internal check: well-formedness of the contract of `gw2`
+82	not.wellformed	internal	call_cond_index_two.c	17	5	internal check: well-formedness of the contract of `gw2`
+83	not.wellformed	internal	call_cond_index_two.c	17	5	internal check: well-formedness of the contract of `gw2`
+84	not.wellformed	internal	call_cond_index_two.c	17	5	internal check: well-formedness of the contract of `gw2`
+85	not.wellformed	internal	call_cond_index_two.c	17	5	internal check: well-formedness of the contract of `gw2`
+86	not.wellformed	internal	call_cond_index_two.c	17	5	internal check: well-formedness of the contract of `gw2`
+87	not.wellformed	internal	call_cond_index_two.c	17	5	internal check: well-formedness of the contract of `gw2`
+88	not.wellformed	internal	call_cond_index_two.c	17	5	internal check: well-formedness of the contract of `gw2`
+89	not.wellformed	internal	call_cond_index_two.c	17	5	internal check: well-formedness of the contract of `gw2`
+90	not.wellformed	internal	call_cond_index_two.c	17	5	internal check: well-formedness of the contract of `gw2`
+91	not.wellformed	internal	call_cond_index_two.c	17	5	internal check: well-formedness of the contract of `gw2`
+92	not.wellformed	internal	call_cond_index_two.c	17	5	internal check: well-formedness of the contract of `gw2`
+93	not.wellformed	internal	call_cond_index_two.c	17	5	internal check: well-formedness of the contract of `gw2`
+94	not.wellformed	internal	call_cond_index_two.c	17	5	internal check: well-formedness of the contract of `gw2`
+95	not.wellformed	internal	call_cond_index_two.c	17	5	internal check: well-formedness of the contract of `gw2`
+96	not.wellformed	internal	call_cond_index_two.c	17	5	internal check: well-formedness of the contract of `gw2`
+97	not.wellformed	internal	call_cond_index_two.c	17	5	internal check: well-formedness of the contract of `gw2`
+98	not.wellformed	internal	call_cond_index_two.c	17	5	internal check: well-formedness of the contract of `gw2`
+99	not.wellformed	internal	call_cond_index_two.c	17	5	internal check: well-formedness of the contract of `gw2`
+100	not.wellformed	internal	call_cond_index_two.c	17	5	internal check: well-formedness of the contract of `gw2`
+101	not.wellformed	internal	call_cond_index_two.c	17	5	internal check: well-formedness of the contract of `gw2`
+102	not.wellformed	internal	call_cond_index_two.c	17	5	internal check: well-formedness of the contract of `gw2`
+103	not.wellformed	internal	call_cond_index_two.c	17	5	internal check: well-formedness of the contract of `gw2`
+104	not.wellformed	internal	call_cond_index_two.c	17	5	internal check: well-formedness of the contract of `gw2`
+105	not.wellformed	internal	call_cond_index_two.c	17	5	internal check: well-formedness of the contract of `gw2`
+106	not.wellformed	internal	call_cond_index_two.c	17	5	internal check: well-formedness of the contract of `gw2`
+107	not.wellformed	internal	call_cond_index_two.c	17	5	internal check: well-formedness of the contract of `gw2`
+108	not.wellformed	internal	call_cond_index_two.c	17	5	internal check: well-formedness of the contract of `gw2`
+109	not.wellformed	internal	call_cond_index_two.c	17	5	internal check: well-formedness of the contract of `gw2`
+110	not.wellformed	internal	call_cond_index_two.c	17	5	internal check: well-formedness of the contract of `gw2`
+111	not.wellformed	internal	call_cond_index_two.c	17	5	internal check: well-formedness of the contract of `gw2`
+112	not.wellformed	internal	call_cond_index_two.c	17	5	internal check: well-formedness of the contract of `gw2`
+113	not.wellformed	internal	call_cond_index_two.c	17	5	internal check: well-formedness of the contract of `gw2`
+114	not.wellformed	internal	call_cond_index_two.c	17	5	internal check: well-formedness of the contract of `gw2`
+115	not.wellformed	internal	call_cond_index_two.c	18	5	internal check: well-formedness of the contract of `gw2`
+115	postcondition.violated	internal	call_cond_index_two.c	18	5	internal check: Silicon's own check of the postcondition of `gw2`
+116	not.wellformed	internal	call_cond_index_two.c	18	5	internal check: well-formedness of the contract of `gw2`
+116	postcondition.violated	internal	call_cond_index_two.c	18	5	internal check: Silicon's own check of the postcondition of `gw2`
+117	not.wellformed	internal	call_cond_index_two.c	18	5	internal check: well-formedness of the contract of `gw2`
+117	postcondition.violated	internal	call_cond_index_two.c	18	5	internal check: Silicon's own check of the postcondition of `gw2`
+118	not.wellformed	internal	call_cond_index_two.c	18	5	internal check: well-formedness of the contract of `gw2`
+118	postcondition.violated	internal	call_cond_index_two.c	18	5	internal check: Silicon's own check of the postcondition of `gw2`
+119	not.wellformed	internal	call_cond_index_two.c	18	5	internal check: well-formedness of the contract of `gw2`
+119	postcondition.violated	internal	call_cond_index_two.c	18	5	internal check: Silicon's own check of the postcondition of `gw2`
+120	not.wellformed	internal	call_cond_index_two.c	18	5	internal check: well-formedness of the contract of `gw2`
+120	postcondition.violated	internal	call_cond_index_two.c	18	5	internal check: Silicon's own check of the postcondition of `gw2`
+121	not.wellformed	internal	call_cond_index_two.c	18	5	internal check: well-formedness of the contract of `gw2`
+121	postcondition.violated	internal	call_cond_index_two.c	18	5	internal check: Silicon's own check of the postcondition of `gw2`
+122	not.wellformed	internal	call_cond_index_two.c	18	5	internal check: well-formedness of the contract of `gw2`
+122	postcondition.violated	internal	call_cond_index_two.c	18	5	internal check: Silicon's own check of the postcondition of `gw2`
+123	not.wellformed	internal	call_cond_index_two.c	18	5	internal check: well-formedness of the contract of `gw2`
+123	postcondition.violated	internal	call_cond_index_two.c	18	5	internal check: Silicon's own check of the postcondition of `gw2`
+124	not.wellformed	internal	call_cond_index_two.c	18	5	internal check: well-formedness of the contract of `gw2`
+124	postcondition.violated	internal	call_cond_index_two.c	18	5	internal check: Silicon's own check of the postcondition of `gw2`
+125	not.wellformed	internal	call_cond_index_two.c	18	5	internal check: well-formedness of the contract of `gw2`
+125	postcondition.violated	internal	call_cond_index_two.c	18	5	internal check: Silicon's own check of the postcondition of `gw2`
+126	not.wellformed	internal	call_cond_index_two.c	18	5	internal check: well-formedness of the contract of `gw2`
+126	postcondition.violated	internal	call_cond_index_two.c	18	5	internal check: Silicon's own check of the postcondition of `gw2`
+127	not.wellformed	internal	call_cond_index_two.c	18	5	internal check: well-formedness of the contract of `gw2`
+127	postcondition.violated	internal	call_cond_index_two.c	18	5	internal check: Silicon's own check of the postcondition of `gw2`
+128	not.wellformed	internal	call_cond_index_two.c	18	5	internal check: well-formedness of the contract of `gw2`
+128	postcondition.violated	internal	call_cond_index_two.c	18	5	internal check: Silicon's own check of the postcondition of `gw2`
+129	not.wellformed	internal	call_cond_index_two.c	18	5	internal check: well-formedness of the contract of `gw2`
+129	postcondition.violated	internal	call_cond_index_two.c	18	5	internal check: Silicon's own check of the postcondition of `gw2`
+130	not.wellformed	internal	call_cond_index_two.c	18	5	internal check: well-formedness of the contract of `gw2`
+130	postcondition.violated	internal	call_cond_index_two.c	18	5	internal check: Silicon's own check of the postcondition of `gw2`
+131	not.wellformed	internal	call_cond_index_two.c	18	5	internal check: well-formedness of the contract of `gw2`
+131	postcondition.violated	internal	call_cond_index_two.c	18	5	internal check: Silicon's own check of the postcondition of `gw2`
+132	not.wellformed	internal	call_cond_index_two.c	18	5	internal check: well-formedness of the contract of `gw2`
+132	postcondition.violated	internal	call_cond_index_two.c	18	5	internal check: Silicon's own check of the postcondition of `gw2`
+133	not.wellformed	internal	call_cond_index_two.c	18	5	internal check: well-formedness of the contract of `gw2`
+133	postcondition.violated	internal	call_cond_index_two.c	18	5	internal check: Silicon's own check of the postcondition of `gw2`
+134	not.wellformed	internal	call_cond_index_two.c	18	5	internal check: well-formedness of the contract of `gw2`
+134	postcondition.violated	internal	call_cond_index_two.c	18	5	internal check: Silicon's own check of the postcondition of `gw2`
+135	not.wellformed	internal	call_cond_index_two.c	18	5	internal check: well-formedness of the contract of `gw2`
+135	postcondition.violated	internal	call_cond_index_two.c	18	5	internal check: Silicon's own check of the postcondition of `gw2`
+136	not.wellformed	internal	call_cond_index_two.c	18	5	internal check: well-formedness of the contract of `gw2`
+136	postcondition.violated	internal	call_cond_index_two.c	18	5	internal check: Silicon's own check of the postcondition of `gw2`
+137	not.wellformed	internal	call_cond_index_two.c	18	5	internal check: well-formedness of the contract of `gw2`
+137	postcondition.violated	internal	call_cond_index_two.c	18	5	internal check: Silicon's own check of the postcondition of `gw2`
+138	not.wellformed	internal	call_cond_index_two.c	18	5	internal check: well-formedness of the contract of `gw2`
+138	postcondition.violated	internal	call_cond_index_two.c	18	5	internal check: Silicon's own check of the postcondition of `gw2`
+139	not.wellformed	internal	call_cond_index_two.c	18	5	internal check: well-formedness of the contract of `gw2`
+139	postcondition.violated	internal	call_cond_index_two.c	18	5	internal check: Silicon's own check of the postcondition of `gw2`
+140	not.wellformed	internal	call_cond_index_two.c	18	5	internal check: well-formedness of the contract of `gw2`
+140	postcondition.violated	internal	call_cond_index_two.c	18	5	internal check: Silicon's own check of the postcondition of `gw2`
+141	not.wellformed	internal	call_cond_index_two.c	18	5	internal check: well-formedness of the contract of `gw2`
+141	postcondition.violated	internal	call_cond_index_two.c	18	5	internal check: Silicon's own check of the postcondition of `gw2`
+142	not.wellformed	internal	call_cond_index_two.c	18	5	internal check: well-formedness of the contract of `gw2`
+142	postcondition.violated	internal	call_cond_index_two.c	18	5	internal check: Silicon's own check of the postcondition of `gw2`
+143	not.wellformed	internal	call_cond_index_two.c	18	5	internal check: well-formedness of the contract of `gw2`
+143	postcondition.violated	internal	call_cond_index_two.c	18	5	internal check: Silicon's own check of the postcondition of `gw2`
+144	not.wellformed	internal	call_cond_index_two.c	18	5	internal check: well-formedness of the contract of `gw2`
+144	postcondition.violated	internal	call_cond_index_two.c	18	5	internal check: Silicon's own check of the postcondition of `gw2`
+145	not.wellformed	internal	call_cond_index_two.c	18	5	internal check: well-formedness of the contract of `gw2`
+145	postcondition.violated	internal	call_cond_index_two.c	18	5	internal check: Silicon's own check of the postcondition of `gw2`
+146	not.wellformed	internal	call_cond_index_two.c	18	5	internal check: well-formedness of the contract of `gw2`
+146	postcondition.violated	internal	call_cond_index_two.c	18	5	internal check: Silicon's own check of the postcondition of `gw2`
+147	not.wellformed	internal	call_cond_index_two.c	18	5	internal check: well-formedness of the contract of `gw2`
+147	postcondition.violated	internal	call_cond_index_two.c	18	5	internal check: Silicon's own check of the postcondition of `gw2`
+148	not.wellformed	internal	call_cond_index_two.c	18	5	internal check: well-formedness of the contract of `gw2`
+148	postcondition.violated	internal	call_cond_index_two.c	18	5	internal check: Silicon's own check of the postcondition of `gw2`
+149	not.wellformed	internal	call_cond_index_two.c	18	5	internal check: well-formedness of the contract of `gw2`
+149	postcondition.violated	internal	call_cond_index_two.c	18	5	internal check: Silicon's own check of the postcondition of `gw2`
+150	not.wellformed	internal	call_cond_index_two.c	18	5	internal check: well-formedness of the contract of `gw2`
+150	postcondition.violated	internal	call_cond_index_two.c	18	5	internal check: Silicon's own check of the postcondition of `gw2`
+151	not.wellformed	internal	call_cond_index_two.c	18	5	internal check: well-formedness of the contract of `gw2`
+151	postcondition.violated	internal	call_cond_index_two.c	18	5	internal check: Silicon's own check of the postcondition of `gw2`
+152	not.wellformed	internal	call_cond_index_two.c	18	5	internal check: well-formedness of the contract of `gw2`
+152	postcondition.violated	internal	call_cond_index_two.c	18	5	internal check: Silicon's own check of the postcondition of `gw2`
+153	not.wellformed	internal	call_cond_index_two.c	18	5	internal check: well-formedness of the contract of `gw2`
+153	postcondition.violated	internal	call_cond_index_two.c	18	5	internal check: Silicon's own check of the postcondition of `gw2`
+154	not.wellformed	internal	call_cond_index_two.c	18	5	internal check: well-formedness of the contract of `gw2`
+154	postcondition.violated	internal	call_cond_index_two.c	18	5	internal check: Silicon's own check of the postcondition of `gw2`
+166	assert.failed	internal	call_cond_index_two.c	16	13	internal check: two places the contract of `gw2` owns are different
+167	assert.failed	null-dereference	call_cond_index_two.c	20	8	dereferences `a`, which may be null
+169	assert.failed	permission	call_cond_index_two.c	20	8	writes `a->n` without owning it: the object it points to may have ended, or `a` may be one past the end of its object
+172	assert.failed	null-dereference	call_cond_index_two.c	21	8	dereferences `b`, which may be null
+174	assert.failed	permission	call_cond_index_two.c	21	8	writes `b->n` without owning it: the object it points to may have ended, or `b` may be one past the end of its object
+177	assert.failed	permission	call_cond_index_two.c	22	1	returns `*a` and `*b` as owned places, but they may be the same object	call_cond_index_two.c:18:this is the postcondition
+178	assert.failed	permission	call_cond_index_two.c	22	1	returns `*a` and `*b` as owned places, but they may be the same object	call_cond_index_two.c:18:this is the postcondition
+179	assert.failed	permission	call_cond_index_two.c	22	1	returns `*a` and `*b` as owned places, but they may be the same object	call_cond_index_two.c:18:this is the postcondition
+180	assert.failed	permission	call_cond_index_two.c	22	1	returns `*a` and `*b` as owned places, but they may be the same object	call_cond_index_two.c:18:this is the postcondition
+181	assert.failed	permission	call_cond_index_two.c	22	1	returns without owning `*a`, which its contract promises	call_cond_index_two.c:18:this is the postcondition
+182	assert.failed	internal	call_cond_index_two.c	22	1	internal check: WF of a pointer parameter
+183	assert.failed	internal	call_cond_index_two.c	22	1	internal check: a pointer parameter points into its block
+184	assert.failed	permission	call_cond_index_two.c	22	1	returns without owning `*a`, which its contract promises	call_cond_index_two.c:18:this is the postcondition
+185	assert.failed	permission	call_cond_index_two.c	22	1	returns without owning `*a`, which its contract promises	call_cond_index_two.c:18:this is the postcondition
+186	assert.failed	permission	call_cond_index_two.c	22	1	returns without owning `*a`, which its contract promises	call_cond_index_two.c:18:this is the postcondition
+187	assert.failed	permission	call_cond_index_two.c	22	1	returns without owning `*a`, which its contract promises	call_cond_index_two.c:18:this is the postcondition
+188	assert.failed	permission	call_cond_index_two.c	22	1	returns without owning `*a`, which its contract promises	call_cond_index_two.c:18:this is the postcondition
+189	assert.failed	permission	call_cond_index_two.c	22	1	returns without owning `*b`, which its contract promises	call_cond_index_two.c:18:this is the postcondition
+190	assert.failed	internal	call_cond_index_two.c	22	1	internal check: WF of a pointer parameter
+191	assert.failed	internal	call_cond_index_two.c	22	1	internal check: a pointer parameter points into its block
+192	assert.failed	permission	call_cond_index_two.c	22	1	returns without owning `*b`, which its contract promises	call_cond_index_two.c:18:this is the postcondition
+193	assert.failed	permission	call_cond_index_two.c	22	1	returns without owning `*b`, which its contract promises	call_cond_index_two.c:18:this is the postcondition
+194	assert.failed	permission	call_cond_index_two.c	22	1	returns without owning `*b`, which its contract promises	call_cond_index_two.c:18:this is the postcondition
+195	assert.failed	permission	call_cond_index_two.c	22	1	returns without owning `*b`, which its contract promises	call_cond_index_two.c:18:this is the postcondition
+196	assert.failed	permission	call_cond_index_two.c	22	1	returns without owning `*b`, which its contract promises	call_cond_index_two.c:18:this is the postcondition
+198	assert.failed[insufficient.permission]	permission	call_cond_index_two.c	22	1	returns without owning `a->m`, which its contract promises	call_cond_index_two.c:18:this is the postcondition
+199	assert.failed[insufficient.permission]	permission	call_cond_index_two.c	22	1	returns without owning `a->m`, which its contract promises	call_cond_index_two.c:18:this is the postcondition
+200	assert.failed	permission	call_cond_index_two.c	22	1	returns without owning `a->m`, which its contract promises	call_cond_index_two.c:18:this is the postcondition
+201	assert.failed	permission	call_cond_index_two.c	22	1	returns without owning `a->m`, which its contract promises	call_cond_index_two.c:18:this is the postcondition
+203	assert.failed[insufficient.permission]	permission	call_cond_index_two.c	22	1	returns without owning `b->m`, which its contract promises	call_cond_index_two.c:18:this is the postcondition
+204	assert.failed[insufficient.permission]	permission	call_cond_index_two.c	22	1	returns without owning `b->m`, which its contract promises	call_cond_index_two.c:18:this is the postcondition
+205	assert.failed	permission	call_cond_index_two.c	22	1	returns without owning `b->m`, which its contract promises	call_cond_index_two.c:18:this is the postcondition
+206	assert.failed	permission	call_cond_index_two.c	22	1	returns without owning `b->m`, which its contract promises	call_cond_index_two.c:18:this is the postcondition
+207	assert.failed	postcondition	call_cond_index_two.c	22	1	the postcondition of `gw2` may not hold	call_cond_index_two.c:18:this is the postcondition
+213	not.wellformed	internal	call_cond_index_two.c	24	6	internal check: well-formedness of the contract of `pass`
+225	call.precondition	internal	call_cond_index_two.c	26	12	internal check: Silicon's own check of the allocation of `v`
+226	call.precondition	internal	call_cond_index_two.c	26	12	internal check: Silicon's own check of the initialization of `v`
+227	assert.failed	out-of-bounds	call_cond_index_two.c	27	9	forms `&` beyond one past the end of `v`
+228	assert.failed	out-of-bounds	call_cond_index_two.c	27	24	forms `&` beyond one past the end of `v`
+230	assert.failed	permission	call_cond_index_two.c	27	6	passes a pointer, which may point outside the structures this function holds
+232	assert.failed	permission	call_cond_index_two.c	27	6	passes a pointer, which may point outside the structures this function holds
+235	assert.failed	permission	call_cond_index_two.c	27	6	calls `gw2`, which needs to own the object the pointer points to, without owning it
+236	assert.failed	permission	call_cond_index_two.c	27	6	calls `gw2`, which needs to own the object the pointer points to, without owning it
+237	assert.failed	permission	call_cond_index_two.c	27	6	calls `gw2`, which needs to own the object the pointer points to, without owning it
+238	assert.failed	permission	call_cond_index_two.c	27	6	calls `gw2`, which needs to own the object the pointer points to, without owning it
+239	assert.failed	permission	call_cond_index_two.c	27	6	calls `gw2`, which needs to own the object the pointer points to, without owning it
+240	assert.failed	uninitialized	call_cond_index_two.c	27	6	passes a pointer to `gw2`, whose parameter `a` needs the object it points to to have a value; it may not have one here
+241	assert.failed	permission	call_cond_index_two.c	27	6	calls `gw2`, which needs to own the object the pointer points to, without owning it
+242	assert.failed	permission	call_cond_index_two.c	27	6	calls `gw2`, which needs to own the object the pointer points to, without owning it
+243	assert.failed	permission	call_cond_index_two.c	27	6	calls `gw2`, which needs to own the object the pointer points to, without owning it
+244	assert.failed	permission	call_cond_index_two.c	27	6	calls `gw2`, which needs to own the object the pointer points to, without owning it
+245	assert.failed	permission	call_cond_index_two.c	27	6	calls `gw2`, which needs to own the object the pointer points to, without owning it
+246	assert.failed	permission	call_cond_index_two.c	27	6	calls `gw2`, which needs to own the object the pointer points to, without owning it
+247	assert.failed	permission	call_cond_index_two.c	27	6	calls `gw2`, which needs to own the object the pointer points to, without owning it
+248	assert.failed	uninitialized	call_cond_index_two.c	27	6	passes a pointer to `gw2`, whose parameter `b` needs the object it points to to have a value; it may not have one here
+249	assert.failed	permission	call_cond_index_two.c	27	6	calls `gw2`, which needs to own the object the pointer points to, without owning it
+250	assert.failed	permission	call_cond_index_two.c	27	6	calls `gw2`, which needs to own the object the pointer points to, without owning it
+251	assert.failed	permission	call_cond_index_two.c	27	6	passes the object the pointer points to to `gw2` twice, but one of the two places is to be owned and they may be the same object
+252	assert.failed	permission	call_cond_index_two.c	27	6	passes an object and a range to `gw2`, which may be one object, once to own it
+253	assert.failed	permission	call_cond_index_two.c	27	6	passes an object and a range to `gw2`, which may be one object, once to own it
+254	assert.failed	permission	call_cond_index_two.c	27	6	passes a range and a range to `gw2`, which may be one object, once to own it
+258	assert.failed	permission	call_cond_index_two.c	27	6	calls `gw2`, which needs to own the object the pointer points to, without owning it
+259	assert.failed	permission	call_cond_index_two.c	27	6	calls `gw2`, which needs to own the object the pointer points to, without owning it
+260	assert.failed	permission	call_cond_index_two.c	27	6	calls `gw2`, which needs to own the object the pointer points to, without owning it
+261	assert.failed	permission	call_cond_index_two.c	27	6	calls `gw2`, which needs to own the object the pointer points to, without owning it
+262	assert.failed	permission	call_cond_index_two.c	27	6	calls `gw2`, which needs to own the range the pointer points to, without owning it
+263	assert.failed[insufficient.permission]	permission	call_cond_index_two.c	27	6	calls `gw2`, which needs to own the range the pointer points to, without owning it (every cell of every row)
+264	assert.failed[insufficient.permission]	permission	call_cond_index_two.c	27	6	calls `gw2`, which needs to own the range the pointer points to, without owning it (every cell of every row)
+265	assert.failed	uninitialized	call_cond_index_two.c	27	6	calls `gw2`, which needs every element of an array member to have a value; it may not have one here
+266	assert.failed	permission	call_cond_index_two.c	27	6	calls `gw2`, which needs to own the range the pointer points to, without owning it (every cell of every row)
+267	assert.failed	permission	call_cond_index_two.c	27	6	calls `gw2`, which needs to own the range the pointer points to, without owning it
+268	assert.failed[insufficient.permission]	permission	call_cond_index_two.c	27	6	calls `gw2`, which needs to own the range the pointer points to, without owning it (every cell of every row)
+269	assert.failed[insufficient.permission]	permission	call_cond_index_two.c	27	6	calls `gw2`, which needs to own the range the pointer points to, without owning it (every cell of every row)
+270	assert.failed	uninitialized	call_cond_index_two.c	27	6	calls `gw2`, which needs every element of an array member to have a value; it may not have one here
+271	assert.failed	permission	call_cond_index_two.c	27	6	calls `gw2`, which needs to own the range the pointer points to, without owning it (every cell of every row)
+272	assert.failed	permission	call_cond_index_two.c	27	6	calls `gw2`, which needs to own the object the pointer points to, without owning it
+273	assert.failed	permission	call_cond_index_two.c	27	6	calls `gw2`, which needs to own the object the pointer points to, without owning it
+274	call.precondition	internal	call_cond_index_two.c	27	6	internal check: Silicon's own check of the precondition of `gw2`
+275	assert.failed	out-of-bounds	call_cond_index_two.c	28	30	reads an element of the array, whose index may be outside `v`
+276	assert.failed	permission	call_cond_index_two.c	28	30	reads the object the pointer points to without owning it: the object it points to may have ended
+277	assert.failed	uninitialized	call_cond_index_two.c	28	30	the object the pointer points to may be read here before it is given a value
+278	assert.failed	out-of-bounds	call_cond_index_two.c	28	53	reads an element of the array, whose index may be outside `v`
+279	assert.failed	permission	call_cond_index_two.c	28	53	reads the object the pointer points to without owning it: the object it points to may have ended
+280	assert.failed	uninitialized	call_cond_index_two.c	28	53	the object the pointer points to may be read here before it is given a value
+281	assert.failed	check	call_cond_index_two.c	28	61	this `check` may not hold
+282	assert.failed[insufficient.permission]	lifetime	call_cond_index_two.c	29	1	the address of an element of `v` may still be in use when its lifetime ends
+283	assert.failed[insufficient.permission]	lifetime	call_cond_index_two.c	29	1	the address of an element of `v` may still be in use when its lifetime ends
+284	assert.failed[insufficient.permission]	lifetime	call_cond_index_two.c	29	1	the address of an element of `v` may still be in use when its lifetime ends
+285	assert.failed[insufficient.permission]	lifetime	call_cond_index_two.c	29	1	the address of an element of `v` may still be in use when its lifetime ends
+286	assert.failed	lifetime	call_cond_index_two.c	29	1	the address of `v` may still be in use when its lifetime ends
+297	not.wellformed	internal	call_cond_index_two.c	16	13	internal check: well-formedness of the contract of `gw2 (well-formedness)`
+298	not.wellformed	internal	call_cond_index_two.c	16	13	internal check: well-formedness of the contract of `gw2 (well-formedness)`
+299	not.wellformed	internal	call_cond_index_two.c	16	13	internal check: well-formedness of the contract of `gw2 (well-formedness)`
+300	not.wellformed	internal	call_cond_index_two.c	16	13	internal check: well-formedness of the contract of `gw2 (well-formedness)`
+301	not.wellformed	internal	call_cond_index_two.c	16	13	internal check: well-formedness of the contract of `gw2 (well-formedness)`
+302	not.wellformed	internal	call_cond_index_two.c	16	13	internal check: well-formedness of the contract of `gw2 (well-formedness)`
+303	not.wellformed	internal	call_cond_index_two.c	16	13	internal check: well-formedness of the contract of `gw2 (well-formedness)`

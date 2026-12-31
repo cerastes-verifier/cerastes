@@ -1669,6 +1669,8 @@ void define_quantifier_loops();
 #include "selftest_cases116.inc"
 #include "selftest_cases117.inc"
 #include "selftest_cases125.inc"
+#include "selftest_cases119.inc"
+#include "selftest_cases120.inc"
 
 namespace {
 
@@ -2011,6 +2013,16 @@ int main(int argc, char** argv)
         return 2;
     }
     const std::string dir {argv[1]};
+    // record 0086 item 10 (e): an option is no directory name, and this program takes none
+    if (!dir.empty() && dir.front() == '-')
+    {
+        std::fprintf(
+            stderr,
+            "cerastes-vir-selftest: the output directory %s starts with `-`; this program takes no option (write ./%s "
+            "for a directory of that name)\n",
+            dir.c_str(), dir.c_str());
+        return 2;
+    }
     {
         std::error_code ec;
         std::filesystem::create_directories(dir, ec);
@@ -2251,6 +2263,8 @@ int main(int argc, char** argv)
     define_looplst_cases();
     define_order_of_members_cases();
     define_order_of_members_rejections();
+    define_lend_cases();
+    define_quantifier_position_cases();
     int bad {0};
     for (const Case& c : lowering_cases())
     {

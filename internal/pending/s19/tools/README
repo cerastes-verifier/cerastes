@@ -1,0 +1,27 @@
+S19 session 1's tools: S15 session 6's (internal/pending/s15/s6/tools/), re-pointed to worktree s19, build/s19/s1, slice cerastes-s19.slice, refs/tmp/s19-s1-*.
+- memrun <cmd...>            every verifier run goes through it (12 GB for the session and for a run; MEM_RUNNER=1 for a whole runner)
+- watchdog.sh [seconds]      orphaned z3/Silicon of this worktree only (stops a group only through stopours.sh); logs s1/watchdog.log and s1/memory.log
+- mkwt.sh <dir> <rev> <name> worktree <dir> of <rev> under s1 + build, binaries frozen into frozen/<name> (README last)
+- baseline.sh <name> <rev> <regen jobs> [verifier jobs=2]   mkwt, self-test files, regeneration, raw refusal texts and their record into s1/<name>
+- proof.sh <name> <checkout> <frozen name> <jobs>   the same over a checkout with a frozen binary (REJ=0: no refusals)
+- ps1.sh <snapshot name> [jobs]   proof.sh of s1/<name>-wt with frozen/<name>
+- snap.sh <name>             ref refs/tmp/s19-s1-<name> of the working tree
+- rejtexts.py <outdir> <bin-dir> [-j N]   the raw output of every refusal run
+- rejrecord.py <checkout> <rej-out> <file> [--keep-failures]   the record scripts/rejections.py writes, from those outputs
+- cmpreg.py a b              byte comparison of two trees
+- cmptexts.py a/rej-out b/rej-out   refusal texts, paths normalized
+- cmprefusals.py <base name> <new name>   the two records (tags, lines) and the raw texts
+- shard.py <scripts-dir> <module> <n> <i>   one shard of a lint suite
+- `unowned.py NEW_TREE BASE_TREE [--list F] | IN.vpr OUT.vpr | --test`: the inverse of Part W's lowering (record 0078 item 10), for the proof that a `.vpr` and its map changed only as the item says; it refuses every shape it does not know. Over the five `.vpr` of the whole-tree change (against `S/base`'s tool run on the new tests) it restored all five (2026-12-29).
+- `stopours.sh`: the one way to stop a process (2026-12-29: a `kill` on an empty process id ended the owner's desktop and both sessions). It refuses an empty id and every group with a member outside the worktree; `-n` shows what it would stop.
+- `rt.py ENV_FILE ...`: `run_tests.py` on a frozen build (the plain harness takes the tool from `build/env.sh`, whatever the shell says).
+- `mutation_lane.sh`, `mutation_survivors.py`: the mutation run over a list of tests, resumable, and its count of what no test kills.
+- `mutation_box_run.sh`: the mutation run on clang4, which needs no build of cerastes: a folder with `bin/` (silicon.jar, z3, a copy of JDK 17), `tree/` (scripts, the tests with their twins, else the tool skips them and ends with 0), `vpr/`, in a container of `cerastes-s8:26.04` with `--init --memory 170g`: 48 runs took 28 minutes for about 800 mutants (one small program about 350 MB).
+- `lane_run.sh`: a list of commands on clang4's lane under the job slots (see $S/lane.md).
+
+At the join of the rows (S19 session 2; plan §2, "The proof of a tool commit"; the copies of session 2 are kept here):
+- `unname.py NEW_TREE BASE_TREE | IN.vpr OUT.vpr | --test`: gives back the text and map without record 0086 items 1 to 5 and 10 (c); refuses an `amt__`/`mn__` shape it does not know.
+  10 (c) is undone only on a row whose pointer a call or `res` takes first (a store keeps it); a row it cannot place stays, so the comparison fails. A changed test source is no failure of the tool (question 2237's test).
+- `cmpreg.py a b`: byte comparison of two regeneration trees: counts, the first differing files, the files of one tree alone.
+- `cmprefusals.py <base name> <new name>`: the refusal records (tag and line per test and mode) and the raw texts, paths normalized; names are folders of build/s19/s2 or s1.
+- `order.py FILE.vpr ...`: prints each method local (`t__`, `b__`, `bl__`) read on a line before its first assignment in the method body; run it over the joined tree's files.

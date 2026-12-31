@@ -1,7 +1,7 @@
 // expect: rejected cerastes-call_in_annotation @ L74
 // mode: c23, c++20
 // twin: tests/memory/pred_loop_hold.c
-// Pins: 0070 'Not built' (an instance in a `do ... while (0)` invariant: home M8; the same home as forall_reject_do_while_invariant.c's `forall`): the invariant of a `do` loop holds no instance, tag `unsupported_annotation` at the invariant clause
+// Pins: 0070 'Not built' (an instance in a `do ... while (0)` invariant: home M8; the home a `forall` there had until record 0086 item 8): the invariant of a `do` loop holds no instance, tag `unsupported_annotation` at the invariant clause
 // Pre-registered from record 0070 item 10, before any run; one rejection: `unsupported_annotation` at the invariant line
 #include <cerastes.h>
 #include <limits.h>

@@ -110,8 +110,12 @@ _Static_assert(0, "cerastes.h: the cerastes front end is running (__CERASTES__ i
 // body is one `return E;`; its first parameter, an integer, is the quantified variable and its other parameters, in order, take the `args` (each of the parameter's own
 // type, reading no memory).  It is inlined where `cerastes_forall` stands and means that `E` holds for every value of the first parameter's type.  `E` reads the elements
 // `p[i]`, `p[i + c]` or `p[i - c]` of a pointer parameter, which the matching argument gives (a pointer parameter of the function in a contract; a pointer variable or a local
-// array in a loop invariant or a `check`).  In a contract it stands as a conjunct, after a condition and `||`, or as an arm of `?:`; in a loop
-// invariant or a `check`, only as a top-level `&&` conjunct; `!cerastes_forall(...)` stands only as the right operand of `||` that is a `pure` function's whole `ensures` clause (decision 0075 item 14).
+// array in a loop invariant or a `check`).  In a contract, a loop invariant (that of a `do ... while (0)` too) and a `check` it stands as a `&&` conjunct, as an operand of `||` or
+// as an arm of `?:` (on the left of `||` only where the right side holds no second quantifier, ownership or reading annotation or predicate instance; in the `requires` of a `pure`
+// function only as a conjunct).  On the left of `||` anywhere, on either side of `||` or in an arm in a loop invariant or a `check`, and in the invariant of a `do ... while (0)`, `E`
+// reads no pointer (no array of pointers, no pointer member) and uses no pointer argument's value (`q != NULL`; reading through it is accepted), and no argument compares
+// or converts a pointer (`p != NULL`); in the invariant of a `do ... while (0)` it reads no member at all and no argument reads memory.
+// `!cerastes_forall(...)` stands only as the right operand of `||` that is a `pure` function's whole `ensures` clause (decision 0075 item 14).
 // `cerastes::forall` below is the lambda form, which verification does not read yet: write this one.
 // `cerastes_old(e)` takes a place and is
 // a macro over `__typeof__` (accepted by clang,

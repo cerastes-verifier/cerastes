@@ -1,0 +1,21 @@
+30	not.wellformed	internal	e9.c	4	20	internal check: well-formedness of the contract of `yes`
+31	not.wellformed	internal	e9.c	4	20	internal check: well-formedness of the contract of `yes`
+32	not.wellformed	internal	e9.c	4	20	internal check: well-formedness of the contract of `yes`
+33	not.wellformed	internal	e9.c	4	20	internal check: well-formedness of the contract of `yes`
+34	not.wellformed	internal	e9.c	4	20	internal check: well-formedness of the contract of `yes`
+35	not.wellformed	internal	e9.c	4	20	internal check: well-formedness of the contract of `yes`
+36	not.wellformed	internal	e9.c	4	20	internal check: well-formedness of the contract of `yes`
+37	not.wellformed	internal	e9.c	4	20	internal check: well-formedness of the contract of `yes`
+38	not.wellformed	internal	e9.c	4	20	internal check: well-formedness of the contract of `yes`
+39	postcondition.violated	postcondition	e9.c	8	10	`yes` may return a value that its postcondition does not allow	e9.c:6:this is the postcondition
+39	not.wellformed	internal	e9.c	4	20	internal check: well-formedness of the contract of `yes`
+40	postcondition.violated	postcondition	e9.c	8	10	`yes` may return a value that its postcondition does not allow	e9.c:7:this is the postcondition
+40	not.wellformed	internal	e9.c	4	20	internal check: well-formedness of the contract of `yes`
+53	not.wellformed	internal	e9.c	4	20	internal check: well-formedness of the contract of `yes (well-formedness)`
+54	not.wellformed	internal	e9.c	4	20	internal check: well-formedness of the contract of `yes (well-formedness)`
+55	not.wellformed	internal	e9.c	4	20	internal check: well-formedness of the contract of `yes (well-formedness)`
+58	assert.failed	permission	e9.c	6	38	in `taut2`: the contract of `yes` reads `a[i]` without owning it	e9.c:2:this is the operation in `taut2`
+59	assert.failed	permission	e9.c	6	38	in `taut2`: the contract of `yes` reads `a[i]` without owning it	e9.c:2:this is the operation in `taut2`
+60	assert.failed	permission	e9.c	7	43	in `past`: the contract of `yes` reads `a[i]` without owning it	e9.c:3:this is the operation in `past`
+61	assert.failed	overflow	e9.c	7	43	in `past`: negating the smallest value of `int` overflows	e9.c:3:this is the operation in `past`
+62	assert.failed	overflow	e9.c	7	43	in `past`: signed `int` subtraction may overflow	e9.c:3:this is the operation in `past`

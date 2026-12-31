@@ -1,0 +1,11 @@
+# edg-backend-3, briefing 3 (the proof of Commit 1)
+
+Read `$S/briefings/common.md`; `$S/edg-backend-state.md` and `$S/edg-backend-2-report-1.md` (tools, lane, `unname.py`); record 0086 "Existing Viper that changes". Role `edg-backend-3`, state `$S/edg-backend-3-state.md`, report `$S/edg-backend-3-report-1.md`. You change nothing in `src/`, `tests/` or `scripts/`.
+The snapshot, its worktree and its frozen build are named in the call (`a1`).
+1. **The whole-tree proof** (here, no verifier but the refusal runs at 2 jobs): `$S/tools/proof.sh a1 $S/a1-wt a1 8`. Then: (a) regeneration with maps against `$S/base/vpr`: identical, or restored byte for byte by `$S/tools/unname.py`, anything else is a stop (quote it); its counts by item must agree with il-analyst-C3's; (b) the self-test's files the same
+   way against `$S/base/st` (new cases only in the new tree); (c) the refusals: the record of tags and lines and the raw texts equal the base's, 7,516 runs; Part A flips nothing: any difference is a stop; (d) `$S/tools/between.py` over both trees: 0.
+2. **The capped programs through Silicon** (`$S/c4-capped.txt`: about 793 programs, the ones a cap touches: a cap can refuse and the text cannot show it). On the lane with the binary of `a1` through `scripts/run_tests.py` over exactly these files, each in the modes it lists, against their own `expect:` lines. First time 20 of them at random and tell me the forecast; at most 8 jobs until 05:00Z and 4 after
+   (all agents together; the auditor has 3 of them, the test-mutator needs 2 for a while: take what is left, and keep the container under its 40 GB). If the forecast is over an hour, start it detached in the lane with a log and an exit file, write the commands that show its progress to your report, and hand back: I wait for it.
+   A program that a limit kills is "not measured": list it, and compare it alone with the base's binary (time and outcome).
+   A program whose outcome differs from its `expect:` lines is a stop: run it on the base's binary as well and quote both.
+3. Timing: from that run, the 20 slowest, each with the base's time on the same machine: a program that is much slower than on the base (over twice, over 60 s) is named.

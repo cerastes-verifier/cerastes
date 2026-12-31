@@ -1,0 +1,22 @@
+30	not.wellformed	internal	e3_old_two.c	4	20	internal check: well-formedness of the contract of `yes`
+31	not.wellformed	internal	e3_old_two.c	4	20	internal check: well-formedness of the contract of `yes`
+32	not.wellformed	internal	e3_old_two.c	4	20	internal check: well-formedness of the contract of `yes`
+33	not.wellformed	internal	e3_old_two.c	4	20	internal check: well-formedness of the contract of `yes`
+34	not.wellformed	internal	e3_old_two.c	4	20	internal check: well-formedness of the contract of `yes`
+35	not.wellformed	internal	e3_old_two.c	4	20	internal check: well-formedness of the contract of `yes`
+36	not.wellformed	internal	e3_old_two.c	4	20	internal check: well-formedness of the contract of `yes`
+37	not.wellformed	internal	e3_old_two.c	4	20	internal check: well-formedness of the contract of `yes`
+38	not.wellformed	internal	e3_old_two.c	4	20	internal check: well-formedness of the contract of `yes`
+39	postcondition.violated	postcondition	e3_old_two.c	8	12	`yes` may return a value that its postcondition does not allow	e3_old_two.c:6:this is the postcondition
+39	not.wellformed	internal	e3_old_two.c	4	20	internal check: well-formedness of the contract of `yes`
+40	postcondition.violated	postcondition	e3_old_two.c	8	12	`yes` may return a value that its postcondition does not allow	e3_old_two.c:7:this is the postcondition
+40	not.wellformed	internal	e3_old_two.c	4	20	internal check: well-formedness of the contract of `yes`
+53	not.wellformed	internal	e3_old_two.c	4	20	internal check: well-formedness of the contract of `yes (well-formedness)`
+54	not.wellformed	internal	e3_old_two.c	4	20	internal check: well-formedness of the contract of `yes (well-formedness)`
+55	not.wellformed	internal	e3_old_two.c	4	20	internal check: well-formedness of the contract of `yes (well-formedness)`
+58	assert.failed	permission	e3_old_two.c	6	40	in `taut`: the contract of `yes` reads `a[i]` without owning it	e3_old_two.c:2:this is the operation in `taut`
+59	assert.failed	overflow	e3_old_two.c	6	40	in `taut`: negating the smallest value of `int` overflows	e3_old_two.c:2:this is the operation in `taut`
+60	assert.failed	overflow	e3_old_two.c	6	40	in `taut`: signed `int` subtraction may overflow	e3_old_two.c:2:this is the operation in `taut`
+61	assert.failed	permission	e3_old_two.c	7	46	in `past`: the contract of `yes` reads `a[i]` without owning it	e3_old_two.c:3:this is the operation in `past`
+62	assert.failed	overflow	e3_old_two.c	7	46	in `past`: negating the smallest value of `int` overflows	e3_old_two.c:3:this is the operation in `past`
+63	assert.failed	overflow	e3_old_two.c	7	46	in `past`: signed `int` subtraction may overflow	e3_old_two.c:3:this is the operation in `past`

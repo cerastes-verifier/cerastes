@@ -1,0 +1,33 @@
+30	not.wellformed	internal	s2_guard_uninit.c	3	40	internal check: well-formedness of the trusted contract of the allocation of an array of `int`
+31	not.wellformed	internal	s2_guard_uninit.c	3	40	internal check: well-formedness of the trusted contract of the allocation of an array of `int`
+31	postcondition.violated	internal	s2_guard_uninit.c	3	40	internal check: Silicon's own check of the trusted contract of the allocation of an array of `int`
+32	not.wellformed	internal	s2_guard_uninit.c	3	40	internal check: well-formedness of the trusted contract of the allocation of an array of `int`
+32	postcondition.violated	internal	s2_guard_uninit.c	3	40	internal check: Silicon's own check of the trusted contract of the allocation of an array of `int`
+33	not.wellformed	internal	s2_guard_uninit.c	3	40	internal check: well-formedness of the trusted contract of the allocation of an array of `int`
+33	postcondition.violated	internal	s2_guard_uninit.c	3	40	internal check: Silicon's own check of the trusted contract of the allocation of an array of `int`
+34	not.wellformed	internal	s2_guard_uninit.c	3	40	internal check: well-formedness of the trusted contract of the allocation of an array of `int`
+34	postcondition.violated	internal	s2_guard_uninit.c	3	40	internal check: Silicon's own check of the trusted contract of the allocation of an array of `int`
+35	not.wellformed	internal	s2_guard_uninit.c	3	40	internal check: well-formedness of the trusted contract of the allocation of an array of `int`
+35	postcondition.violated	internal	s2_guard_uninit.c	3	40	internal check: Silicon's own check of the trusted contract of the allocation of an array of `int`
+40	not.wellformed	internal	s2_guard_uninit.c	3	20	internal check: well-formedness of the trusted contract of the allocation of a variable of type `int` whose address is taken
+40	postcondition.violated	internal	s2_guard_uninit.c	3	20	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `int` whose address is taken
+41	not.wellformed	internal	s2_guard_uninit.c	3	20	internal check: well-formedness of the trusted contract of the allocation of a variable of type `int` whose address is taken
+41	postcondition.violated	internal	s2_guard_uninit.c	3	20	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `int` whose address is taken
+53	call.precondition	internal	s2_guard_uninit.c	3	20	internal check: Silicon's own check of the allocation of `x`
+54	call.precondition	internal	s2_guard_uninit.c	3	40	internal check: Silicon's own check of the allocation of `a`
+56	assert.failed	out-of-bounds	s2_guard_uninit.c	3	48	writes `a[0]`, whose index may be outside `a`
+58	assert.failed	permission	s2_guard_uninit.c	3	48	writes `a[0]` without owning it: a callee may have kept its object
+61	assert.failed	out-of-bounds	s2_guard_uninit.c	3	51	writes `a[1]`, whose index may be outside `a`
+63	assert.failed	permission	s2_guard_uninit.c	3	51	writes `a[1]` without owning it: a callee may have kept its object
+66	assert.failed	null-dereference	s2_guard_uninit.c	3	70	dereferences `p`, which may be null
+67	assert.failed	permission	s2_guard_uninit.c	3	70	reads `*p` without owning it: the object it points to may have ended, or `p` may be one past the end of its object
+68	assert.failed	uninitialized	s2_guard_uninit.c	3	70	`*p` may be read here before it is given a value
+69	assert.failed	out-of-bounds	s2_guard_uninit.c	3	95	in `nonneg`: reads `a[i]`, whose index may be outside `a`	s2_guard_uninit.c:2:this is the operation in `nonneg`
+70	assert.failed[insufficient.permission]	permission	s2_guard_uninit.c	3	95	in `nonneg`: reads `a[i]` without owning it: a callee may have kept its object	s2_guard_uninit.c:2:this is the operation in `nonneg`
+71	assert.failed[insufficient.permission]	permission	s2_guard_uninit.c	3	95	in `nonneg`: reads `a[i]` without owning it: a callee may have kept its object	s2_guard_uninit.c:2:this is the operation in `nonneg`
+72	assert.failed	uninitialized	s2_guard_uninit.c	3	95	in `nonneg`: `a[i]` may be read here before it is given a value	s2_guard_uninit.c:2:this is the operation in `nonneg`
+73	assert.failed	check	s2_guard_uninit.c	3	110	this `check` may not hold
+74	assert.failed[insufficient.permission]	lifetime	s2_guard_uninit.c	3	112	the address of an element of `a` may still be in use when its lifetime ends
+75	assert.failed[insufficient.permission]	lifetime	s2_guard_uninit.c	3	112	the address of an element of `a` may still be in use when its lifetime ends
+76	assert.failed	lifetime	s2_guard_uninit.c	3	112	the address of `a` may still be in use when its lifetime ends
+80	assert.failed	lifetime	s2_guard_uninit.c	3	112	the address of `x` may still be in use when its lifetime ends

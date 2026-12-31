@@ -412,6 +412,7 @@ nothing is written about a value.
     failure a category. (With one instance in a list this is the only pair; a list with two needs a row for each place against each instance: question 801.) The leak exemption of a returned instance is a
     snapshot of the cell's value, taken at the return after those rows, and the bound of one instance per value (`perm(P(x)) <= write`) stands beside it. No row is keyed by a parameter index for a
     loaded argument. A recursion that leaves the list at `*n` as long as it was fails `termination`.
+    **Amended by record 0086 item 1 (S19):** the assignment of a call's amount to its local may stand between these rows; the order of the rows is unchanged.
 17. **The address of a local** (Part N2; answer 716; S62 (e) of session 5: the rows are item 16's, over the local's cell, with none of their own). The argument of item 15 may also be `&x`, `x` a pointer local of
     the caller (no parameter, no `static`, no marker, not `owning`). `x` is then a memory cell (record 0032), and the instance, `fold`, `unfold`, an argument by value (`nodes_dispose(x)`) and the caller's reads take
     `x` as the value its cell holds at that point, read anew at each statement (one copy per statement, never one per variable); its address is taken only as such an argument (a check over the whole body; `check.cpp` repeats it). A call that returns an instance may

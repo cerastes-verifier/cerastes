@@ -8559,7 +8559,22 @@ private:
             // record 0075 item 14 (question 597): the one position of a negated quantifier is the whole `ensures` clause of a read `pure` function that is no
             // predicate and no getter (a lemma is not `pure`); `mark_forall_positions` takes it only at the clause root
             const bool neg_ok {ctx == Ctx::Ensures && fn_ != nullptr && negated_forall_function(*fn_)};
-            mark_forall_positions(c.expr, false, neg_ok);
+            mark_forall_positions(c.expr, true, neg_ok);
+        }
+        // record 0086 item 8 (the encoder's refusal, repeated): the `requires` of a `pure` function takes a quantifier as a top-level `&&` conjunct only; lowering has no
+        // line for another one
+        if (ctx == Ctx::Requires && fn_ != nullptr && fn_->pure)
+        {
+            std::vector<const Expr*> parts;
+            conjuncts_of(c.expr, parts);
+            for (const Expr* part : parts)
+            {
+                if (part != nullptr && part->kind != Expr::Kind::Forall && mentions_forall(part))
+                {
+                    err(part->loc,
+                        "a quantifier in the `requires` of a `pure` function other than as a top-level `&&` conjunct (under `||` or in a `?:` arm: M8, record 0062 item 3)");
+                }
+            }
         }
         expr(*c.expr, ctx, false);
         no_ptr_ = saved;
@@ -8570,6 +8585,139 @@ private:
     }
 
     // ---- quantifiers (record 0061 items 3, 5, 6 and 8; M4.5e1c part B: contracts only) ----
+
+    // whether every quantifier of `e` was marked as a position
+    bool all_marked(const Expr* e) const
+    {
+        if (e == nullptr)
+        {
+            return true;
+        }
+        if (e->kind == Expr::Kind::Forall)
+        {
+            return forall_ok_.count(e) != 0U;
+        }
+        for (const Expr* x : {e->a, e->b, e->c})
+        {
+            if (!all_marked(x))
+            {
+                return false;
+            }
+        }
+        for (const Expr* x : e->args)
+        {
+            if (!all_marked(x))
+            {
+                return false;
+            }
+        }
+        return true;
+    }
+    // a permission atom or an instance anywhere in `e`
+    static bool mentions_resource(const Expr* e)
+    {
+        if (e == nullptr)
+        {
+            return false;
+        }
+        if (e->kind == Expr::Kind::Atom || e->kind == Expr::Kind::Instance)
+        {
+            return true;
+        }
+        for (const Expr* x : {e->a, e->b, e->c})
+        {
+            if (mentions_resource(x))
+            {
+                return true;
+            }
+        }
+        for (const Expr* x : e->args)
+        {
+            if (mentions_resource(x))
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    // whether the body of a quantifier reads a pointer, to an object or to a function (encode.cpp's forall_reads_pointer, mirrored)
+    static bool forall_reads_pointer(const Expr* e)
+    {
+        if (e == nullptr)
+        {
+            return false;
+        }
+        if ((e->kind == Expr::Kind::Deref || e->kind == Expr::Kind::Field) && (e->type.is_ptr() || fn_int(e->type)))
+        {
+            return true;
+        }
+        for (const Expr* x : {e->a, e->b, e->c})
+        {
+            if (forall_reads_pointer(x))
+            {
+                return true;
+            }
+        }
+        for (const Expr* x : e->args)
+        {
+            if (forall_reads_pointer(x))
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    // whether `x` compares, converts or passes on a pointer's value; `address`: it stands where a load takes it or is itself a pointer argument (encode.cpp's
+    // forall_uses_pointer, mirrored)
+    static bool forall_uses_pointer(const Expr* x, bool address)
+    {
+        if (x == nullptr || x->kind == Expr::Kind::Null || x->kind == Expr::Kind::Const)
+        {
+            return false;
+        }
+        if (!address && (x->type.is_ptr() || fn_int(x->type)))
+        {
+            return true;
+        }
+        switch (x->kind)
+        {
+            case Expr::Kind::Deref:
+            case Expr::Kind::MemberAddr:
+            case Expr::Kind::StrLen:
+                return forall_uses_pointer(x->a, true);
+            // `a` the result and `b` the parameter whose string it points into
+            case Expr::Kind::StrRest:
+                return forall_uses_pointer(x->a, true) || forall_uses_pointer(x->b, true);
+            case Expr::Kind::ElemAddr:
+                return forall_uses_pointer(x->a, true) || forall_uses_pointer(x->b, false);
+            case Expr::Kind::Cond:
+                return forall_uses_pointer(x->a, false) || forall_uses_pointer(x->b, address) ||
+                       forall_uses_pointer(x->c, address);
+            case Expr::Kind::Convert:
+            case Expr::Kind::ReportAt:
+            case Expr::Kind::Old:
+                return forall_uses_pointer(x->a, address);
+            default:
+                break;
+        }
+        for (const Expr* y : {x->a, x->b, x->c})
+        {
+            if (forall_uses_pointer(y, false))
+            {
+                return true;
+            }
+        }
+        for (const Expr* y : x->args)
+        {
+            if (forall_uses_pointer(y, false))
+            {
+                return true;
+            }
+        }
+        return false;
+    }
 
     static bool mentions_forall(const Expr* e)
     {
@@ -8623,11 +8771,14 @@ private:
         }
         return false;
     }
-    // The positive positions of a clause (item 3): the clause itself, a conjunct, the right side of `||` (a quantifier on the left is refused, question 255: the
-    // right operand's obligations would sit under `!(forall ...)`; the encoder writes `g ==> forall ...`), an arm of `?:`.  Every other `Forall` is refused where `expr` meets it.
+    // The positive positions of a clause (item 3, record 0086 item 8): the clause itself, a conjunct, an operand of `||`, an arm of `?:`.  A quantifier on the left of `||`
+    // is admitted where the right operand holds no quantifier, permission atom or instance (the encoder writes `!g ==> forall ...`, the right operand being `g`) and every
+    // quantifier of the left operand is itself in a positive position.  Every other `Forall` is refused where `expr` meets it.
     // Record 0075 item 14 (question 597): `neg_ok` is true only at the root of the `ensures` clause of a read `pure` function (and through a `ToBool(BoolToInt(.))` round trip, which is no
     // position); every recursive call below drops it, so the one extra position is "the clause itself is exactly `L || !forall(...)`", never a conjunct, an arm or a nested operand.
-    void mark_forall_positions(const Expr* e, bool loop_site = false, bool neg_ok = false)
+    // `contract`: the clause is a `requires` or an `ensures`.  `opened`: the position is one that record 0086 item 8 opens (on the left of `||` anywhere; outside a
+    // contract also on the right of `||` and in an arm): such a quantifier goes into `forall_opened_` as well
+    void mark_forall_positions(const Expr* e, bool contract, bool neg_ok = false, bool opened = false)
     {
         if (e == nullptr)
         {
@@ -8637,21 +8788,31 @@ private:
         {
             case Expr::Kind::Forall:
                 forall_ok_.insert(e);
+                if (opened)
+                {
+                    forall_opened_.insert(e);
+                }
                 return;
             case Expr::Kind::Binary:
                 if (e->bop == BinaryOp::LAnd)
                 {
-                    mark_forall_positions(e->a, loop_site);
-                    mark_forall_positions(e->b, loop_site);
+                    mark_forall_positions(e->a, contract, false, opened);
+                    mark_forall_positions(e->b, contract, false, opened);
                 }
-                else if (e->bop == BinaryOp::LOr && !loop_site)
+                else if (e->bop == BinaryOp::LOr)
                 {
-                    // the quantifier is the right side of a disjunction: `g || forall` is `!g ==> forall`.  On the left the right operand's obligations would be asked
-                    // under `!(forall ...)`, a quantifier in a guard, which `f__wf` has no row for
+                    // the quantifier on one side of a disjunction is `!g ==> forall`, `g` the other side
                     if (mentions_forall(e->a))
                     {
-                        err(e->loc,
-                            "a quantifier on the left of `||` (record 0061 item 7: write the plain condition first, `g || forall(...)`; M4.8)");
+                        if (!mentions_forall(e->b) && !mentions_resource(e->b))
+                        {
+                            mark_forall_positions(e->a, contract, false, true);
+                        }
+                        if (!all_marked(e->a))
+                        {
+                            err(e->loc,
+                                "a quantifier on the left of `||` beside a second quantifier, an atom or an instance on the right, or under `!` or `==` on the left (record 0086 item 8: M8)");
+                        }
                         return;
                     }
                     const Expr* not_node {nullptr};
@@ -8661,23 +8822,19 @@ private:
                         neg_ok_nodes_.insert(not_node);
                         return;
                     }
-                    mark_forall_positions(e->b, loop_site);
+                    mark_forall_positions(e->b, contract, false, opened || !contract);
                 }
                 return;
             case Expr::Kind::Cond:
-                if (loop_site)
-                {
-                    return; // question 262: in a loop invariant or a `check` only a top-level conjunct (the lowering splits those into lines)
-                }
-                mark_forall_positions(e->b, loop_site);
-                mark_forall_positions(e->c, loop_site);
+                mark_forall_positions(e->b, contract, false, opened || !contract);
+                mark_forall_positions(e->c, contract, false, opened || !contract);
                 return;
             case Expr::Kind::ToBool:
                 // C's `&&` is an `int`: `ToBool(BoolToInt(x))` is `x`, in the same position
                 if (e->a != nullptr && e->a->kind == Expr::Kind::BoolToInt && e->a->a != nullptr &&
                     e->a->a->type.is_bool())
                 {
-                    mark_forall_positions(e->a->a, loop_site, neg_ok);
+                    mark_forall_positions(e->a->a, contract, neg_ok, opened);
                 }
                 return;
             default:
@@ -9040,7 +9197,8 @@ private:
                 "a pointer argument used as a value in the body of a quantifier (record 0061 item 4: a pointer is only read through; M8, record 0065 item 1)");
             return;
         }
-        if (loop_site && e->kind == Expr::Kind::Deref && e->type.is_ptr() && in_check_)
+        // the invariant of a `do ... while (0)` is lowered as a `check` is and has its refusals (record 0086 item 8 (c))
+        if (loop_site && e->kind == Expr::Kind::Deref && e->type.is_ptr() && (in_check_ || in_once_invariant_))
         {
             err(e->loc,
                 e->a != nullptr && e->a->kind == Expr::Kind::MemberAddr
@@ -9093,10 +9251,12 @@ private:
                     err(e->loc,
                         "a member read under a quantifier in a loop invariant through a pointer that is no parameter with a range over structures in the function's `requires` (record 0082 item 1: a heap array of structures is not framed in a loop; M8)");
                 }
-                else if (loop_site && in_check_ && read.kind == BoundRead::Kind::Unindexed)
+                else if (loop_site && (in_check_ || in_once_invariant_) && read.kind == BoundRead::Kind::Unindexed)
                 {
                     err(e->loc,
-                        "a read the bound variable does not index, in a quantifier of a `check` (record 0061 item 10: the rows are per read class; M8)");
+                        in_once_invariant_
+                            ? "a read the bound variable does not index, in a quantifier of the invariant of a `do ... while (0)` (record 0061 item 10: the rows are per read class; M8)"
+                            : "a read the bound variable does not index, in a quantifier of a `check` (record 0061 item 10: the rows are per read class; M8)");
                 }
                 else if (read.kind == BoundRead::Kind::BadIndex)
                 {
@@ -9509,11 +9669,11 @@ private:
             err(e.loc, "a quantifier inside a quantifier (record 0061 item 3: a nested `forall` is M4.8's)");
             return;
         }
-        const bool loop_site {ctx == Ctx::Annot && (in_invariant_ || in_check_)};
+        const bool loop_site {ctx == Ctx::Annot && (in_invariant_ || in_once_invariant_ || in_check_)};
         if (ctx != Ctx::Requires && ctx != Ctx::Ensures && !loop_site)
         {
             err(e.loc,
-                "a quantifier outside the `requires` and `ensures` of a function, a loop invariant and a `check` (record 0061 item 3: not in a measure, a `do ... while (0)` invariant, a constant or code)");
+                "a quantifier outside the `requires` and `ensures` of a function, a loop invariant and a `check` (record 0061 item 3: not in a measure, a constant or code)");
             return;
         }
         // record 0075 item 14: the quantifier under the one accepted `!` (`accepted_neg_forall_`, set by `expr` at the `Unary` node `mark_forall_positions` recorded), in an `ensures` only
@@ -9523,12 +9683,44 @@ private:
             if (loop_site)
             {
                 err(e.loc,
-                    "a quantifier in a loop invariant or a `check` that is not a top-level conjunct (record 0061 item 3, question 262: under `||` or `?:`, `!`, an operand of `==`, in a guard or in a measure it is M4.8's)");
+                    "a quantifier in a loop invariant or a `check` that is not a top-level conjunct, an operand of `||` or an arm of `?:` (record 0086 item 8: under `!`, as an operand of `==` or of arithmetic, in a condition, in a guard or in a measure: M8)");
                 return;
             }
             err(e.loc,
-                "a quantifier in a position that is not positive (record 0061 item 3: a conjunct of a clause, the right side of `||`, an arm of `?:`; under `!`, as an operand of `==` or arithmetic, in a `?:` condition, in a guard, under `old`, in a measure: M4.8)");
+                "a quantifier in a position that is not positive (record 0086 item 8: a conjunct of a clause, an operand of `||`, an arm of `?:`; under `!`, as an operand of `==` or arithmetic, in a `?:` condition, in a guard, under `old`, in a measure: M8)");
             return;
+        }
+        // record 0086 item 8 (question 2235; the encoder's refusal, repeated): in a position that the item opens, and so in the invariant of a `do ... while (0)` as a whole,
+        // the body reads no pointer.  It may only compare one, and a loop invariant accepts that comparison with a pointer whose object has ended
+        if ((in_once_invariant_ || forall_opened_.count(&e) != 0U) && forall_reads_pointer(e.a))
+        {
+            err(e.loc,
+                loop_site
+                    ? "a quantifier over pointer elements under `||`, in a `?:` arm or in the invariant of a `do ... while (0)` (record 0086 item 8: M8)"
+                    : "a quantifier over pointer elements on the left of `||` (record 0086 item 8: M8)");
+            return;
+        }
+        // record 0086 item 8 (question 2239; the encoder's refusals, repeated): in such a position no argument compares or converts a pointer, and on the left of `||` in a
+        // contract the body uses no pointer argument's value (in a loop invariant and a `check` `forall_shape` refuses that in every position)
+        if (in_once_invariant_ || forall_opened_.count(&e) != 0U)
+        {
+            for (const Expr* x : e.args)
+            {
+                if (x != nullptr && forall_uses_pointer(x, x->type.is_ptr()))
+                {
+                    err(e.loc,
+                        loop_site
+                            ? "a quantifier under `||`, in a `?:` arm or in the invariant of a `do ... while (0)` with an argument that compares or converts a pointer (record 0086 item 8: M8)"
+                            : "a quantifier on the left of `||` with an argument that compares or converts a pointer (record 0086 item 8: M8)");
+                    return;
+                }
+            }
+            if (!loop_site && forall_uses_pointer(e.a, false))
+            {
+                err(e.loc,
+                    "a quantifier on the left of `||` whose body uses a pointer argument's value or an element's address (record 0086 item 8: M8)");
+                return;
+            }
         }
         if (!e.type.is_bool() || e.bound_type == nullptr || e.bound_type->is_enum || e.bound_type->is_fn ||
             e.bound_type->bits <= 0 || e.a == nullptr || !e.a->type.is_bool() || e.bound_id < 0)
@@ -10488,10 +10680,7 @@ private:
                     // that of a `do ... while (0)`: it is asserted once like a `check`.
                     in_invariant_ = !once;
                     in_once_invariant_ = once;
-                    if (!once)
-                    {
-                        mark_forall_positions(c.expr, true);
-                    }
+                    mark_forall_positions(c.expr, false);
                     expr(*c.expr, Ctx::Annot, false);
                     in_invariant_ = false;
                     in_once_invariant_ = false;
@@ -10746,7 +10935,7 @@ private:
                 in_check_ = !s.from_assert;
                 if (in_check_)
                 {
-                    mark_forall_positions(s.expr, true);
+                    mark_forall_positions(s.expr, false);
                 }
                 expr(*s.expr, s.from_assert ? Ctx::Assert : Ctx::Annot, false);
                 in_check_ = false;
@@ -16314,11 +16503,13 @@ private:
                 mark_contract_place(a);
             }
             // record 0082 item 10: a quantified `requires` clause of the callee at such an argument is the quantifier it would be at the site, which is not checked again
+            bool whole_array_refused {false};
             if (array_arg && quantified.count(static_cast<int>(k)) != 0U)
             {
                 const WholeArrayUse use {whole_array_use(g, static_cast<int>(k), ctx == Ctx::Annot && in_check_)};
                 if (use != WholeArrayUse::Bare)
                 {
+                    whole_array_refused = true;
                     err(a->loc,
                         "argument " + std::to_string(k + 1U) + " of the application of '" + g.c_name +
                             "' is a whole array, and a quantified clause of the callee " +
@@ -16328,6 +16519,19 @@ private:
                                         ? "reads it with no index (`*a`, `a->m`)"
                                         : "reads it, at an application in a `check`, at an index that does not name the bound variable (`a[0]`)")) +
                             " (record 0082 item 10: M8)");
+                }
+            }
+            // record 0086 item 7 (the encoder's refusal, repeated): in a `check`, a ghost value and the invariant of a `do ... while (0)`, a quantified clause of the callee that reads a
+            // pointer parameter at no index of the quantified variable has no rows at the application, whatever pointer the argument is (an element address is the rule's below)
+            if (!whole_array_refused && ctx == Ctx::Annot && (in_check_ || in_once_invariant_) &&
+                quantified.count(static_cast<int>(k)) != 0U && a->type.is_ptr() && a->kind != Expr::Kind::ElemAddr)
+            {
+                if (const WholeArrayUse use {whole_array_use(g, static_cast<int>(k), true)};
+                    use == WholeArrayUse::Unindexed || use == WholeArrayUse::Dereferenced)
+                {
+                    err(a->loc,
+                        "argument " + std::to_string(k + 1U) + " of the application of '" + g.c_name +
+                            "' is a pointer that a quantified clause of the callee reads at no index of the quantified variable (`a[0]`, `a[r]`, `*a`), in a `check`, a ghost value or the invariant of a `do ... while (0)` (record 0086 item 7: M8)");
                 }
             }
             // record 0065 item 10 (Part C4): the pointer argument a callee's atom or quantified clause names may be `p + c` or `&p[c]` (an element address of the Add or Subscript form) with a
@@ -17156,6 +17360,8 @@ private:
     // record 0061 (M4.5e1c part B): the quantifier whose body is being checked, the quantifiers at a positive position of a contract clause
     const Expr* cur_forall_ {nullptr};
     std::set<const Expr*> forall_ok_;
+    // record 0086 item 8: those of `forall_ok_` in a position that the item opens (`mark_forall_positions`)
+    std::set<const Expr*> forall_opened_;
     // record 0075 item 14 (question 597): the `Unary(Not, ...)` nodes that are the right operand of the `||` that is a read `pure` function's whole `ensures` clause and whose operand is a quantifier
     // (`negated_forall`), and the quantifier under the one such `!` that `expr` is walking (`forall_node` accepts it, once)
     std::set<const Expr*> neg_ok_nodes_;

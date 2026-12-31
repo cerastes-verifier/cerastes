@@ -1,0 +1,82 @@
+30	not.wellformed	internal	m2_member_loop.c	4	27	internal check: well-formedness of the trusted contract of the allocation of an array of `struct P`
+31	not.wellformed	internal	m2_member_loop.c	4	27	internal check: well-formedness of the trusted contract of the allocation of an array of `struct P`
+31	postcondition.violated	internal	m2_member_loop.c	4	27	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct P`
+32	not.wellformed	internal	m2_member_loop.c	4	27	internal check: well-formedness of the trusted contract of the allocation of an array of `struct P`
+32	postcondition.violated	internal	m2_member_loop.c	4	27	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct P`
+33	not.wellformed	internal	m2_member_loop.c	4	27	internal check: well-formedness of the trusted contract of the allocation of an array of `struct P`
+33	postcondition.violated	internal	m2_member_loop.c	4	27	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct P`
+34	not.wellformed	internal	m2_member_loop.c	4	27	internal check: well-formedness of the trusted contract of the allocation of an array of `struct P`
+34	postcondition.violated	internal	m2_member_loop.c	4	27	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct P`
+35	not.wellformed	internal	m2_member_loop.c	4	27	internal check: well-formedness of the trusted contract of the allocation of an array of `struct P`
+35	postcondition.violated	internal	m2_member_loop.c	4	27	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct P`
+36	not.wellformed	internal	m2_member_loop.c	4	27	internal check: well-formedness of the trusted contract of the allocation of an array of `struct P`
+36	postcondition.violated	internal	m2_member_loop.c	4	27	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct P`
+37	not.wellformed	internal	m2_member_loop.c	4	27	internal check: well-formedness of the trusted contract of the allocation of an array of `struct P`
+37	postcondition.violated	internal	m2_member_loop.c	4	27	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct P`
+38	not.wellformed	internal	m2_member_loop.c	4	27	internal check: well-formedness of the trusted contract of the allocation of an array of `struct P`
+38	postcondition.violated	internal	m2_member_loop.c	4	27	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct P`
+39	not.wellformed	internal	m2_member_loop.c	4	27	internal check: well-formedness of the trusted contract of the allocation of an array of `struct P`
+39	postcondition.violated	internal	m2_member_loop.c	4	27	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct P`
+53	call.precondition	internal	m2_member_loop.c	4	27	internal check: Silicon's own check of the allocation of `a`
+55	assert.failed	out-of-bounds	m2_member_loop.c	4	49	writes `a[0]`, whose index may be outside `a`
+57	assert.failed	permission	m2_member_loop.c	4	49	writes `a[0].x` without owning it: the object it points to may have ended
+60	assert.failed	out-of-bounds	m2_member_loop.c	4	61	writes `a[1]`, whose index may be outside `a`
+62	assert.failed	permission	m2_member_loop.c	4	61	writes `a[1].x` without owning it: the object it points to may have ended
+67	assert.failed[insufficient.permission]	permission	m2_member_loop.c	7	3	this loop begins without the permission to the member `x` of every element of `a`
+68	assert.failed[insufficient.permission]	permission	m2_member_loop.c	7	3	this loop begins without the permission to the member `x` of every element of `a`
+70	assert.failed[insufficient.permission]	permission	m2_member_loop.c	7	3	this loop begins without the permission to the member `y` of every element of `a`
+71	assert.failed[insufficient.permission]	permission	m2_member_loop.c	7	3	this loop begins without the permission to the member `y` of every element of `a`
+72	assert.failed	permission	m2_member_loop.c	6	79	in `anyx`: this loop invariant reads `s[i].x`, which this loop does not hold	m2_member_loop.c:3:this is the operation in `anyx`
+73	assert.failed	permission	m2_member_loop.c	6	79	in `anyx`: this loop invariant reads `s[i].x`, which this loop does not hold	m2_member_loop.c:3:this is the operation in `anyx`
+76	invariant.not.established	internal	m2_member_loop.c	7	3	internal check: automatic range invariant of `i`
+76	invariant.not.preserved	internal	m2_member_loop.c	7	3	internal check: automatic range invariant of `i`
+77	invariant.not.established	internal	m2_member_loop.c	7	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+77	invariant.not.preserved	internal	m2_member_loop.c	7	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+78	invariant.not.established	internal	m2_member_loop.c	7	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+78	invariant.not.preserved	internal	m2_member_loop.c	7	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+79	invariant.not.established	internal	m2_member_loop.c	7	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+79	invariant.not.preserved	internal	m2_member_loop.c	7	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+80	invariant.not.established	internal	m2_member_loop.c	7	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+80	invariant.not.preserved	internal	m2_member_loop.c	7	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+81	invariant.not.established	internal	m2_member_loop.c	7	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+81	invariant.not.preserved	internal	m2_member_loop.c	7	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+82	invariant.not.established	internal	m2_member_loop.c	7	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+82	invariant.not.preserved	internal	m2_member_loop.c	7	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+83	invariant.not.established	internal	m2_member_loop.c	7	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+83	invariant.not.preserved	internal	m2_member_loop.c	7	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+84	invariant.not.established	internal	m2_member_loop.c	7	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+84	invariant.not.preserved	internal	m2_member_loop.c	7	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+85	invariant.not.established	internal	m2_member_loop.c	7	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+85	invariant.not.preserved	internal	m2_member_loop.c	7	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+86	invariant.not.established	internal	m2_member_loop.c	7	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+86	invariant.not.preserved	internal	m2_member_loop.c	7	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+87	invariant.not.established	internal	m2_member_loop.c	7	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+87	invariant.not.preserved	internal	m2_member_loop.c	7	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+88	invariant.not.established	invariant-entry	m2_member_loop.c	6	3	this loop invariant may not hold on entry
+88	invariant.not.preserved	invariant-preserved	m2_member_loop.c	6	3	this loop invariant may not be preserved by an iteration
+89	invariant.not.established	out-of-bounds	m2_member_loop.c	6	79	in `anyx`: this loop invariant reads `s[i].x`, whose index may be outside `a`	m2_member_loop.c:3:this is the operation in `anyx`
+89	invariant.not.preserved	out-of-bounds	m2_member_loop.c	6	79	in `anyx`: this loop invariant reads `s[i].x`, whose index may be outside `a`	m2_member_loop.c:3:this is the operation in `anyx`
+90	invariant.not.established	uninitialized	m2_member_loop.c	6	79	in `anyx`: this loop invariant reads `s[i].x` before it is given a value	m2_member_loop.c:3:this is the operation in `anyx`
+90	invariant.not.preserved	uninitialized	m2_member_loop.c	6	79	in `anyx`: this loop invariant reads `s[i].x` before it is given a value	m2_member_loop.c:3:this is the operation in `anyx`
+91	invariant.not.established	out-of-bounds	m2_member_loop.c	6	79	in `anyx`: this loop invariant reads `s[i].x`, whose index may be outside `a`	m2_member_loop.c:3:this is the operation in `anyx`
+91	invariant.not.preserved	out-of-bounds	m2_member_loop.c	6	79	in `anyx`: this loop invariant reads `s[i].x`, whose index may be outside `a`	m2_member_loop.c:3:this is the operation in `anyx`
+92	invariant.not.established	uninitialized	m2_member_loop.c	6	79	in `anyx`: this loop invariant reads `s[i].x` before it is given a value	m2_member_loop.c:3:this is the operation in `anyx`
+92	invariant.not.preserved	uninitialized	m2_member_loop.c	6	79	in `anyx`: this loop invariant reads `s[i].x` before it is given a value	m2_member_loop.c:3:this is the operation in `anyx`
+93	invariant.not.established	invariant-entry	m2_member_loop.c	6	40	this loop invariant may not hold on entry
+93	invariant.not.preserved	invariant-preserved	m2_member_loop.c	6	40	this loop invariant may not be preserved by an iteration
+94	invariant.not.established	overflow	m2_member_loop.c	6	114	signed `int` subtraction may overflow
+94	invariant.not.preserved	overflow	m2_member_loop.c	6	114	signed `int` subtraction may overflow
+95	termination.failed	termination	m2_member_loop.c	6	93	the measure of this loop may not decrease, or may not be bounded below by zero
+97	assert.failed	overflow	m2_member_loop.c	7	19	signed `int` addition may overflow
+99	assert.failed[insufficient.permission]	permission	m2_member_loop.c	7	24	an iteration of this loop ends without the permission to the member `x` of every element of `a` that it began with
+100	assert.failed[insufficient.permission]	permission	m2_member_loop.c	7	24	an iteration of this loop ends without the permission to the member `x` of every element of `a` that it began with
+101	assert.failed	permission	m2_member_loop.c	7	24	an iteration of this loop ends without the permission to the member `x` of every element of `a` that it began with
+102	assert.failed[insufficient.permission]	permission	m2_member_loop.c	7	24	an iteration of this loop ends without the permission to the member `y` of every element of `a` that it began with
+103	assert.failed[insufficient.permission]	permission	m2_member_loop.c	7	24	an iteration of this loop ends without the permission to the member `y` of every element of `a` that it began with
+104	assert.failed	permission	m2_member_loop.c	6	79	in `anyx`: this loop invariant reads `s[i].x`, which this loop does not hold	m2_member_loop.c:3:this is the operation in `anyx`
+105	assert.failed	permission	m2_member_loop.c	6	79	in `anyx`: this loop invariant reads `s[i].x`, which this loop does not hold	m2_member_loop.c:3:this is the operation in `anyx`
+107	assert.failed[insufficient.permission]	lifetime	m2_member_loop.c	7	26	the address of an element of `a` may still be in use when its lifetime ends
+108	assert.failed[insufficient.permission]	lifetime	m2_member_loop.c	7	26	the address of an element of `a` may still be in use when its lifetime ends
+109	assert.failed[insufficient.permission]	lifetime	m2_member_loop.c	7	26	the address of an element of `a` may still be in use when its lifetime ends
+110	assert.failed[insufficient.permission]	lifetime	m2_member_loop.c	7	26	the address of an element of `a` may still be in use when its lifetime ends
+111	assert.failed	lifetime	m2_member_loop.c	7	26	the address of `a` may still be in use when its lifetime ends

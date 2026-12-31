@@ -1,0 +1,96 @@
+31	not.wellformed	internal	st_consume_param.c	19	14	internal check: well-formedness of the trusted contract of program_start for the facts of the globals
+31	postcondition.violated	internal	st_consume_param.c	19	14	internal check: Silicon's own check of the trusted contract of program_start for the facts of the globals
+32	not.wellformed	internal	st_consume_param.c	19	14	internal check: well-formedness of the trusted contract of program_start for `n`
+32	postcondition.violated	internal	st_consume_param.c	19	14	internal check: Silicon's own check of the trusted contract of program_start for `n`
+38	not.wellformed	internal	st_consume_param.c	13	6	internal check: well-formedness of the contract of `obj_delete`
+39	not.wellformed	internal	st_consume_param.c	13	6	internal check: well-formedness of the contract of `obj_delete`
+40	not.wellformed	internal	st_consume_param.c	13	6	internal check: well-formedness of the contract of `obj_delete`
+41	not.wellformed	internal	st_consume_param.c	13	6	internal check: well-formedness of the contract of `obj_delete`
+42	not.wellformed	internal	st_consume_param.c	14	5	internal check: well-formedness of the contract of `obj_delete`
+43	not.wellformed	internal	st_consume_param.c	13	6	internal check: well-formedness of the contract of `obj_delete`
+44	not.wellformed	internal	st_consume_param.c	15	5	internal check: well-formedness of the contract of `obj_delete`
+44	postcondition.violated	internal	st_consume_param.c	15	5	internal check: Silicon's own check of the postcondition of `obj_delete`
+45	not.wellformed	internal	st_consume_param.c	13	6	internal check: well-formedness of the contract of `obj_delete`
+45	postcondition.violated	internal	st_consume_param.c	13	6	internal check: Silicon's own check of the postcondition of `obj_delete`
+50	not.wellformed	internal	st_consume_param.c	17	5	internal check: well-formedness of the contract of `counter`
+51	not.wellformed	internal	st_consume_param.c	17	5	internal check: well-formedness of the contract of `counter`
+52	not.wellformed	internal	st_consume_param.c	17	5	internal check: well-formedness of the contract of `counter`
+53	not.wellformed	internal	st_consume_param.c	17	5	internal check: well-formedness of the contract of `counter`
+53	postcondition.violated	internal	st_consume_param.c	17	5	internal check: Silicon's own check of the postcondition of `counter`
+54	not.wellformed	internal	st_consume_param.c	17	5	internal check: well-formedness of the contract of `counter`
+54	postcondition.violated	internal	st_consume_param.c	17	5	internal check: Silicon's own check of the postcondition of `counter`
+58	assert.failed	null-dereference	st_consume_param.c	20	7	dereferences `&n`, which may be null
+59	assert.failed	permission	st_consume_param.c	20	7	reads `n` without owning it: `counter` needs `reads(n)` or `owns(n)` in its contract
+60	assert.failed	uninitialized	st_consume_param.c	20	7	`n` may be read here before it is given a value
+62	assert.failed	null-dereference	st_consume_param.c	22	5	dereferences `&n`, which may be null
+63	assert.failed	permission	st_consume_param.c	22	5	reads `n` without owning it: `counter` needs `reads(n)` or `owns(n)` in its contract
+64	assert.failed	uninitialized	st_consume_param.c	22	5	`n` may be read here before it is given a value
+65	assert.failed	overflow	st_consume_param.c	22	5	signed `int` addition may overflow
+67	assert.failed	null-dereference	st_consume_param.c	22	5	dereferences `&n`, which may be null
+68	assert.failed	permission	st_consume_param.c	22	5	writes `n` without owning it: `counter` needs `owns(n)` in its contract
+72	assert.failed	null-dereference	st_consume_param.c	24	10	dereferences `&n`, which may be null
+73	assert.failed	permission	st_consume_param.c	24	10	reads `n` without owning it: `counter` needs `reads(n)` or `owns(n)` in its contract
+74	assert.failed	uninitialized	st_consume_param.c	24	10	`n` may be read here before it is given a value
+76	assert.failed	permission	st_consume_param.c	24	3	returns without owning the `static` local `n` of `counter`, which its contract promises	st_consume_param.c:17:this is the postcondition
+77	assert.failed	internal	st_consume_param.c	24	3	internal check: WF of a pointer parameter
+78	assert.failed	internal	st_consume_param.c	24	3	internal check: a pointer parameter points into its block
+79	assert.failed	permission	st_consume_param.c	24	3	returns without owning the `static` local `n` of `counter`, which its contract promises	st_consume_param.c:17:this is the postcondition
+80	assert.failed	permission	st_consume_param.c	24	3	returns without owning the `static` local `n` of `counter`, which its contract promises	st_consume_param.c:17:this is the postcondition
+81	assert.failed	permission	st_consume_param.c	24	3	returns without owning the `static` local `n` of `counter`, which its contract promises	st_consume_param.c:17:this is the postcondition
+82	assert.failed	permission	st_consume_param.c	24	3	returns without owning the `static` local `n` of `counter`, which its contract promises	st_consume_param.c:17:this is the postcondition
+83	assert.failed	permission	st_consume_param.c	24	3	returns without owning the `static` local `n` of `counter`, which its contract promises	st_consume_param.c:17:this is the postcondition
+85	assert.failed	missing-return	st_consume_param.c	25	1	control may reach the end of `counter` without returning a value
+91	not.wellformed	internal	st_consume_param.c	27	6	internal check: well-formedness of the contract of `use`
+92	not.wellformed	internal	st_consume_param.c	27	6	internal check: well-formedness of the contract of `use`
+93	not.wellformed	internal	st_consume_param.c	27	6	internal check: well-formedness of the contract of `use`
+94	not.wellformed	internal	st_consume_param.c	27	6	internal check: well-formedness of the contract of `use`
+95	not.wellformed	internal	st_consume_param.c	28	5	internal check: well-formedness of the contract of `use`
+96	not.wellformed	internal	st_consume_param.c	27	6	internal check: well-formedness of the contract of `use`
+97	not.wellformed	internal	st_consume_param.c	27	6	internal check: well-formedness of the contract of `use`
+97	postcondition.violated	internal	st_consume_param.c	27	6	internal check: Silicon's own check of the postcondition of `use`
+107	assert.failed	internal	st_consume_param.c	27	6	internal check: two places the contract of `use` owns are different
+108	assert.failed	permission	st_consume_param.c	30	13	passes `p`, which may point outside the structures this function holds
+109	assert.failed	permission	st_consume_param.c	30	13	calls `obj_delete`, which needs to own `*p`, without owning it
+110	assert.failed	permission	st_consume_param.c	30	13	calls `obj_delete`, which needs to own `*p`, without owning it
+111	assert.failed	permission	st_consume_param.c	30	13	calls `obj_delete`, which needs to own `*p`, without owning it
+112	assert.failed	permission	st_consume_param.c	30	13	calls `obj_delete`, which needs to own `*p`, without owning it
+113	assert.failed	permission	st_consume_param.c	30	13	calls `obj_delete`, which needs to own `*p`, without owning it
+114	assert.failed	uninitialized	st_consume_param.c	30	13	passes `p` to `obj_delete`, whose parameter `p` needs `p->v` to have a value; it may not have one here
+115	assert.failed	permission	st_consume_param.c	30	13	calls `obj_delete`, which needs to own `*p`, without owning it
+116	assert.failed	permission	st_consume_param.c	30	13	calls `obj_delete`, which needs to own `*p`, without owning it
+117	assert.failed	permission	st_consume_param.c	30	13	calls `obj_delete`, which needs to own the `static` local `n` of `counter`, without owning it
+118	assert.failed	permission	st_consume_param.c	30	13	calls `obj_delete`, which needs to own the `static` local `n` of `counter`, without owning it
+119	assert.failed	permission	st_consume_param.c	30	13	calls `obj_delete`, which needs to own the `static` local `n` of `counter`, without owning it
+120	assert.failed	permission	st_consume_param.c	30	13	calls `obj_delete`, which needs to own the `static` local `n` of `counter`, without owning it
+121	assert.failed	permission	st_consume_param.c	30	13	calls `obj_delete`, which needs to own the `static` local `n` of `counter`, without owning it
+122	assert.failed	uninitialized	st_consume_param.c	30	13	calls `obj_delete`, which needs the `static` local `n` of `counter` to have a value
+123	assert.failed	permission	st_consume_param.c	30	13	calls `obj_delete`, which needs to own the `static` local `n` of `counter`, without owning it
+124	assert.failed	permission	st_consume_param.c	30	13	calls `obj_delete`, which needs to own the `static` local `n` of `counter`, without owning it
+125	assert.failed	permission	st_consume_param.c	30	13	passes the address of the `static` local `n`, or of a part of it, to `obj_delete`, which may call back into this file and change it: it cannot be given to it under `owns` or `reads` (declare `n` at file scope, where a contract names it)
+131	assert.failed	permission	st_consume_param.c	30	13	calls `obj_delete`, which needs to own `*p`, without owning it
+132	assert.failed	permission	st_consume_param.c	30	13	calls `obj_delete`, which needs to own `*p`, without owning it
+133	assert.failed	permission	st_consume_param.c	30	13	calls `obj_delete`, which needs to own the `static` local `n` of `counter`, without owning it
+134	assert.failed	permission	st_consume_param.c	30	13	calls `obj_delete`, which needs to own the `static` local `n` of `counter`, without owning it
+135	assert.failed	permission	st_consume_param.c	30	13	calls `obj_delete`, which needs to own `*p`, without owning it
+136	assert.failed	permission	st_consume_param.c	30	13	calls `obj_delete`, which needs to own the `static` local `n` of `counter`, without owning it
+137	assert.failed	lifetime	st_consume_param.c	30	14	uses `p` after the object it points to may have ended
+138	call.precondition	internal	st_consume_param.c	30	13	internal check: Silicon's own check of the precondition of `obj_delete`
+139	assert.failed	permission	st_consume_param.c	31	1	returns without owning the `static` local `n` of `counter`, which its contract promises	st_consume_param.c:27:this is the postcondition
+140	assert.failed	internal	st_consume_param.c	31	1	internal check: WF of a pointer parameter
+141	assert.failed	internal	st_consume_param.c	31	1	internal check: a pointer parameter points into its block
+142	assert.failed	permission	st_consume_param.c	31	1	returns without owning the `static` local `n` of `counter`, which its contract promises	st_consume_param.c:27:this is the postcondition
+143	assert.failed	permission	st_consume_param.c	31	1	returns without owning the `static` local `n` of `counter`, which its contract promises	st_consume_param.c:27:this is the postcondition
+144	assert.failed	permission	st_consume_param.c	31	1	returns without owning the `static` local `n` of `counter`, which its contract promises	st_consume_param.c:27:this is the postcondition
+145	assert.failed	permission	st_consume_param.c	31	1	returns without owning the `static` local `n` of `counter`, which its contract promises	st_consume_param.c:27:this is the postcondition
+146	assert.failed	permission	st_consume_param.c	31	1	returns without owning the `static` local `n` of `counter`, which its contract promises	st_consume_param.c:27:this is the postcondition
+152	not.wellformed	internal	st_consume_param.c	13	6	internal check: well-formedness of the contract of `obj_delete (well-formedness)`
+153	not.wellformed	internal	st_consume_param.c	13	6	internal check: well-formedness of the contract of `obj_delete (well-formedness)`
+154	not.wellformed	internal	st_consume_param.c	13	6	internal check: well-formedness of the contract of `obj_delete (well-formedness)`
+155	not.wellformed	internal	st_consume_param.c	13	6	internal check: well-formedness of the contract of `obj_delete (well-formedness)`
+163	not.wellformed	internal	st_consume_param.c	17	5	internal check: well-formedness of the contract of `counter (well-formedness)`
+164	not.wellformed	internal	st_consume_param.c	17	5	internal check: well-formedness of the contract of `counter (well-formedness)`
+165	not.wellformed	internal	st_consume_param.c	17	5	internal check: well-formedness of the contract of `counter (well-formedness)`
+173	not.wellformed	internal	st_consume_param.c	27	6	internal check: well-formedness of the contract of `use (well-formedness)`
+174	not.wellformed	internal	st_consume_param.c	27	6	internal check: well-formedness of the contract of `use (well-formedness)`
+175	not.wellformed	internal	st_consume_param.c	27	6	internal check: well-formedness of the contract of `use (well-formedness)`
+176	not.wellformed	internal	st_consume_param.c	27	6	internal check: well-formedness of the contract of `use (well-formedness)`

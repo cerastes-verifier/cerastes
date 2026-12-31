@@ -851,11 +851,6 @@ void define_quantifier_loops()
        {
            in_loop(k, nonneg_of, LoopForm::While, true);
        });
-    rc("fql_rej_in_do_once", "a quantifier outside the `requires` and `ensures`",
-       [=](Kit& k)
-       {
-           in_loop(k, nonneg_of, LoopForm::DoOnce, false);
-       });
     rc("fql_rej_old_in_invariant", "`cerastes_old` in a loop invariant reads the entry value through",
        [=](Kit& k)
        {
@@ -1139,34 +1134,6 @@ void define_quantifier_loops()
            const Stmt* c {nullptr};
            check_and(k, true, 2, &c);
            k.fail_only("check", c->loc, 2U, 1U);
-       });
-    rc("fql_rej_check_under_or", "not a top-level conjunct",
-       [=](Kit& k)
-       {
-           Function* f {k.fn("f", k.vd, {{"g", k.bl}})};
-           Var* a {arr(k, f, "a", k.i32, 3U)};
-           f->body = k.blk({k.decl(a, nullptr), k.chk(k.lor(k.pv(f, 0), nonneg(k, 0, k.addr(a), N(k, "3"))))});
-           k.done(f);
-       });
-    rc("fql_rej_check_in_cond_arm", "not a top-level conjunct",
-       [=](Kit& k)
-       {
-           Function* f {k.fn("f", k.vd, {{"g", k.bl}})};
-           Var* a {arr(k, f, "a", k.i32, 3U)};
-           f->body =
-               k.blk({k.decl(a, nullptr), k.chk(k.cond(k.pv(f, 0), nonneg(k, 0, k.addr(a), N(k, "3")), k.yes()))});
-           k.done(f);
-       });
-    rc("fql_rej_invariant_under_or", "not a top-level conjunct",
-       [=](Kit& k)
-       {
-           in_loop(
-               k,
-               [=](Kit& kk, Function*, Var* a, Var* i)
-               {
-                   return kk.lor(kk.eq_c(kk.v(i), kk.i32, "0"), nonneg(kk, 0, kk.addr(a), kk.v(i)));
-               },
-               LoopForm::While, false);
        });
     // note 7: a read no place of the loop holds is reported once, as `permission` at the framing assert, not also as `uninitialized` through the dummy `false`
     // void f(int *p, int n) { int i = 0; while (i < n) inv 0 <= i <= n && forall nonneg(p, i) decreases n - i { i++; } }

@@ -1,0 +1,8 @@
+w8_writes_only_acc	silicon w8_writes_only_acc.vpr
+w8_pass_acc	silicon w8_pass_acc.vpr
+w8_pass_np	silicon w8_pass_np.vpr
+w8_wrong_acc	silicon w8_wrong_acc.vpr
+w8_unwritten_acc	silicon w8_unwritten_acc.vpr
+w4_pass_acc	silicon w4_pass_acc.vpr
+w4_wrong_acc	silicon w4_wrong_acc.vpr
+w4_unwritten_acc	silicon w4_unwritten_acc.vpr

@@ -1,0 +1,101 @@
+30	not.wellformed	internal	y_range_rd.c	9	7	internal check: well-formedness of the trusted contract of the allocation of a variable of type `int` whose address is taken
+30	postcondition.violated	internal	y_range_rd.c	9	7	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `int` whose address is taken
+31	not.wellformed	internal	y_range_rd.c	9	7	internal check: well-formedness of the trusted contract of the allocation of a variable of type `int` whose address is taken
+31	postcondition.violated	internal	y_range_rd.c	9	7	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `int` whose address is taken
+36	not.wellformed	internal	y_range_rd.c	5	6	internal check: well-formedness of the contract of `f`
+37	not.wellformed	internal	y_range_rd.c	5	6	internal check: well-formedness of the contract of `f`
+38	not.wellformed	internal	y_range_rd.c	5	6	internal check: well-formedness of the contract of `f`
+39	not.wellformed	internal	y_range_rd.c	6	5	internal check: well-formedness of the contract of `f`
+40	not.wellformed	internal	y_range_rd.c	6	5	internal check: well-formedness of the contract of `f`
+41	not.wellformed	internal	y_range_rd.c	6	5	internal check: well-formedness of the contract of `f`
+42	not.wellformed	internal	y_range_rd.c	6	5	internal check: well-formedness of the contract of `f`
+43	not.wellformed	internal	y_range_rd.c	6	5	internal check: well-formedness of the contract of `f`
+44	not.wellformed	internal	y_range_rd.c	6	5	internal check: well-formedness of the contract of `f`
+45	not.wellformed	internal	y_range_rd.c	6	5	internal check: well-formedness of the contract of `f`
+46	not.wellformed	internal	y_range_rd.c	6	5	internal check: well-formedness of the contract of `f`
+47	not.wellformed	internal	y_range_rd.c	6	5	internal check: well-formedness of the contract of `f`
+48	not.wellformed	internal	y_range_rd.c	6	5	internal check: well-formedness of the contract of `f`
+49	not.wellformed	internal	y_range_rd.c	7	5	internal check: well-formedness of the contract of `f`
+49	postcondition.violated	internal	y_range_rd.c	7	5	internal check: Silicon's own check of the postcondition of `f`
+50	not.wellformed	internal	y_range_rd.c	7	5	internal check: well-formedness of the contract of `f`
+50	postcondition.violated	internal	y_range_rd.c	7	5	internal check: Silicon's own check of the postcondition of `f`
+51	not.wellformed	internal	y_range_rd.c	7	5	internal check: well-formedness of the contract of `f`
+51	postcondition.violated	internal	y_range_rd.c	7	5	internal check: Silicon's own check of the postcondition of `f`
+52	not.wellformed	internal	y_range_rd.c	7	5	internal check: well-formedness of the contract of `f`
+52	postcondition.violated	internal	y_range_rd.c	7	5	internal check: Silicon's own check of the postcondition of `f`
+53	not.wellformed	internal	y_range_rd.c	7	5	internal check: well-formedness of the contract of `f`
+53	postcondition.violated	internal	y_range_rd.c	7	5	internal check: Silicon's own check of the postcondition of `f`
+54	not.wellformed	internal	y_range_rd.c	7	5	internal check: well-formedness of the contract of `f`
+54	postcondition.violated	internal	y_range_rd.c	7	5	internal check: Silicon's own check of the postcondition of `f`
+55	not.wellformed	internal	y_range_rd.c	7	5	internal check: well-formedness of the contract of `f`
+55	postcondition.violated	internal	y_range_rd.c	7	5	internal check: Silicon's own check of the postcondition of `f`
+56	not.wellformed	internal	y_range_rd.c	7	5	internal check: well-formedness of the contract of `f`
+56	postcondition.violated	internal	y_range_rd.c	7	5	internal check: Silicon's own check of the postcondition of `f`
+57	not.wellformed	internal	y_range_rd.c	7	5	internal check: well-formedness of the contract of `f`
+57	postcondition.violated	internal	y_range_rd.c	7	5	internal check: Silicon's own check of the postcondition of `f`
+58	not.wellformed	internal	y_range_rd.c	7	5	internal check: well-formedness of the contract of `f`
+58	postcondition.violated	internal	y_range_rd.c	7	5	internal check: Silicon's own check of the postcondition of `f`
+72	call.precondition	internal	y_range_rd.c	9	7	internal check: Silicon's own check of the allocation of `k`
+73	assert.failed	permission	y_range_rd.c	9	9	writes `k` without owning it: a callee may have kept its object
+79	assert.failed	permission	y_range_rd.c	11	4	calls `g`, which needs to read `a[0..n)`, without the permission to read it
+80	assert.failed	permission	y_range_rd.c	11	4	calls `g`, which needs to read `a[0..n)`, without the permission to read it
+81	assert.failed	permission	y_range_rd.c	11	4	calls `g`, which needs to read `a[0..n)`, without the permission to read it
+85	assert.failed	permission	y_range_rd.c	11	4	calls `g`, which needs to read `a[0..n)`, without the permission to read it
+86	assert.failed	permission	y_range_rd.c	11	4	calls `g`, which needs to read `a[0..n)`, without the permission to read it
+87	assert.failed[insufficient.permission]	permission	y_range_rd.c	11	4	calls `g`, which needs to read `a[0..n)`, without the permission to read it
+88	assert.failed[insufficient.permission]	permission	y_range_rd.c	11	4	calls `g`, which needs to read `a[0..n)`, without the permission to read it
+89	assert.failed	uninitialized	y_range_rd.c	11	4	passes `a` to `g`, whose parameter `a` needs every element of `a[0..n)` to have a value; it may not have one here
+90	assert.failed	permission	y_range_rd.c	11	4	calls `g`, which needs to read `a[0..n)`, without the permission to read it
+91	assert.failed	permission	y_range_rd.c	11	4	calls `g`, which needs to read `a[0..n)`, without the permission to read it
+92	assert.failed	lifetime	y_range_rd.c	11	5	uses `a` after the object it points to may have ended
+93	assert.failed	precondition	y_range_rd.c	11	4	the precondition of `g` may not hold	y_range_rd.c:3:this is the requirement of `g`
+94	call.precondition	internal	y_range_rd.c	11	4	internal check: Silicon's own check of the precondition of `g`
+95	assert.failed	null-dereference	y_range_rd.c	12	6	dereferences `q`, which may be null
+96	assert.failed	permission	y_range_rd.c	12	6	writes `*q` without owning it: the object it points to may have ended, or `q` may be one past the end of its object
+99	assert.failed	lifetime	y_range_rd.c	13	1	the address of `k` may still be in use when its lifetime ends
+101	assert.failed[insufficient.permission]	permission	y_range_rd.c	13	1	returns without the permission to read `a[0..n)` it borrowed	y_range_rd.c:7:this is the postcondition
+102	assert.failed[insufficient.permission]	permission	y_range_rd.c	13	1	returns without the permission to read `a[0..n)` it borrowed	y_range_rd.c:7:this is the postcondition
+103	assert.failed	permission	y_range_rd.c	13	1	returns without the permission to read `a[0..n)` it borrowed	y_range_rd.c:7:this is the postcondition
+104	assert.failed	permission	y_range_rd.c	13	1	returns without the permission to read `a[0..n)` it borrowed	y_range_rd.c:7:this is the postcondition
+105	assert.failed	permission	y_range_rd.c	13	1	returns without the permission to read `a[0..n)` it borrowed	y_range_rd.c:7:this is the postcondition
+106	assert.failed	permission	y_range_rd.c	13	1	returns without the permission to read `a[0..n)` it borrowed	y_range_rd.c:7:this is the postcondition
+107	assert.failed	postcondition	y_range_rd.c	13	1	the postcondition of `f` may not hold	y_range_rd.c:7:this is the postcondition
+114	not.wellformed	internal	y_range_rd.c	2	6	internal check: well-formedness of the contract of `g`
+115	not.wellformed	internal	y_range_rd.c	2	6	internal check: well-formedness of the contract of `g`
+116	not.wellformed	internal	y_range_rd.c	2	6	internal check: well-formedness of the contract of `g`
+117	not.wellformed	internal	y_range_rd.c	3	5	internal check: well-formedness of the contract of `g`
+118	not.wellformed	internal	y_range_rd.c	3	5	internal check: well-formedness of the contract of `g`
+119	not.wellformed	internal	y_range_rd.c	3	5	internal check: well-formedness of the contract of `g`
+120	not.wellformed	internal	y_range_rd.c	3	5	internal check: well-formedness of the contract of `g`
+121	not.wellformed	internal	y_range_rd.c	3	5	internal check: well-formedness of the contract of `g`
+122	not.wellformed	internal	y_range_rd.c	3	5	internal check: well-formedness of the contract of `g`
+123	not.wellformed	internal	y_range_rd.c	3	5	internal check: well-formedness of the contract of `g`
+124	not.wellformed	internal	y_range_rd.c	3	5	internal check: well-formedness of the contract of `g`
+125	not.wellformed	internal	y_range_rd.c	3	5	internal check: well-formedness of the contract of `g`
+126	not.wellformed	internal	y_range_rd.c	3	5	internal check: well-formedness of the contract of `g`
+127	not.wellformed	internal	y_range_rd.c	4	5	internal check: well-formedness of the contract of `g`
+127	postcondition.violated	internal	y_range_rd.c	4	5	internal check: Silicon's own check of the postcondition of `g`
+128	not.wellformed	internal	y_range_rd.c	4	5	internal check: well-formedness of the contract of `g`
+128	postcondition.violated	internal	y_range_rd.c	4	5	internal check: Silicon's own check of the postcondition of `g`
+129	not.wellformed	internal	y_range_rd.c	4	5	internal check: well-formedness of the contract of `g`
+129	postcondition.violated	internal	y_range_rd.c	4	5	internal check: Silicon's own check of the postcondition of `g`
+130	not.wellformed	internal	y_range_rd.c	4	5	internal check: well-formedness of the contract of `g`
+130	postcondition.violated	internal	y_range_rd.c	4	5	internal check: Silicon's own check of the postcondition of `g`
+131	not.wellformed	internal	y_range_rd.c	4	5	internal check: well-formedness of the contract of `g`
+131	postcondition.violated	internal	y_range_rd.c	4	5	internal check: Silicon's own check of the postcondition of `g`
+132	not.wellformed	internal	y_range_rd.c	4	5	internal check: well-formedness of the contract of `g`
+132	postcondition.violated	internal	y_range_rd.c	4	5	internal check: Silicon's own check of the postcondition of `g`
+133	not.wellformed	internal	y_range_rd.c	4	5	internal check: well-formedness of the contract of `g`
+133	postcondition.violated	internal	y_range_rd.c	4	5	internal check: Silicon's own check of the postcondition of `g`
+134	not.wellformed	internal	y_range_rd.c	4	5	internal check: well-formedness of the contract of `g`
+134	postcondition.violated	internal	y_range_rd.c	4	5	internal check: Silicon's own check of the postcondition of `g`
+135	not.wellformed	internal	y_range_rd.c	4	5	internal check: well-formedness of the contract of `g`
+135	postcondition.violated	internal	y_range_rd.c	4	5	internal check: Silicon's own check of the postcondition of `g`
+136	not.wellformed	internal	y_range_rd.c	4	5	internal check: well-formedness of the contract of `g`
+136	postcondition.violated	internal	y_range_rd.c	4	5	internal check: Silicon's own check of the postcondition of `g`
+141	not.wellformed	internal	y_range_rd.c	5	6	internal check: well-formedness of the contract of `f (well-formedness)`
+142	not.wellformed	internal	y_range_rd.c	5	6	internal check: well-formedness of the contract of `f (well-formedness)`
+143	not.wellformed	internal	y_range_rd.c	5	6	internal check: well-formedness of the contract of `f (well-formedness)`
+151	not.wellformed	internal	y_range_rd.c	2	6	internal check: well-formedness of the contract of `g (well-formedness)`
+152	not.wellformed	internal	y_range_rd.c	2	6	internal check: well-formedness of the contract of `g (well-formedness)`
+153	not.wellformed	internal	y_range_rd.c	2	6	internal check: well-formedness of the contract of `g (well-formedness)`

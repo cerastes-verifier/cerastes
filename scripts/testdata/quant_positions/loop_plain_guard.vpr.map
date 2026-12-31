@@ -1,0 +1,58 @@
+30	not.wellformed	internal	m3_plain_loop.c	3	22	internal check: well-formedness of the trusted contract of the allocation of an array of `int`
+31	not.wellformed	internal	m3_plain_loop.c	3	22	internal check: well-formedness of the trusted contract of the allocation of an array of `int`
+31	postcondition.violated	internal	m3_plain_loop.c	3	22	internal check: Silicon's own check of the trusted contract of the allocation of an array of `int`
+32	not.wellformed	internal	m3_plain_loop.c	3	22	internal check: well-formedness of the trusted contract of the allocation of an array of `int`
+32	postcondition.violated	internal	m3_plain_loop.c	3	22	internal check: Silicon's own check of the trusted contract of the allocation of an array of `int`
+33	not.wellformed	internal	m3_plain_loop.c	3	22	internal check: well-formedness of the trusted contract of the allocation of an array of `int`
+33	postcondition.violated	internal	m3_plain_loop.c	3	22	internal check: Silicon's own check of the trusted contract of the allocation of an array of `int`
+34	not.wellformed	internal	m3_plain_loop.c	3	22	internal check: well-formedness of the trusted contract of the allocation of an array of `int`
+34	postcondition.violated	internal	m3_plain_loop.c	3	22	internal check: Silicon's own check of the trusted contract of the allocation of an array of `int`
+35	not.wellformed	internal	m3_plain_loop.c	3	22	internal check: well-formedness of the trusted contract of the allocation of an array of `int`
+35	postcondition.violated	internal	m3_plain_loop.c	3	22	internal check: Silicon's own check of the trusted contract of the allocation of an array of `int`
+49	call.precondition	internal	m3_plain_loop.c	3	22	internal check: Silicon's own check of the allocation of `a`
+51	assert.failed	out-of-bounds	m3_plain_loop.c	3	42	writes `a[0]`, whose index may be outside `a`
+53	assert.failed	permission	m3_plain_loop.c	3	42	writes `a[0]` without owning it: a callee may have kept its object
+56	assert.failed	out-of-bounds	m3_plain_loop.c	3	52	writes `a[1]`, whose index may be outside `a`
+58	assert.failed	permission	m3_plain_loop.c	3	52	writes `a[1]` without owning it: a callee may have kept its object
+63	assert.failed[insufficient.permission]	permission	m3_plain_loop.c	6	3	this loop begins without the permission to every element of `a`
+64	assert.failed[insufficient.permission]	permission	m3_plain_loop.c	6	3	this loop begins without the permission to every element of `a`
+66	assert.failed	permission	m3_plain_loop.c	5	79	in `any`: this loop invariant reads `s[i]`, which this loop does not hold	m3_plain_loop.c:2:this is the operation in `any`
+67	assert.failed	permission	m3_plain_loop.c	5	79	in `any`: this loop invariant reads `s[i]`, which this loop does not hold	m3_plain_loop.c:2:this is the operation in `any`
+70	invariant.not.established	internal	m3_plain_loop.c	6	3	internal check: automatic range invariant of `i`
+70	invariant.not.preserved	internal	m3_plain_loop.c	6	3	internal check: automatic range invariant of `i`
+71	invariant.not.established	internal	m3_plain_loop.c	6	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+71	invariant.not.preserved	internal	m3_plain_loop.c	6	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+72	invariant.not.established	internal	m3_plain_loop.c	6	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+72	invariant.not.preserved	internal	m3_plain_loop.c	6	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+73	invariant.not.established	internal	m3_plain_loop.c	6	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+73	invariant.not.preserved	internal	m3_plain_loop.c	6	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+74	invariant.not.established	internal	m3_plain_loop.c	6	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+74	invariant.not.preserved	internal	m3_plain_loop.c	6	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+75	invariant.not.established	internal	m3_plain_loop.c	6	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+75	invariant.not.preserved	internal	m3_plain_loop.c	6	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+76	invariant.not.established	internal	m3_plain_loop.c	6	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+76	invariant.not.preserved	internal	m3_plain_loop.c	6	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+77	invariant.not.established	invariant-entry	m3_plain_loop.c	5	3	this loop invariant may not hold on entry
+77	invariant.not.preserved	invariant-preserved	m3_plain_loop.c	5	3	this loop invariant may not be preserved by an iteration
+78	invariant.not.established	out-of-bounds	m3_plain_loop.c	5	79	in `any`: this loop invariant reads `s[i]`, whose index may be outside `a`	m3_plain_loop.c:2:this is the operation in `any`
+78	invariant.not.preserved	out-of-bounds	m3_plain_loop.c	5	79	in `any`: this loop invariant reads `s[i]`, whose index may be outside `a`	m3_plain_loop.c:2:this is the operation in `any`
+79	invariant.not.established	uninitialized	m3_plain_loop.c	5	79	in `any`: this loop invariant reads `s[i]` before it is given a value	m3_plain_loop.c:2:this is the operation in `any`
+79	invariant.not.preserved	uninitialized	m3_plain_loop.c	5	79	in `any`: this loop invariant reads `s[i]` before it is given a value	m3_plain_loop.c:2:this is the operation in `any`
+80	invariant.not.established	out-of-bounds	m3_plain_loop.c	5	79	in `any`: this loop invariant reads `s[i]`, whose index may be outside `a`	m3_plain_loop.c:2:this is the operation in `any`
+80	invariant.not.preserved	out-of-bounds	m3_plain_loop.c	5	79	in `any`: this loop invariant reads `s[i]`, whose index may be outside `a`	m3_plain_loop.c:2:this is the operation in `any`
+81	invariant.not.established	uninitialized	m3_plain_loop.c	5	79	in `any`: this loop invariant reads `s[i]` before it is given a value	m3_plain_loop.c:2:this is the operation in `any`
+81	invariant.not.preserved	uninitialized	m3_plain_loop.c	5	79	in `any`: this loop invariant reads `s[i]` before it is given a value	m3_plain_loop.c:2:this is the operation in `any`
+82	invariant.not.established	invariant-entry	m3_plain_loop.c	5	40	this loop invariant may not hold on entry
+82	invariant.not.preserved	invariant-preserved	m3_plain_loop.c	5	40	this loop invariant may not be preserved by an iteration
+83	invariant.not.established	overflow	m3_plain_loop.c	5	113	signed `int` subtraction may overflow
+83	invariant.not.preserved	overflow	m3_plain_loop.c	5	113	signed `int` subtraction may overflow
+84	termination.failed	termination	m3_plain_loop.c	5	92	the measure of this loop may not decrease, or may not be bounded below by zero
+86	assert.failed	overflow	m3_plain_loop.c	6	19	signed `int` addition may overflow
+88	assert.failed[insufficient.permission]	permission	m3_plain_loop.c	6	24	an iteration of this loop ends without the permission to `a` that it began with
+89	assert.failed[insufficient.permission]	permission	m3_plain_loop.c	6	24	an iteration of this loop ends without the permission to `a` that it began with
+90	assert.failed	permission	m3_plain_loop.c	6	24	an iteration of this loop ends without the permission to `a` that it began with
+91	assert.failed	permission	m3_plain_loop.c	5	79	in `any`: this loop invariant reads `s[i]`, which this loop does not hold	m3_plain_loop.c:2:this is the operation in `any`
+92	assert.failed	permission	m3_plain_loop.c	5	79	in `any`: this loop invariant reads `s[i]`, which this loop does not hold	m3_plain_loop.c:2:this is the operation in `any`
+94	assert.failed[insufficient.permission]	lifetime	m3_plain_loop.c	6	26	the address of an element of `a` may still be in use when its lifetime ends
+95	assert.failed[insufficient.permission]	lifetime	m3_plain_loop.c	6	26	the address of an element of `a` may still be in use when its lifetime ends
+96	assert.failed	lifetime	m3_plain_loop.c	6	26	the address of `a` may still be in use when its lifetime ends

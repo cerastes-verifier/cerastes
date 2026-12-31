@@ -1,0 +1,9 @@
+# edg-backend-7, briefing 1 (S19 session 2): Part C onto Commit 2, its inverse, its encoding text
+
+Read `$S/briefings/common.md`, `$S/tools/README`; `$S/il-analyst-C9-report-1.md`; `$S/edg-backend-6-report-1.md` (how the proof of Commit 2 was made; `$S/w2` is the tree of Commit 2's code). Role `edg-backend-7`, state `$S/edg-backend-7-state.md`, report `$S/edg-backend-7-report-1.md`. You are the one writer of `src/` in W now, and own `$S/tools/`, the lane, `internal/encoding.md`. (lint-owner-5 works in `$W/scripts/lint_*` beside you: do not touch `scripts/`.)
+
+1. Apply `$S/part-c.patch` to W (`git apply --3way`, then `git reset -q` so that nothing is staged; new files `git add -N`); HEAD is Commit 2 `1965ce83ee`. Look at each function that Part B and Part C both touch in `lower.cpp` (the call's emission, `unname_gapped_lends` against `unbind_gapped_values`, the binding of a quantifier's argument: `fq_base_formals`) and say in the report how they meet: does an argument bound for a quantifier (Part B, item 6) and a conditional one (Part C, item 10 (b)) in one call take one local or two, and is each row behind its binding? One program with both, right and wrong, through Silicon here (memrun).
+2. Build under the lock, self-test 0 problems, `format.sh --check`; snapshot `refs/tmp/s19-s2-d1`, worktree `$S/d1-wt`, frozen `$S/frozen/d1`, and the lane's binary `d1`. `$S/audit-c/order.py` over the self-test's files: 0.
+3. `unname.py` takes the inverse of E5 (`$S/c2/inv_e5.py`) as a further step, with a test of its own (`--test`), so that one tool gives every file of the row back to the base; the kept copy in `$W/internal/pending/s19/tools/unname.py` is updated too.
+4. `internal/encoding.md`: Part C's half of S19's section, as short as Part B's.
+Hand back. **I run the whole-tree proof myself when the re-read has passed.**

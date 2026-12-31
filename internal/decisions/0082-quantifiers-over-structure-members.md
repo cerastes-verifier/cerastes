@@ -215,6 +215,7 @@ arithmetic; the checker and the encoder refuse it all the same) and its function
 5 at no index without the bound variable at all, `a[r]` too, which Commit 6 lifts); else refused by name. (Commit 6:) An application over a member array is framed by a **cell atom** of the structure or of a
 part that holds the array (`owns(*p)`, `reads(p->t)`, `owns(p->a)`, `owns(gs)`), without a load on its way and without a marker; a range
 over structures and an `owns_block` frame nothing for it (a false `permission`; M8).
+**Amended by record 0086 item 7 (S19):** the refusal of a read at no index of the quantified variable holds for every pointer argument, in a `check` and in the invariant of a `do … while (0)`.
 
 **11. The lint (default deny; amends 0061 item 11, 0062 item 12, 0064 item 17).** It runs in `check.sh` over the
 corpora, not in the tool: a rule too narrow turns a check red, no user meets it. In every claim below **the corpora**

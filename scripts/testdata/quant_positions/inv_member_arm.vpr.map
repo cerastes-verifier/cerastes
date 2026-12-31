@@ -1,0 +1,128 @@
+30	not.wellformed	internal	inv_mem_arm.cpp	6	20	internal check: well-formedness of the contract of `readsp`
+31	not.wellformed	internal	inv_mem_arm.cpp	6	20	internal check: well-formedness of the contract of `readsp`
+32	not.wellformed	internal	inv_mem_arm.cpp	6	20	internal check: well-formedness of the contract of `readsp`
+33	not.wellformed	internal	inv_mem_arm.cpp	6	20	internal check: well-formedness of the contract of `readsp`
+34	not.wellformed	internal	inv_mem_arm.cpp	6	20	internal check: well-formedness of the contract of `readsp`
+35	not.wellformed	internal	inv_mem_arm.cpp	6	20	internal check: well-formedness of the contract of `readsp`
+36	not.wellformed	internal	inv_mem_arm.cpp	6	20	internal check: well-formedness of the contract of `readsp`
+44	not.wellformed	internal	inv_mem_arm.cpp	10	12	internal check: well-formedness of the trusted contract of the allocation of an array of `P`
+45	not.wellformed	internal	inv_mem_arm.cpp	10	12	internal check: well-formedness of the trusted contract of the allocation of an array of `P`
+45	postcondition.violated	internal	inv_mem_arm.cpp	10	12	internal check: Silicon's own check of the trusted contract of the allocation of an array of `P`
+46	not.wellformed	internal	inv_mem_arm.cpp	10	12	internal check: well-formedness of the trusted contract of the allocation of an array of `P`
+46	postcondition.violated	internal	inv_mem_arm.cpp	10	12	internal check: Silicon's own check of the trusted contract of the allocation of an array of `P`
+47	not.wellformed	internal	inv_mem_arm.cpp	10	12	internal check: well-formedness of the trusted contract of the allocation of an array of `P`
+47	postcondition.violated	internal	inv_mem_arm.cpp	10	12	internal check: Silicon's own check of the trusted contract of the allocation of an array of `P`
+48	not.wellformed	internal	inv_mem_arm.cpp	10	12	internal check: well-formedness of the trusted contract of the allocation of an array of `P`
+48	postcondition.violated	internal	inv_mem_arm.cpp	10	12	internal check: Silicon's own check of the trusted contract of the allocation of an array of `P`
+49	not.wellformed	internal	inv_mem_arm.cpp	10	12	internal check: well-formedness of the trusted contract of the allocation of an array of `P`
+49	postcondition.violated	internal	inv_mem_arm.cpp	10	12	internal check: Silicon's own check of the trusted contract of the allocation of an array of `P`
+50	not.wellformed	internal	inv_mem_arm.cpp	10	12	internal check: well-formedness of the trusted contract of the allocation of an array of `P`
+50	postcondition.violated	internal	inv_mem_arm.cpp	10	12	internal check: Silicon's own check of the trusted contract of the allocation of an array of `P`
+51	not.wellformed	internal	inv_mem_arm.cpp	10	12	internal check: well-formedness of the trusted contract of the allocation of an array of `P`
+51	postcondition.violated	internal	inv_mem_arm.cpp	10	12	internal check: Silicon's own check of the trusted contract of the allocation of an array of `P`
+52	not.wellformed	internal	inv_mem_arm.cpp	10	12	internal check: well-formedness of the trusted contract of the allocation of an array of `P`
+52	postcondition.violated	internal	inv_mem_arm.cpp	10	12	internal check: Silicon's own check of the trusted contract of the allocation of an array of `P`
+53	not.wellformed	internal	inv_mem_arm.cpp	10	12	internal check: well-formedness of the trusted contract of the allocation of an array of `P`
+53	postcondition.violated	internal	inv_mem_arm.cpp	10	12	internal check: Silicon's own check of the trusted contract of the allocation of an array of `P`
+58	not.wellformed	internal	inv_mem_arm.cpp	7	6	internal check: well-formedness of the contract of `f`
+59	not.wellformed	internal	inv_mem_arm.cpp	7	6	internal check: well-formedness of the contract of `f`
+60	not.wellformed	internal	inv_mem_arm.cpp	8	3	internal check: well-formedness of the contract of `f`
+61	not.wellformed	internal	inv_mem_arm.cpp	8	3	internal check: well-formedness of the contract of `f`
+62	not.wellformed	internal	inv_mem_arm.cpp	8	3	internal check: well-formedness of the contract of `f`
+63	not.wellformed	internal	inv_mem_arm.cpp	8	3	internal check: well-formedness of the contract of `f`
+64	not.wellformed	internal	inv_mem_arm.cpp	8	3	internal check: well-formedness of the contract of `f`
+65	not.wellformed	internal	inv_mem_arm.cpp	8	3	internal check: well-formedness of the contract of `f`
+66	not.wellformed	internal	inv_mem_arm.cpp	8	3	internal check: well-formedness of the contract of `f`
+67	not.wellformed	internal	inv_mem_arm.cpp	8	3	internal check: well-formedness of the contract of `f`
+68	not.wellformed	internal	inv_mem_arm.cpp	8	3	internal check: well-formedness of the contract of `f`
+89	call.precondition	internal	inv_mem_arm.cpp	10	12	internal check: Silicon's own check of the allocation of `b`
+90	assert.failed	out-of-bounds	inv_mem_arm.cpp	10	21	writes `b[0]`, whose index may be outside `b`
+92	assert.failed	permission	inv_mem_arm.cpp	10	21	writes `b[0].x` without owning it: the object it points to may have ended
+95	assert.failed	out-of-bounds	inv_mem_arm.cpp	10	23	writes `b[0]`, whose index may be outside `b`
+97	assert.failed	permission	inv_mem_arm.cpp	10	23	writes `b[0].y` without owning it: the object it points to may have ended
+100	assert.failed	out-of-bounds	inv_mem_arm.cpp	10	27	writes `b[1]`, whose index may be outside `b`
+102	assert.failed	permission	inv_mem_arm.cpp	10	27	writes `b[1].x` without owning it: the object it points to may have ended
+105	assert.failed	out-of-bounds	inv_mem_arm.cpp	10	29	writes `b[1]`, whose index may be outside `b`
+107	assert.failed	permission	inv_mem_arm.cpp	10	29	writes `b[1].y` without owning it: the object it points to may have ended
+110	assert.failed	out-of-bounds	inv_mem_arm.cpp	10	33	writes `b[2]`, whose index may be outside `b`
+112	assert.failed	permission	inv_mem_arm.cpp	10	33	writes `b[2].x` without owning it: the object it points to may have ended
+115	assert.failed	out-of-bounds	inv_mem_arm.cpp	10	35	writes `b[2]`, whose index may be outside `b`
+117	assert.failed	permission	inv_mem_arm.cpp	10	35	writes `b[2].y` without owning it: the object it points to may have ended
+120	assert.failed	out-of-bounds	inv_mem_arm.cpp	10	39	writes `b[3]`, whose index may be outside `b`
+122	assert.failed	permission	inv_mem_arm.cpp	10	39	writes `b[3].x` without owning it: the object it points to may have ended
+125	assert.failed	out-of-bounds	inv_mem_arm.cpp	10	41	writes `b[3]`, whose index may be outside `b`
+127	assert.failed	permission	inv_mem_arm.cpp	10	41	writes `b[3].y` without owning it: the object it points to may have ended
+135	assert.failed[insufficient.permission]	permission	inv_mem_arm.cpp	14	3	this loop begins without the permission to the member `x` of every element of `b`
+136	assert.failed[insufficient.permission]	permission	inv_mem_arm.cpp	14	3	this loop begins without the permission to the member `x` of every element of `b`
+138	assert.failed[insufficient.permission]	permission	inv_mem_arm.cpp	14	3	this loop begins without the permission to the member `y` of every element of `b`
+139	assert.failed[insufficient.permission]	permission	inv_mem_arm.cpp	14	3	this loop begins without the permission to the member `y` of every element of `b`
+140	assert.failed[insufficient.permission]	permission	inv_mem_arm.cpp	14	3	this loop begins without the permission to every element of `p[0..2)`
+141	assert.failed[insufficient.permission]	permission	inv_mem_arm.cpp	14	3	this loop begins without the permission to every element of `p[0..2)`
+142	assert.failed	permission	inv_mem_arm.cpp	12	62	in `posx`: this loop invariant reads `s[i].x`, which this loop does not hold	inv_mem_arm.cpp:4:this is the operation in `posx`
+145	invariant.not.established	internal	inv_mem_arm.cpp	12	3	internal check: automatic range invariant of `i`
+145	invariant.not.preserved	internal	inv_mem_arm.cpp	12	3	internal check: automatic range invariant of `i`
+146	invariant.not.established	internal	inv_mem_arm.cpp	12	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+146	invariant.not.preserved	internal	inv_mem_arm.cpp	12	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+147	invariant.not.established	internal	inv_mem_arm.cpp	12	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+147	invariant.not.preserved	internal	inv_mem_arm.cpp	12	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+148	invariant.not.established	internal	inv_mem_arm.cpp	12	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+148	invariant.not.preserved	internal	inv_mem_arm.cpp	12	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+149	invariant.not.established	internal	inv_mem_arm.cpp	12	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+149	invariant.not.preserved	internal	inv_mem_arm.cpp	12	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+150	invariant.not.established	internal	inv_mem_arm.cpp	12	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+150	invariant.not.preserved	internal	inv_mem_arm.cpp	12	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+151	invariant.not.established	internal	inv_mem_arm.cpp	12	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+151	invariant.not.preserved	internal	inv_mem_arm.cpp	12	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+152	invariant.not.established	internal	inv_mem_arm.cpp	12	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+152	invariant.not.preserved	internal	inv_mem_arm.cpp	12	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+153	invariant.not.established	internal	inv_mem_arm.cpp	12	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+153	invariant.not.preserved	internal	inv_mem_arm.cpp	12	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+154	invariant.not.established	internal	inv_mem_arm.cpp	12	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+154	invariant.not.preserved	internal	inv_mem_arm.cpp	12	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+155	invariant.not.established	internal	inv_mem_arm.cpp	12	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+155	invariant.not.preserved	internal	inv_mem_arm.cpp	12	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+156	invariant.not.established	internal	inv_mem_arm.cpp	12	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+156	invariant.not.preserved	internal	inv_mem_arm.cpp	12	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+157	invariant.not.established	internal	inv_mem_arm.cpp	12	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+157	invariant.not.preserved	internal	inv_mem_arm.cpp	12	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+158	invariant.not.established	internal	inv_mem_arm.cpp	12	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+158	invariant.not.preserved	internal	inv_mem_arm.cpp	12	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+159	invariant.not.established	internal	inv_mem_arm.cpp	12	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+159	invariant.not.preserved	internal	inv_mem_arm.cpp	12	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+160	invariant.not.established	internal	inv_mem_arm.cpp	12	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+160	invariant.not.preserved	internal	inv_mem_arm.cpp	12	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+161	invariant.not.established	internal	inv_mem_arm.cpp	12	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+161	invariant.not.preserved	internal	inv_mem_arm.cpp	12	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+162	invariant.not.established	internal	inv_mem_arm.cpp	12	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+162	invariant.not.preserved	internal	inv_mem_arm.cpp	12	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+163	invariant.not.established	invariant-entry	inv_mem_arm.cpp	12	3	this loop invariant may not hold on entry
+163	invariant.not.preserved	invariant-preserved	inv_mem_arm.cpp	12	3	this loop invariant may not be preserved by an iteration
+164	invariant.not.established	out-of-bounds	inv_mem_arm.cpp	12	62	in `posx`: this loop invariant reads `s[i].x`, whose index may be outside `b`	inv_mem_arm.cpp:4:this is the operation in `posx`
+164	invariant.not.preserved	out-of-bounds	inv_mem_arm.cpp	12	62	in `posx`: this loop invariant reads `s[i].x`, whose index may be outside `b`	inv_mem_arm.cpp:4:this is the operation in `posx`
+165	invariant.not.established	uninitialized	inv_mem_arm.cpp	12	62	in `posx`: this loop invariant reads `s[i].x` before it is given a value	inv_mem_arm.cpp:4:this is the operation in `posx`
+165	invariant.not.preserved	uninitialized	inv_mem_arm.cpp	12	62	in `posx`: this loop invariant reads `s[i].x` before it is given a value	inv_mem_arm.cpp:4:this is the operation in `posx`
+166	invariant.not.established	invariant-entry	inv_mem_arm.cpp	12	3	this loop invariant may not hold on entry
+166	invariant.not.preserved	invariant-preserved	inv_mem_arm.cpp	12	3	this loop invariant may not be preserved by an iteration
+167	invariant.not.established	overflow	inv_mem_arm.cpp	13	24	signed `int` subtraction may overflow
+167	invariant.not.preserved	overflow	inv_mem_arm.cpp	13	24	signed `int` subtraction may overflow
+168	termination.failed	termination	inv_mem_arm.cpp	13	3	the measure of this loop may not decrease, or may not be bounded below by zero
+170	assert.failed	overflow	inv_mem_arm.cpp	14	25	signed `int` addition may overflow
+172	assert.failed	permission	inv_mem_arm.cpp	14	30	an iteration of this loop ends without the permission to `p[0..2)` that it began with
+173	assert.failed[insufficient.permission]	permission	inv_mem_arm.cpp	14	30	an iteration of this loop ends without the permission to the member `x` of every element of `b` that it began with
+174	assert.failed[insufficient.permission]	permission	inv_mem_arm.cpp	14	30	an iteration of this loop ends without the permission to the member `x` of every element of `b` that it began with
+175	assert.failed	permission	inv_mem_arm.cpp	14	30	an iteration of this loop ends without the permission to the member `x` of every element of `b` that it began with
+176	assert.failed[insufficient.permission]	permission	inv_mem_arm.cpp	14	30	an iteration of this loop ends without the permission to the member `y` of every element of `b` that it began with
+177	assert.failed[insufficient.permission]	permission	inv_mem_arm.cpp	14	30	an iteration of this loop ends without the permission to the member `y` of every element of `b` that it began with
+178	assert.failed[insufficient.permission]	permission	inv_mem_arm.cpp	14	30	an iteration of this loop ends without the permission to `p[0..2)` that it began with
+179	assert.failed[insufficient.permission]	permission	inv_mem_arm.cpp	14	30	an iteration of this loop ends without the permission to `p[0..2)` that it began with
+180	assert.failed	permission	inv_mem_arm.cpp	12	62	in `posx`: this loop invariant reads `s[i].x`, which this loop does not hold	inv_mem_arm.cpp:4:this is the operation in `posx`
+182	assert.failed[insufficient.permission]	lifetime	inv_mem_arm.cpp	15	1	the address of an element of `b` may still be in use when its lifetime ends
+183	assert.failed[insufficient.permission]	lifetime	inv_mem_arm.cpp	15	1	the address of an element of `b` may still be in use when its lifetime ends
+184	assert.failed[insufficient.permission]	lifetime	inv_mem_arm.cpp	15	1	the address of an element of `b` may still be in use when its lifetime ends
+185	assert.failed[insufficient.permission]	lifetime	inv_mem_arm.cpp	15	1	the address of an element of `b` may still be in use when its lifetime ends
+186	assert.failed	lifetime	inv_mem_arm.cpp	15	1	the address of `b` may still be in use when its lifetime ends
+197	not.wellformed	internal	inv_mem_arm.cpp	6	20	internal check: well-formedness of the contract of `readsp (well-formedness)`
+198	not.wellformed	internal	inv_mem_arm.cpp	6	20	internal check: well-formedness of the contract of `readsp (well-formedness)`
+201	assert.failed	permission	inv_mem_arm.cpp	6	96	in `readsp`: reads `*p`, which its `requires` does not own
+206	not.wellformed	internal	inv_mem_arm.cpp	7	6	internal check: well-formedness of the contract of `f (well-formedness)`
+207	not.wellformed	internal	inv_mem_arm.cpp	7	6	internal check: well-formedness of the contract of `f (well-formedness)`

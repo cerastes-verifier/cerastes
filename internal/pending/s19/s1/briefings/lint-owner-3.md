@@ -1,0 +1,7 @@
+# lint-owner-3, briefing 3 (the two should-fix items of Audit AL's second round)
+
+Read `$S/briefings/common.md`; `$S/auditor-report-AL2.md` "Should fix" (its scratch: `$S/audit-al2/`); `$S/lint-owner-2-report-1.md`, `-2.md`. Role `lint-owner-3`, state `$S/lint-owner-3-state.md`, report `$S/lint-owner-3-report-1.md`. You own `$W/scripts/lint_viper.py`, `test_lint_viper.py`, `lint_mutate.py`, `test_lint_mutate.py`, `scripts/testdata/amounts/`; only the two places below change.
+1. `perm_value_ok` (`lint_viper.py` 3888): after the `if div is not None` block, `c ? a : b / n` must not fall through to the generic conditional rule (the auditor's line: `if _perm_divisor(text) is not None: return False`).
+2. `_amount_row_ok` (3403): (a) the leftmost leaf of a `perm(..) >= ..` row's right side is an `amt__<n>` or `t__<n>`; (b) a row's guard is the guard in that amount's own value. The auditor measured both without exception in 2,099 changed files.
+Each gets a test with the auditor's refused lines on a real fixture. If a real file breaks a rule, quote it and leave that rule out.
+Proof: the lint over the 5,780 changed files (`$S/c4-regen`, `$S/c4-st`: the lists of your predecessor in `$S/lint-tools/`), `$S/base/vpr` whole (rule 1 reaches `t__` lines there), and both suites whole through `$S/lint-tools/psuite.py`; at most 6 jobs, detached with a log and an exit file; never wait more than four minutes in one call. Time box 60 minutes. Then hand back: the file is final for the commit.

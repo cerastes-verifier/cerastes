@@ -1,0 +1,27 @@
+41	call.precondition	internal	e20_ie11.c	8	15	internal check: Silicon's own check of the precondition of `get`
+42	assert.failed	lifetime	e20_ie11.c	8	15	uses the pointer after the object it points to may have ended
+44	call.precondition	internal	e20_ie11.c	9	15	internal check: Silicon's own check of the precondition of `get`
+45	assert.failed	lifetime	e20_ie11.c	9	15	uses the pointer after the object it points to may have ended
+47	assert.failed	permission	e20_ie11.c	10	7	calls `give`, which needs `g` to point to a live object
+48	assert.failed	permission	e20_ie11.c	10	7	calls `give`, which needs `g` to point to a live object
+49	assert.failed	permission	e20_ie11.c	10	7	calls `give`, which needs `g` to point to a live object
+53	assert.failed	permission	e20_ie11.c	10	7	calls `give`, which needs `g` to point to a live object
+54	assert.failed	permission	e20_ie11.c	10	7	calls `give`, which needs `g` to point to a live object
+55	assert.failed	permission	e20_ie11.c	10	7	calls `give`, which needs `g` to point to a live object
+56	assert.failed	lifetime	e20_ie11.c	10	8	uses `g` after the object it points to may have ended
+57	call.precondition	internal	e20_ie11.c	10	7	internal check: Silicon's own check of the precondition of `give`
+58	assert.failed	lifetime	e20_ie11.c	11	9	uses `h` after the object it points to may have ended
+65	not.wellformed	internal	e20_ie11.c	3	6	internal check: well-formedness of the contract of `get`
+65	postcondition.violated	internal	e20_ie11.c	3	6	internal check: Silicon's own check of the postcondition of `get`
+66	not.wellformed	internal	e20_ie11.c	3	6	internal check: well-formedness of the contract of `get`
+66	postcondition.violated	internal	e20_ie11.c	3	6	internal check: Silicon's own check of the postcondition of `get`
+67	not.wellformed	internal	e20_ie11.c	3	16	internal check: well-formedness of the contract of `get`
+67	postcondition.violated	internal	e20_ie11.c	3	16	internal check: Silicon's own check of the postcondition of `get`
+73	not.wellformed	internal	e20_ie11.c	4	6	internal check: well-formedness of the contract of `give`
+74	not.wellformed	internal	e20_ie11.c	4	6	internal check: well-formedness of the contract of `give`
+75	not.wellformed	internal	e20_ie11.c	4	19	internal check: well-formedness of the contract of `give`
+76	not.wellformed	internal	e20_ie11.c	4	55	internal check: well-formedness of the contract of `give`
+76	postcondition.violated	internal	e20_ie11.c	4	55	internal check: Silicon's own check of the postcondition of `give`
+81	not.wellformed	internal	e20_ie11.c	3	6	internal check: well-formedness of the contract of `get (well-formedness)`
+89	not.wellformed	internal	e20_ie11.c	4	6	internal check: well-formedness of the contract of `give (well-formedness)`
+90	not.wellformed	internal	e20_ie11.c	4	6	internal check: well-formedness of the contract of `give (well-formedness)`

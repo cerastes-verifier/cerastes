@@ -1,0 +1,60 @@
+30	not.wellformed	internal	g3.c	6	21	internal check: well-formedness of the trusted contract of the allocation of an array of `int`
+31	not.wellformed	internal	g3.c	6	21	internal check: well-formedness of the trusted contract of the allocation of an array of `int`
+31	postcondition.violated	internal	g3.c	6	21	internal check: Silicon's own check of the trusted contract of the allocation of an array of `int`
+32	not.wellformed	internal	g3.c	6	21	internal check: well-formedness of the trusted contract of the allocation of an array of `int`
+32	postcondition.violated	internal	g3.c	6	21	internal check: Silicon's own check of the trusted contract of the allocation of an array of `int`
+33	not.wellformed	internal	g3.c	6	21	internal check: well-formedness of the trusted contract of the allocation of an array of `int`
+33	postcondition.violated	internal	g3.c	6	21	internal check: Silicon's own check of the trusted contract of the allocation of an array of `int`
+34	not.wellformed	internal	g3.c	6	21	internal check: well-formedness of the trusted contract of the allocation of an array of `int`
+34	postcondition.violated	internal	g3.c	6	21	internal check: Silicon's own check of the trusted contract of the allocation of an array of `int`
+35	not.wellformed	internal	g3.c	6	21	internal check: well-formedness of the trusted contract of the allocation of an array of `int`
+35	postcondition.violated	internal	g3.c	6	21	internal check: Silicon's own check of the trusted contract of the allocation of an array of `int`
+40	not.wellformed	internal	g3.c	6	6	internal check: well-formedness of the contract of `f`
+48	call.precondition	internal	g3.c	6	21	internal check: Silicon's own check of the allocation of `a`
+50	assert.failed[insufficient.permission]	lifetime	g3.c	6	39	the address of an element of `a` may still be in use when its lifetime ends
+51	assert.failed[insufficient.permission]	lifetime	g3.c	6	39	the address of an element of `a` may still be in use when its lifetime ends
+52	assert.failed	lifetime	g3.c	6	39	the address of `a` may still be in use when its lifetime ends
+59	assert.failed[insufficient.permission]	permission	g3.c	8	3	this loop begins without the permission to every element of `a`
+60	assert.failed[insufficient.permission]	permission	g3.c	8	3	this loop begins without the permission to every element of `a`
+62	assert.failed	permission	g3.c	7	108	in `any`: this loop invariant reads `s[i]`, which this loop does not hold	g3.c:4:this is the operation in `any`
+63	assert.failed	permission	g3.c	7	108	in `any`: this loop invariant reads `s[i]`, which this loop does not hold	g3.c:4:this is the operation in `any`
+66	invariant.not.established	internal	g3.c	8	3	internal check: automatic range invariant of `i`
+66	invariant.not.preserved	internal	g3.c	8	3	internal check: automatic range invariant of `i`
+67	invariant.not.established	internal	g3.c	8	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+67	invariant.not.preserved	internal	g3.c	8	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+68	invariant.not.established	internal	g3.c	8	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+68	invariant.not.preserved	internal	g3.c	8	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+69	invariant.not.established	internal	g3.c	8	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+69	invariant.not.preserved	internal	g3.c	8	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+70	invariant.not.established	internal	g3.c	8	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+70	invariant.not.preserved	internal	g3.c	8	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+71	invariant.not.established	internal	g3.c	8	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+71	invariant.not.preserved	internal	g3.c	8	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+72	invariant.not.established	internal	g3.c	8	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+72	invariant.not.preserved	internal	g3.c	8	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+73	invariant.not.established	invariant-entry	g3.c	7	3	this loop invariant may not hold on entry
+73	invariant.not.preserved	invariant-preserved	g3.c	7	3	this loop invariant may not be preserved by an iteration
+74	invariant.not.established	invariant-entry	g3.c	7	40	this loop invariant may not hold on entry
+74	invariant.not.preserved	invariant-preserved	g3.c	7	40	this loop invariant may not be preserved by an iteration
+75	invariant.not.established	out-of-bounds	g3.c	7	108	in `any`: this loop invariant reads `s[i]`, whose index may be outside `a`	g3.c:4:this is the operation in `any`
+75	invariant.not.preserved	out-of-bounds	g3.c	7	108	in `any`: this loop invariant reads `s[i]`, whose index may be outside `a`	g3.c:4:this is the operation in `any`
+76	invariant.not.established	uninitialized	g3.c	7	108	in `any`: this loop invariant reads `s[i]` before it is given a value	g3.c:4:this is the operation in `any`
+76	invariant.not.preserved	uninitialized	g3.c	7	108	in `any`: this loop invariant reads `s[i]` before it is given a value	g3.c:4:this is the operation in `any`
+77	invariant.not.established	out-of-bounds	g3.c	7	108	in `any`: this loop invariant reads `s[i]`, whose index may be outside `a`	g3.c:4:this is the operation in `any`
+77	invariant.not.preserved	out-of-bounds	g3.c	7	108	in `any`: this loop invariant reads `s[i]`, whose index may be outside `a`	g3.c:4:this is the operation in `any`
+78	invariant.not.established	uninitialized	g3.c	7	108	in `any`: this loop invariant reads `s[i]` before it is given a value	g3.c:4:this is the operation in `any`
+78	invariant.not.preserved	uninitialized	g3.c	7	108	in `any`: this loop invariant reads `s[i]` before it is given a value	g3.c:4:this is the operation in `any`
+79	invariant.not.established	invariant-entry	g3.c	7	66	this loop invariant may not hold on entry
+79	invariant.not.preserved	invariant-preserved	g3.c	7	66	this loop invariant may not be preserved by an iteration
+80	invariant.not.established	overflow	g3.c	7	149	signed `int` subtraction may overflow
+80	invariant.not.preserved	overflow	g3.c	7	149	signed `int` subtraction may overflow
+81	termination.failed	termination	g3.c	7	128	the measure of this loop may not decrease, or may not be bounded below by zero
+83	assert.failed	overflow	g3.c	8	19	signed `int` addition may overflow
+85	assert.failed[insufficient.permission]	permission	g3.c	8	24	an iteration of this loop ends without the permission to `a` that it began with
+86	assert.failed[insufficient.permission]	permission	g3.c	8	24	an iteration of this loop ends without the permission to `a` that it began with
+87	assert.failed	permission	g3.c	8	24	an iteration of this loop ends without the permission to `a` that it began with
+88	assert.failed	permission	g3.c	7	108	in `any`: this loop invariant reads `s[i]`, which this loop does not hold	g3.c:4:this is the operation in `any`
+89	assert.failed	permission	g3.c	7	108	in `any`: this loop invariant reads `s[i]`, which this loop does not hold	g3.c:4:this is the operation in `any`
+91	assert.failed[insufficient.permission]	lifetime	g3.c	8	26	the address of an element of `a` may still be in use when its lifetime ends
+92	assert.failed[insufficient.permission]	lifetime	g3.c	8	26	the address of an element of `a` may still be in use when its lifetime ends
+93	assert.failed	lifetime	g3.c	8	26	the address of `a` may still be in use when its lifetime ends

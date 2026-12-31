@@ -1,0 +1,72 @@
+31	not.wellformed	internal	g_struct.c	4	6	internal check: well-formedness of the contract of `peek`
+32	not.wellformed	internal	g_struct.c	4	6	internal check: well-formedness of the contract of `peek`
+33	not.wellformed	internal	g_struct.c	4	6	internal check: well-formedness of the contract of `peek`
+34	not.wellformed	internal	g_struct.c	5	5	internal check: well-formedness of the contract of `peek`
+35	not.wellformed	internal	g_struct.c	6	5	internal check: well-formedness of the contract of `peek`
+35	postcondition.violated	internal	g_struct.c	6	5	internal check: Silicon's own check of the postcondition of `peek`
+40	not.wellformed	internal	g_struct.c	7	6	internal check: well-formedness of the contract of `f`
+41	not.wellformed	internal	g_struct.c	7	6	internal check: well-formedness of the contract of `f`
+42	not.wellformed	internal	g_struct.c	8	5	internal check: well-formedness of the contract of `f`
+43	not.wellformed	internal	g_struct.c	9	5	internal check: well-formedness of the contract of `f`
+43	postcondition.violated	internal	g_struct.c	9	5	internal check: Silicon's own check of the postcondition of `f`
+60	assert.failed	permission	g_struct.c	11	7	passes `p`, which may point outside the structures this function holds
+61	assert.failed	permission	g_struct.c	11	7	calls `peek`, which needs to read `*p`, without the permission to read it
+62	assert.failed	permission	g_struct.c	11	7	calls `peek`, which needs to read `*p`, without the permission to read it
+63	assert.failed	permission	g_struct.c	11	7	calls `peek`, which needs to read `*p`, without the permission to read it
+64	assert.failed	permission	g_struct.c	11	7	calls `peek`, which needs to read `*p`, without the permission to read it
+65	assert.failed	permission	g_struct.c	11	7	calls `peek`, which needs to read `*p`, without the permission to read it
+66	assert.failed	uninitialized	g_struct.c	11	7	passes `p` to `peek`, whose parameter `p` needs `p->a` to have a value; it may not have one here
+67	assert.failed	permission	g_struct.c	11	7	calls `peek`, which needs to read `*p`, without the permission to read it
+68	assert.failed	permission	g_struct.c	11	7	calls `peek`, which needs to read `*p`, without the permission to read it
+69	assert.failed	permission	g_struct.c	11	7	calls `peek`, which needs to read `*p`, without the permission to read it
+70	assert.failed	uninitialized	g_struct.c	11	7	passes `p` to `peek`, whose parameter `p` needs `p->b` to have a value; it may not have one here
+71	assert.failed	permission	g_struct.c	11	7	calls `peek`, which needs to read `*p`, without the permission to read it
+72	assert.failed	permission	g_struct.c	11	7	calls `peek`, which needs to read `*p`, without the permission to read it
+80	assert.failed	permission	g_struct.c	11	7	calls `peek`, which needs to read `*p`, without the permission to read it
+81	assert.failed	permission	g_struct.c	11	7	calls `peek`, which needs to read `*p`, without the permission to read it
+82	assert.failed	permission	g_struct.c	11	7	calls `peek`, which needs to read `*p`, without the permission to read it
+83	assert.failed	permission	g_struct.c	11	7	calls `peek`, which needs to read `*p`, without the permission to read it
+84	assert.failed	permission	g_struct.c	11	7	calls `peek`, which needs to read `*p`, without the permission to read it
+85	assert.failed	permission	g_struct.c	11	7	calls `peek`, which needs to read `*p`, without the permission to read it
+86	assert.failed	permission	g_struct.c	11	7	calls `peek`, which needs to read `*p`, without the permission to read it
+87	assert.failed	lifetime	g_struct.c	11	8	uses `p` after the object it points to may have ended
+88	call.precondition	internal	g_struct.c	11	7	internal check: Silicon's own check of the precondition of `peek`
+89	assert.failed	permission	g_struct.c	12	7	passes `p`, which may point outside the structures this function holds
+90	assert.failed	permission	g_struct.c	12	7	calls `peek`, which needs to read `*p`, without the permission to read it
+91	assert.failed	permission	g_struct.c	12	7	calls `peek`, which needs to read `*p`, without the permission to read it
+92	assert.failed	permission	g_struct.c	12	7	calls `peek`, which needs to read `*p`, without the permission to read it
+93	assert.failed	permission	g_struct.c	12	7	calls `peek`, which needs to read `*p`, without the permission to read it
+94	assert.failed	permission	g_struct.c	12	7	calls `peek`, which needs to read `*p`, without the permission to read it
+95	assert.failed	uninitialized	g_struct.c	12	7	passes `p` to `peek`, whose parameter `p` needs `p->a` to have a value; it may not have one here
+96	assert.failed	permission	g_struct.c	12	7	calls `peek`, which needs to read `*p`, without the permission to read it
+97	assert.failed	permission	g_struct.c	12	7	calls `peek`, which needs to read `*p`, without the permission to read it
+98	assert.failed	permission	g_struct.c	12	7	calls `peek`, which needs to read `*p`, without the permission to read it
+99	assert.failed	uninitialized	g_struct.c	12	7	passes `p` to `peek`, whose parameter `p` needs `p->b` to have a value; it may not have one here
+100	assert.failed	permission	g_struct.c	12	7	calls `peek`, which needs to read `*p`, without the permission to read it
+101	assert.failed	permission	g_struct.c	12	7	calls `peek`, which needs to read `*p`, without the permission to read it
+109	assert.failed	permission	g_struct.c	12	7	calls `peek`, which needs to read `*p`, without the permission to read it
+110	assert.failed	permission	g_struct.c	12	7	calls `peek`, which needs to read `*p`, without the permission to read it
+111	assert.failed	permission	g_struct.c	12	7	calls `peek`, which needs to read `*p`, without the permission to read it
+112	assert.failed	permission	g_struct.c	12	7	calls `peek`, which needs to read `*p`, without the permission to read it
+113	assert.failed	permission	g_struct.c	12	7	calls `peek`, which needs to read `*p`, without the permission to read it
+114	assert.failed	permission	g_struct.c	12	7	calls `peek`, which needs to read `*p`, without the permission to read it
+115	assert.failed	permission	g_struct.c	12	7	calls `peek`, which needs to read `*p`, without the permission to read it
+116	assert.failed	lifetime	g_struct.c	12	8	uses `p` after the object it points to may have ended
+117	call.precondition	internal	g_struct.c	12	7	internal check: Silicon's own check of the precondition of `peek`
+118	assert.failed	permission	g_struct.c	13	1	returns without the permission to read `*p`, which it borrowed	g_struct.c:9:this is the postcondition
+119	assert.failed	internal	g_struct.c	13	1	internal check: WF of a pointer parameter
+120	assert.failed	internal	g_struct.c	13	1	internal check: a pointer parameter points into its block
+121	assert.failed	permission	g_struct.c	13	1	returns without the permission to read `*p`, which it borrowed	g_struct.c:9:this is the postcondition
+122	assert.failed	permission	g_struct.c	13	1	returns without the permission to read `*p`, which it borrowed	g_struct.c:9:this is the postcondition
+123	assert.failed	permission	g_struct.c	13	1	returns without the permission to read `*p`, which it borrowed	g_struct.c:9:this is the postcondition
+124	assert.failed	permission	g_struct.c	13	1	returns without the permission to read `*p`, which it borrowed	g_struct.c:9:this is the postcondition
+125	assert.failed	permission	g_struct.c	13	1	returns without the permission to read `*p`, which it borrowed	g_struct.c:9:this is the postcondition
+126	assert.failed	permission	g_struct.c	13	1	returns without the permission to read `*p`, which it borrowed	g_struct.c:9:this is the postcondition
+127	assert.failed	permission	g_struct.c	13	1	returns without the permission to read `*p`, which it borrowed	g_struct.c:9:this is the postcondition
+128	assert.failed	permission	g_struct.c	13	1	returns without the permission to read `*p`, which it borrowed	g_struct.c:9:this is the postcondition
+129	assert.failed	permission	g_struct.c	13	1	returns without the permission to read `*p`, which it borrowed	g_struct.c:9:this is the postcondition
+135	not.wellformed	internal	g_struct.c	4	6	internal check: well-formedness of the contract of `peek (well-formedness)`
+136	not.wellformed	internal	g_struct.c	4	6	internal check: well-formedness of the contract of `peek (well-formedness)`
+137	not.wellformed	internal	g_struct.c	4	6	internal check: well-formedness of the contract of `peek (well-formedness)`
+145	not.wellformed	internal	g_struct.c	7	6	internal check: well-formedness of the contract of `f (well-formedness)`
+146	not.wellformed	internal	g_struct.c	7	6	internal check: well-formedness of the contract of `f (well-formedness)`

@@ -1,0 +1,69 @@
+30	not.wellformed	internal	chk_mem_or.cpp	6	20	internal check: well-formedness of the contract of `readsp`
+31	not.wellformed	internal	chk_mem_or.cpp	6	20	internal check: well-formedness of the contract of `readsp`
+32	not.wellformed	internal	chk_mem_or.cpp	6	20	internal check: well-formedness of the contract of `readsp`
+33	not.wellformed	internal	chk_mem_or.cpp	6	20	internal check: well-formedness of the contract of `readsp`
+34	not.wellformed	internal	chk_mem_or.cpp	6	20	internal check: well-formedness of the contract of `readsp`
+35	not.wellformed	internal	chk_mem_or.cpp	6	20	internal check: well-formedness of the contract of `readsp`
+36	not.wellformed	internal	chk_mem_or.cpp	6	20	internal check: well-formedness of the contract of `readsp`
+44	not.wellformed	internal	chk_mem_or.cpp	10	12	internal check: well-formedness of the trusted contract of the allocation of an array of `P`
+45	not.wellformed	internal	chk_mem_or.cpp	10	12	internal check: well-formedness of the trusted contract of the allocation of an array of `P`
+45	postcondition.violated	internal	chk_mem_or.cpp	10	12	internal check: Silicon's own check of the trusted contract of the allocation of an array of `P`
+46	not.wellformed	internal	chk_mem_or.cpp	10	12	internal check: well-formedness of the trusted contract of the allocation of an array of `P`
+46	postcondition.violated	internal	chk_mem_or.cpp	10	12	internal check: Silicon's own check of the trusted contract of the allocation of an array of `P`
+47	not.wellformed	internal	chk_mem_or.cpp	10	12	internal check: well-formedness of the trusted contract of the allocation of an array of `P`
+47	postcondition.violated	internal	chk_mem_or.cpp	10	12	internal check: Silicon's own check of the trusted contract of the allocation of an array of `P`
+48	not.wellformed	internal	chk_mem_or.cpp	10	12	internal check: well-formedness of the trusted contract of the allocation of an array of `P`
+48	postcondition.violated	internal	chk_mem_or.cpp	10	12	internal check: Silicon's own check of the trusted contract of the allocation of an array of `P`
+49	not.wellformed	internal	chk_mem_or.cpp	10	12	internal check: well-formedness of the trusted contract of the allocation of an array of `P`
+49	postcondition.violated	internal	chk_mem_or.cpp	10	12	internal check: Silicon's own check of the trusted contract of the allocation of an array of `P`
+50	not.wellformed	internal	chk_mem_or.cpp	10	12	internal check: well-formedness of the trusted contract of the allocation of an array of `P`
+50	postcondition.violated	internal	chk_mem_or.cpp	10	12	internal check: Silicon's own check of the trusted contract of the allocation of an array of `P`
+51	not.wellformed	internal	chk_mem_or.cpp	10	12	internal check: well-formedness of the trusted contract of the allocation of an array of `P`
+51	postcondition.violated	internal	chk_mem_or.cpp	10	12	internal check: Silicon's own check of the trusted contract of the allocation of an array of `P`
+52	not.wellformed	internal	chk_mem_or.cpp	10	12	internal check: well-formedness of the trusted contract of the allocation of an array of `P`
+52	postcondition.violated	internal	chk_mem_or.cpp	10	12	internal check: Silicon's own check of the trusted contract of the allocation of an array of `P`
+53	not.wellformed	internal	chk_mem_or.cpp	10	12	internal check: well-formedness of the trusted contract of the allocation of an array of `P`
+53	postcondition.violated	internal	chk_mem_or.cpp	10	12	internal check: Silicon's own check of the trusted contract of the allocation of an array of `P`
+58	not.wellformed	internal	chk_mem_or.cpp	7	6	internal check: well-formedness of the contract of `f`
+59	not.wellformed	internal	chk_mem_or.cpp	7	6	internal check: well-formedness of the contract of `f`
+60	not.wellformed	internal	chk_mem_or.cpp	8	3	internal check: well-formedness of the contract of `f`
+61	not.wellformed	internal	chk_mem_or.cpp	8	3	internal check: well-formedness of the contract of `f`
+62	not.wellformed	internal	chk_mem_or.cpp	8	3	internal check: well-formedness of the contract of `f`
+63	not.wellformed	internal	chk_mem_or.cpp	8	3	internal check: well-formedness of the contract of `f`
+64	not.wellformed	internal	chk_mem_or.cpp	8	3	internal check: well-formedness of the contract of `f`
+65	not.wellformed	internal	chk_mem_or.cpp	8	3	internal check: well-formedness of the contract of `f`
+66	not.wellformed	internal	chk_mem_or.cpp	8	3	internal check: well-formedness of the contract of `f`
+67	not.wellformed	internal	chk_mem_or.cpp	8	3	internal check: well-formedness of the contract of `f`
+68	not.wellformed	internal	chk_mem_or.cpp	8	3	internal check: well-formedness of the contract of `f`
+86	call.precondition	internal	chk_mem_or.cpp	10	12	internal check: Silicon's own check of the allocation of `b`
+87	assert.failed	out-of-bounds	chk_mem_or.cpp	10	21	writes `b[0]`, whose index may be outside `b`
+89	assert.failed	permission	chk_mem_or.cpp	10	21	writes `b[0].x` without owning it: the object it points to may have ended
+92	assert.failed	out-of-bounds	chk_mem_or.cpp	10	23	writes `b[0]`, whose index may be outside `b`
+94	assert.failed	permission	chk_mem_or.cpp	10	23	writes `b[0].y` without owning it: the object it points to may have ended
+97	assert.failed	out-of-bounds	chk_mem_or.cpp	10	27	writes `b[1]`, whose index may be outside `b`
+99	assert.failed	permission	chk_mem_or.cpp	10	27	writes `b[1].x` without owning it: the object it points to may have ended
+102	assert.failed	out-of-bounds	chk_mem_or.cpp	10	29	writes `b[1]`, whose index may be outside `b`
+104	assert.failed	permission	chk_mem_or.cpp	10	29	writes `b[1].y` without owning it: the object it points to may have ended
+107	assert.failed	out-of-bounds	chk_mem_or.cpp	10	33	writes `b[2]`, whose index may be outside `b`
+109	assert.failed	permission	chk_mem_or.cpp	10	33	writes `b[2].x` without owning it: the object it points to may have ended
+112	assert.failed	out-of-bounds	chk_mem_or.cpp	10	35	writes `b[2]`, whose index may be outside `b`
+114	assert.failed	permission	chk_mem_or.cpp	10	35	writes `b[2].y` without owning it: the object it points to may have ended
+117	assert.failed	out-of-bounds	chk_mem_or.cpp	10	39	writes `b[3]`, whose index may be outside `b`
+119	assert.failed	permission	chk_mem_or.cpp	10	39	writes `b[3].x` without owning it: the object it points to may have ended
+122	assert.failed	out-of-bounds	chk_mem_or.cpp	10	41	writes `b[3]`, whose index may be outside `b`
+124	assert.failed	permission	chk_mem_or.cpp	10	41	writes `b[3].y` without owning it: the object it points to may have ended
+127	assert.failed	out-of-bounds	chk_mem_or.cpp	11	38	in `posx`: reads `s[i].x`, whose index may be outside `b`	chk_mem_or.cpp:4:this is the operation in `posx`
+128	assert.failed[insufficient.permission]	permission	chk_mem_or.cpp	11	38	in `posx`: reads `s[i].x` without owning it: a callee may have kept its object	chk_mem_or.cpp:4:this is the operation in `posx`
+129	assert.failed[insufficient.permission]	permission	chk_mem_or.cpp	11	38	in `posx`: reads `s[i].x` without owning it: a callee may have kept its object	chk_mem_or.cpp:4:this is the operation in `posx`
+130	assert.failed	uninitialized	chk_mem_or.cpp	11	38	in `posx`: `s[i].x` may be read here before it is given a value	chk_mem_or.cpp:4:this is the operation in `posx`
+131	assert.failed	check	chk_mem_or.cpp	11	3	this `check` may not hold
+132	assert.failed[insufficient.permission]	lifetime	chk_mem_or.cpp	12	1	the address of an element of `b` may still be in use when its lifetime ends
+133	assert.failed[insufficient.permission]	lifetime	chk_mem_or.cpp	12	1	the address of an element of `b` may still be in use when its lifetime ends
+134	assert.failed[insufficient.permission]	lifetime	chk_mem_or.cpp	12	1	the address of an element of `b` may still be in use when its lifetime ends
+135	assert.failed[insufficient.permission]	lifetime	chk_mem_or.cpp	12	1	the address of an element of `b` may still be in use when its lifetime ends
+136	assert.failed	lifetime	chk_mem_or.cpp	12	1	the address of `b` may still be in use when its lifetime ends
+147	not.wellformed	internal	chk_mem_or.cpp	6	20	internal check: well-formedness of the contract of `readsp (well-formedness)`
+148	not.wellformed	internal	chk_mem_or.cpp	6	20	internal check: well-formedness of the contract of `readsp (well-formedness)`
+151	assert.failed	permission	chk_mem_or.cpp	6	96	in `readsp`: reads `*p`, which its `requires` does not own
+156	not.wellformed	internal	chk_mem_or.cpp	7	6	internal check: well-formedness of the contract of `f (well-formedness)`
+157	not.wellformed	internal	chk_mem_or.cpp	7	6	internal check: well-formedness of the contract of `f (well-formedness)`

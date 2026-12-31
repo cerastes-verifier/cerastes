@@ -1,0 +1,12 @@
+# lint-owner-6, briefing 1 (S19 session 2): the lint reads the local that a call passes (Commit 3L)
+
+Read `$S/briefings/common.md`; record 0086 item 10 (b) and item 11; `$S/part-c-shapes.md` (the forms, "Accept", "Refuse"); `$S/audit-c/report.md` B1 and `$S/audit-c/order.py`; `$S/lint-owner-5-report-1.md` (the lint as Commit 2L has it). Role `lint-owner-6`, state `$S/lint-owner-6-state.md`, report `$S/lint-owner-6-report-1.md`. You own `$W/scripts/lint_viper.py`, `lint_mutate.py`, `test_lint_viper.py`, `test_lint_mutate.py`, `scripts/testdata/`; nothing else.
+
+Commit 2L (the working tree of `scripts/` as you find it; its re-read is running, and a finding in it comes to you) accepts every text of Part C already (the committed lint of Commit 2 did too: 71 test files, 16 self-test files, 10 changed files clean). So only the refusals are new. For a call argument (or an amount row's operand) that is a method-local of type Ref which the method assigns from an expression that holds a conditional (`b__<n>`, `t__<n>`, `bl__<n>`):
+1. it is assigned exactly once, and no line of the method reads it before that assignment (B1's fault; `order.py`'s test);
+2. between the assignment and the call nothing stands that could change the value: an assignment of a variable that the value reads; for a value that reads memory (a field, `perm`, a function that reads the heap) also a method call, a field write, `inhale`, `exhale`, `fold`, `unfold`;
+3. the call does not pass a written-out conditional while such a local with the same text is assigned before it and read by the call's rows (the defect of E6, exit 3).
+One function, dispatched like the others; the message names the local and the line. Accept what the lowering writes: the fallback (the whole call written out), the quantifier's and the range's locals (they follow the same rules or are left to their older ones: say which).
+Tests: one accepted fixture for each shape from `$S/d1`'s output (`$S/orch/lintc/vpr` holds the 41 tests' Viper, `$S/w3/st` the self-test's) and one hand edit for each refusal; mutant classes in `lint_mutate.py` (a second assignment, a swap of the assignment with the row behind it, an operand assigned between, the expression in the place of the local).
+Runs, `CERASTES_JOBS=1` for a lint run, 6 processes at most: both suites; the corpus `$S/w3/vpr` (Commit 3's proof), `$S/w3/st`, `$S/orch/lintc/vpr`: clean.
+Report as usual. A scoped audit follows.

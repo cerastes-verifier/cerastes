@@ -3628,3 +3628,34 @@ statement; the permission rows are the lowering's (record 0078 item 2: an `exhal
   that it says of every `const` leaf that it kept its value: `reject_unrestated_const_leaves`, `const_restated_rule`. The checker's are internal errors behind the encoder's. A restatement is
   `L == cerastes_old(L)`, either side first, with nothing between `==` and the read but, on both sides alike, `ReportAt`, `bool` as 0 or 1 and a `Convert` that holds every value of the operand's
   representation and has no `conversion` row (`whole_conversion`; Audits M3 and M4: no `ToBool`, no lossy cast, not even of an enumeration whose range fits).
+
+## S19: the amounts a call lends (record 0086, Part A; `src/vir/lower.cpp`)
+
+- **Names.** What a call takes of a cell or of an object's liveness stands in a `Perm` local `amt__<n>`, assigned once, right before the call's rows, and read by those rows and by the call. A minimum of
+  several places is taken in steps, `mn__<n> := (x < mn__<m>) ? x : mn__<m>`, so the text grows with the number of places and no longer doubles with each.
+- **Two caps** (each only lowers an amount). A place rooted at a parameter: no more than the caller's own share `amt_<j>` of the atom that gave it. A place in a given result: no more than the output temporary `o` of the
+  call that returned it, as `(none < o) ? o : write`, which leaves a pointer that was assigned on the other path without a cap.
+- **Where the old text stays:** no cap where `older_text` keeps the amount from before question 668 (a held group beside a keeping callee: 0075 item 9, S16's amendment; question 2234), none on a result in a function that
+  holds a group for a `reads` atom the callee does not give back; the whole call written out where its rows stand before another effect of the same expression (question 2231, `unname_gapped_lends`).
+- **The sum rows** (what two atoms take of one cell together) leave out a pair of two different globals.
+- **The lint** (`lint_viper.py`; item 11): such a local is assigned only by these forms, in the run of statements that ends at its call, and a cap is only ever an operand of a minimum.
+
+## S19: a quantified clause at a call and in code (record 0086, Part B; `encode.cpp`, `check.cpp`, `lower.cpp`)
+
+- **Bases** (item 6). `fq_base_formals` (`lower.cpp`) also follows an application of a `pure` function into its `requires`, so the call binds such an argument to a local, as for the callee's own quantifiers.
+- **Unindexed reads** (item 7). Refused where the application is read: `application` (`encode.cpp`) and `apply` (`check.cpp`), in a `check`, a ghost value and the invariant of a `do … while (0)`.
+- **Positions** (item 8). `mark_forall_positions`, one in the encoder and one in the checker, marks every accepted quantifier (`forall_ok_`) and, of those, the ones in a position that item 8 opens (`forall_opened_`: left of `||` anywhere; outside a contract also right of `||` and in an arm).
+  The encoder puts one it refuses on the left of `||` into `forall_left_of_or_`, and one that the `requires` of a `pure` function does not hold as a `&&` conjunct into `forall_pure_or_` (the checker: `clause`).
+- **The invariant of a `do … while (0)`** is opened as a whole: `do_once_invariant()` over `cx_` (`encode.cpp`), `in_once_invariant_` (`check.cpp`). Where `forall_loop_body_ok` and `forall_shape` tested a `check`, they take it too.
+- **Pointer elements** (2235). In an opened position and in that invariant a body that reads a pointer is refused (`forall_reads_pointer`, both sides); `member_reads_under_binder` excludes the invariant.
+- **Forms.** `g || forall ..` and `forall .. || g` lower to `!g ==> (forall ..)`, an arm to `c ==> (..)` or `!c ==> (..)`. A `check` (`Stmt::Kind::Check`) and a `do … while (0)` invariant (`do_once`) assert one line per conjunct, `guard ==> forall ..` (`split_conjuncts`).
+  A loop invariant under `||` or an arm stays one line (`!g ==> (..)`, `c ? (..) : B`), and a later line may name it in its prior. In the marked rows of the reads the reach keeps only what of the position's guard reads no memory (`forall_expr`, `reach_parts`); the other rows stand under the whole guard.
+- **Item 9.** `once_obligations` (`lower.cpp`), for invariants and measures alike, writes an obligation that carries statements (a quantifier's marked rows, the rows of a `pure` application) as those statements, under the earlier clauses, as `emit_full` does; a quantified clause joins no later prior.
+
+## S19: large values, conditional arguments, a pointer a loop writes (record 0086, Part C; `encode.cpp`, `lower.cpp`)
+
+- **By value** (item 10 (a)). A structure of more than `kMaxByValueCells` (256) scalar cells is refused as a parameter or a result (`value_cell_reason` in `signature_vtype`). Reading a function type alone is not limited (`reading_fn_type_`); `indirect_call` refuses a call through such a pointer.
+- **Conditional arguments** (item 10 (b)). Where the value of an argument holds a conditional and the rows bind it (`b__`, `bl__` of `struct_pointer_rows`; the root of a site with array parts), the call passes that local (`passed_value`) and the callee's rows read it (`rows_read_bound_values`).
+  The rows about what the call touches are built over `written`, the values without those locals. A clause row that reads a local bound for the call joins the sets of all arguments (stated limit: a `b__` or `bl__` local has its own argument's set, so a right program can be refused as `unsequenced_calls`).
+  `unbind_gapped_values` puts the value back where the emitted text has, between the assignment and the call, a statement that could change it: an assignment of a variable it reads or, for a value that reads memory (`reads_state`), what `breaks_lend` lists. A range root and a quantifier's base are bound and passed as before; an argument that is one of these and conditional takes one local.
+- **A pointer a loop writes** (item 10 (c)). Where such a local, or a copy of one (`loop_copied`, question 2240), is passed or returned (`loop_stepped_value`), the use states `WF` with its row, so the `lifetime` row fails and not the internal row behind it; per leaf in a structure literal (`agg_wf_stepped_`, `aggregate`). Not for a pointer to a structure (`points_to_struct`): its `permission` row stands there.

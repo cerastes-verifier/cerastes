@@ -1,0 +1,15 @@
+30	not.wellformed	internal	ens_left.c	14	20	internal check: well-formedness of the contract of `never`
+31	not.wellformed	internal	ens_left.c	14	20	internal check: well-formedness of the contract of `never`
+32	not.wellformed	internal	ens_left.c	14	20	internal check: well-formedness of the contract of `never`
+33	not.wellformed	internal	ens_left.c	14	20	internal check: well-formedness of the contract of `never`
+34	not.wellformed	internal	ens_left.c	14	20	internal check: well-formedness of the contract of `never`
+35	not.wellformed	internal	ens_left.c	14	20	internal check: well-formedness of the contract of `never`
+36	not.wellformed	internal	ens_left.c	14	20	internal check: well-formedness of the contract of `never`
+37	not.wellformed	internal	ens_left.c	14	20	internal check: well-formedness of the contract of `never`
+38	not.wellformed	internal	ens_left.c	14	20	internal check: well-formedness of the contract of `never`
+39	postcondition.violated	postcondition	ens_left.c	18	16	`never` may return a value that its postcondition does not allow	ens_left.c:16:this is the postcondition
+39	not.wellformed	internal	ens_left.c	14	20	internal check: well-formedness of the contract of `never`
+52	not.wellformed	internal	ens_left.c	14	20	internal check: well-formedness of the contract of `never (well-formedness)`
+53	not.wellformed	internal	ens_left.c	14	20	internal check: well-formedness of the contract of `never (well-formedness)`
+54	not.wellformed	internal	ens_left.c	14	20	internal check: well-formedness of the contract of `never (well-formedness)`
+57	assert.failed	permission	ens_left.c	16	40	in `nonneg`: the contract of `never` reads `a[i]` without owning it	ens_left.c:11:this is the operation in `nonneg`

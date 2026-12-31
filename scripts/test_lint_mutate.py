@@ -461,6 +461,9 @@ class FqClassTests(unittest.TestCase):
              "fq/block_contract.vpr", "fq/block_two.vpr", "fq/block_struct.vpr", "fq/block_formal.vpr", "fq/block_app.vpr", "fq/block_keep.vpr", "fq/block_struct_two.vpr", "fq/block_app_quantified.vpr",
              # Part F2: a member array as the argument
              "fq/member_two.vpr", "fq/member_keep.vpr", "fq/member_loop.vpr", "fq/member_check.vpr", "fq/member_app_quantified.vpr", "fq/member_global.vpr", "fq/member_nested.vpr")
+    # record 0086 item 8 (S19): claims under guards and arms, for the classes of a quantifier's position (`fq-pos-*`)
+    POSITION_FILES = ("quant_positions/inv_arms.vpr", "quant_positions/inv_and_under_or.vpr", "quant_positions/inv_member_arm.vpr", "quant_positions/inv_heap_guard.vpr",
+                      "quant_positions/check_arms.vpr", "quant_positions/check_member_or.vpr", "quant_positions/check_heap_guard.vpr", "quant_positions/check_pure_guard.vpr")
     # record 0082 items 8 and 11 (Part A1): a count read from memory.  Its classes (`fq-arg-*`) are asked of these files alone: a member count's row that another row of the run repeats, and a
     # leaf table that a binder-free read of a `check` does not need, are no fault that the older classes can ask of them
     ARG_FILES = ("fq/arg_global.vpr", "fq/arg_check.vpr", "fq/arg_check_global.vpr", "fq/arg_loop.vpr", "fq/arg_guard.vpr",
@@ -488,7 +491,7 @@ class FqClassTests(unittest.TestCase):
             out.append((mut, problems(new, new_map) - base))
         return out
 
-    def test_the_classes_are_the_sixty_five_of_record_0082(self):
+    def test_the_classes_are_the_sixty_five_of_record_0082_and_seven_of_record_0086(self):
         self.assertEqual(sorted(lm.FQ_CLASSES), sorted(["fq-read-root", "fq-read-slot", "fq-read-member-index", "fq-read-leaf", "fq-read-crossed", "fq-read-field", "fq-free-receiver",
                                                         "fq-wf-slot-root", "fq-ghost-suffix", "fq-ghost-root", "fq-trigger-root", "fq-false-guard", "fq-false-prior", "fq-true-consequent",
                                                         "fq-false-consequent", "fq-false-condition", "fq-cover-moved", "fq-leaf-read", "fq-leaf-trigger", "fq-leaf-binder-member",
@@ -498,12 +501,13 @@ class FqClassTests(unittest.TestCase):
                                                         "fq-leaf-loop-test", "fq-leaf-loop-row", "fq-leaf-loop-flag", "fq-leaf-loop-bound", "fq-leaf-check-flag", "fq-leaf-check-reach", "fq-leaf-cover", "fq-leaf-old",
                                                         "fq-block-read", "fq-block-trigger", "fq-block-count", "fq-block-index", "fq-block-tie", "fq-block-keep", "fq-block-frame", "fq-block-ghost", "fq-block-fact-c",
                                                         "fq-arg-local-src", "fq-arg-local-never", "fq-arg-local-twice", "fq-arg-local-late", "fq-arg-local-early", "fq-arg-local-stale",
-                                                        "fq-arg-fact-heap", "fq-arg-perm-row", "fq-arg-flag-row", "fq-arg-loop-flag", "fq-arg-loop-framing", "fq-arg-receiver", "fq-arg-arm", "fq-arg-dummy"]))
-        self.assertEqual(len(lm.FQ_CLASSES), 65)
+                                                        "fq-arg-fact-heap", "fq-arg-perm-row", "fq-arg-flag-row", "fq-arg-loop-flag", "fq-arg-loop-framing", "fq-arg-receiver", "fq-arg-arm", "fq-arg-dummy",
+                                                        "fq-pos-not", "fq-pos-implies", "fq-pos-condition", "fq-pos-eq", "fq-pos-ne", "fq-pos-iff", "fq-pos-sibling"]))
+        self.assertEqual(len(lm.FQ_CLASSES), 72)
         self.assertTrue(lm.FQ_CLASSES <= set(lm.CLASSES))
 
     def test_every_class_has_a_mutant_and_the_lint_refuses_every_one(self):
-        older = {c for c in lm.FQ_CLASSES if not c.startswith("fq-arg-")}
+        older = {c for c in lm.FQ_CLASSES if not c.startswith(("fq-arg-", "fq-pos-"))}
         seen = set()
         for name in self.FILES:
             for mut, fresh in self.fresh(name, older):
@@ -516,6 +520,16 @@ class FqClassTests(unittest.TestCase):
         classes = {c for c in lm.FQ_CLASSES if c.startswith("fq-arg-")}
         seen = set()
         for name in self.ARG_FILES:
+            for mut, fresh in self.fresh(name, classes):
+                seen.add(mut.cls)
+                with self.subTest(file=name, cls=mut.cls, line=mut.line):
+                    self.assertTrue(fresh, mut.desc)
+        self.assertEqual(seen, classes)
+
+    def test_every_class_of_a_position_has_a_mutant_and_the_lint_refuses_every_one(self):
+        classes = {c for c in lm.FQ_CLASSES if c.startswith("fq-pos-")}
+        seen = set()
+        for name in self.POSITION_FILES:
             for mut, fresh in self.fresh(name, classes):
                 seen.add(mut.cls)
                 with self.subTest(file=name, cls=mut.cls, line=mut.line):
@@ -3848,6 +3862,49 @@ class CmAwClassTests(unittest.TestCase):
                     text, mapped = lm.apply(lines, map_text, m)
                     self.assertNotEqual(lv.lint_vpr(text, mapped, "F"), [], (name, m.cls, m.desc))
         self.assertEqual(sorted(seen), sorted(classes))
+class AmountClassTests(unittest.TestCase):
+    """Record 0086 item 11 (S19): the classes over the named amounts of calls, on `testdata/amounts`."""
+
+    DATA = Path(__file__).resolve().parent / "testdata" / "amounts"
+    NAMES = ("e20_ie11", "g_struct", "y_range_rd", "lit", "two_ranges", "st_consume_param")
+
+    mutants = RoGpClassTests.mutants
+
+    def test_the_classes(self):
+        self.assertEqual(sorted(lm.AMOUNT_CLASSES), ["amt-after-row", "amt-barrier", "amt-between-call", "amt-cap-alone", "amt-doubled", "amt-guard-dropped", "amt-guard-swapped",
+                                                     "amt-max", "amt-not-output", "amt-second-call", "amt-step-skipped", "amt-sum", "amt-turned", "amt-wildcard"])
+        self.assertFalse(lm.AMOUNT_CLASSES & lm.LEND_CLASSES)
+
+    def test_every_class_has_mutants_and_the_lint_refuses_them(self):
+        seen = {c: 0 for c in lm.AMOUNT_CLASSES}
+        for name in self.NAMES:
+            for m, _line, found in self.mutants(name, lm.AMOUNT_CLASSES, "contracts"):
+                seen[m.cls] += 1
+                self.assertTrue(found, (name, m.cls, m.desc))
+        for c, n in seen.items():
+            self.assertGreater(n, 0, c)
+
+
+class BoundClassTests(unittest.TestCase):
+    """Record 0086 item 10 (b): the classes of the temporary that a call takes (`ba-*`), over the lowering's own text of `testdata/bound_args`."""
+
+    DATA = Path(__file__).resolve().parent / "testdata" / "bound_args"
+    NAMES = ("param", "two", "loop", "count", "leaf")
+
+    mutants = RoGpClassTests.mutants
+
+    def test_the_classes(self):
+        self.assertEqual(sorted(lm.BOUND_CLASSES), ["ba-after-row", "ba-doubled", "ba-memory-written", "ba-operand-assigned", "ba-written-out"])
+        self.assertFalse(lm.BOUND_CLASSES & (lm.LEND_CLASSES | lm.AMOUNT_CLASSES))
+
+    def test_every_class_has_mutants_and_the_rule_refuses_them(self):
+        seen = {c: 0 for c in lm.BOUND_CLASSES}
+        for name in self.NAMES:
+            for m, _line, found in self.mutants(name, lm.BOUND_CLASSES, "contracts"):
+                seen[m.cls] += 1
+                self.assertTrue(any("decision 0086 item 10" in p for p in found), (name, m.cls, m.desc, found))
+        for c, n in seen.items():
+            self.assertGreater(n, 0, c)
 
 
 if __name__ == "__main__":

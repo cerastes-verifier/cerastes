@@ -393,9 +393,7 @@ include::example$memory/struct_local.c[tag=source]
 ----
 
 `cerastes_owns(*p)` of a pointer to a structure owns every member (a `const` one for reading only: <<const-members>>), and
-`+cerastes_old(p->x)+` is the value a member had on entry. (`cerastes_reads(*p)` lends every member, and a call that lends
-a whole structure gets slow with their number: seconds with four members, half a minute with five, and with six or more the run usually ends without a verdict (exit status 3). Name the members that the function reads,
-`+cerastes_reads(p->x)+`.) A function that swaps
+`+cerastes_old(p->x)+` is the value a member had on entry. (`cerastes_reads(*p)` lends every member for reading; a function that reads only some of them may name them, `+cerastes_reads(p->x)+`.) A function that swaps
 two members passes their addresses on, which is VeriFast's `point_mirror`:
 
 [source,c]
@@ -536,6 +534,9 @@ destination must be owned whole. It may also be passed and returned by value, an
 `out-of-bounds` check, as long as the structure holds at most 7 array elements in
 all: a larger one is rejected as a parameter, a result or an argument passed by
 value, and in C as a compound literal used as a value (a copy has no such limit).
+A structure of more than 256 values, the members of nested structures counted, is rejected as a parameter or a result of a function,
+declared or called: pass a pointer, and own the members that the function uses (`cerastes_reads(p->total)`). From about 2,000 values on, `cerastes verify` cannot handle the structure through a pointer either (a known limit, for a later milestone). From a few dozen values on, a structure
+passed by value already takes minutes.
 In pass:[C++], a temporary of such a structure may be the whole initializer of a variable
 (`+S s = S{{1, 2}, 3};+`), and an element of it is a value like `f().data[i]` (`+S{{1, 2}, 3}.data[i]+`); as the argument
 of a call inside a larger initializer (`+int v = first(S{{1, 2}, 3});+`) it is not supported yet.
@@ -1433,10 +1434,10 @@ is reported as not proved otherwise (a known limit, for a later milestone). In a
 `check`, a quantifier over a local array or a range is checked element by element: every
 element must be readable (`permission`), within a local array's bound, and have a value,
 before the fact itself (xref:error-messages.adoc#_check[`check`]). In a loop invariant and a
-`check` a quantifier stands as a conjunct of the clause, it does not dereference an array
+`check` a quantifier does not dereference an array
 argument or compare pointer arguments, and over two reads it computes only with the first;
-in a `check` it reads only elements at the quantified index, of a type that is not a pointer
-(known limits, for a later milestone).
+in a `check`, and in the invariant of a `do … while (0)`, it reads only elements at the quantified index, of a type that is not a pointer
+(known limits, for a later milestone). Where it may stand, beside `||` and in `?:` too, is listed in xref:annotations.adoc#forall[forall].
 
 Every check of the body of `f` (an overflow, a division, an element read without permission) is
 made for every value of the index and reported at the `forall`, with a note at the line of
@@ -1444,10 +1445,10 @@ made for every value of the index and reported at the `forall`, with a note at t
 
 Two more known limits. In an `ensures`, a read outside the quantifier is not related to a quantified `requires`:
 `r == 100 / a[0]` is reported as `division-by-zero` although the `requires` says that every element is positive. Write
-`cerastes_old(a[0])`, or repeat the quantifier in the `ensures` before it. And a `check` cannot call a pure function whose
-quantified `requires` reads an element at another index than the quantified one (`a[0]`): for an array in a structure the
-call is rejected, for any other argument `cerastes verify` ends with an internal error (exit status 3) and without a
-verdict. In a contract and in a loop invariant such a call is accepted.
+`cerastes_old(a[0])`, or repeat the quantifier in the `ensures` before it. And a `check`, a ghost
+variable's value and the invariant of a `do … while (0)` cannot call a pure function whose quantified `requires` also reads an element at another index than the
+quantified one (`a[0]`): the call is rejected at its line. Read the element in a condition of its own there
+(`+cerastes_check(a[0] == 0)+`), or write the quantifier itself. In a contract and in a loop invariant such a call is accepted.
 
 Not supported yet, each rejected with a diagnostic: designators in an array's
 initializer (`{[2] = 5}`: the front end keeps only the index's computed value,
@@ -1529,8 +1530,8 @@ milestone): without `t[0].value = 0;` this `check` is reported as
 xref:error-messages.adoc#_uninitialized[`uninitialized`], although item 0 is free.
 
 An array of structures takes longer to check the more members the structure has, with a quantifier or without. For a
-local array of structures with about eight members `cerastes verify` may end without an answer (exit status 3), also
-when the program is correct (a known limit, for a later milestone).
+local array of two structures with four `int` members and a `check` over all of them it takes about 20 seconds; with eight members
+`cerastes verify` may end without an answer (exit status 3), also when the program is correct (a known limit, for a later milestone).
 
 xref:annotations.adoc#forall[forall] lists what the function may read.
 
@@ -1762,7 +1763,9 @@ include::example$memory/pointer_step.c[tag=source]
 
 An invariant that only places the pointer between the ends of the array
 (`+a <= q && q <= a + n+`), or states a difference (`q - a == i`), does not say which
-element the pointer reaches, and the access is reported although the program is correct.
+element the pointer reaches, and the access is reported although the program is correct. The same goes for a pointer that
+a loop has moved and that the function then passes on or returns, itself or a copy of it (`int *r = q;`): without the equality it is reported as
+xref:error-messages.adoc#_lifetime[`lifetime`] (a pointer to a structure as xref:error-messages.adoc#_permission[`permission`]).
 
 A pointer whose variable owns a block (`CERASTES_OWNING`) cannot be moved: it
 must point to the start of the block it owns, so stepping it is reported at the
@@ -2221,8 +2224,9 @@ include::example$memory/function_pointer_table.c[tag=result]
   bytes of a function pointer or of a structure that holds one (`memcpy`, `memset`: assign the structure instead); an allocated block of several;
   a function type that takes or returns such a structure by
   value; a callback in ghost code or in a measure.
-* A file in which many `static` locals (more than three or four) live beside callbacks or functions defined in other files may take minutes, or run out of
-  memory: a call that may come back speaks of each of them (<<static-locals-callbacks,Calls that may come back>>). Move them to file scope.
+* A file in which many `static` locals live beside callbacks or functions defined in other files takes longer with each such local and each such call, because a call that may come
+  back speaks of every one of them (<<static-locals-callbacks,Calls that may come back>>). A file with four such locals, each in a callback of its own, takes about 15 seconds, and one with
+  eight may end without a verdict (exit status 3). Move them to file scope.
 * A call through a pointer that is lent a local array, in a function that has or reaches a `static` local of another type, can end in a tool failure ("cerastes bug", exit
   status 3) although the program is correct. Move the `static` variable to file scope.
 
@@ -2727,11 +2731,11 @@ beside a new `owns(*p)`): write one atom on the whole place. A reach through the
 result (`+owns(**r)+`) needs an atom on `*r` before it, as every contract read of
 an object does.
 
-A call that keeps the ownership of one argument and gives an owned result
-(`+int *pick(int *a)+`, which takes `+owns(*a)+` and promises only `+owns(*r)+`) can make
-its caller fail to give back another object that it never lent:
-xref:error-messages.adoc#_permission[`permission`] where the caller returns. A known
-limit; a callee that takes nothing and gives an owned result does not have it.
+A call that keeps what it is lent takes only from the caller's own share of that
+object. A known limit: from the third such call over one object on, and for some
+calls where one parameter holds two places, the caller can still be refused with
+xref:error-messages.adoc#_permission[`permission`] where it returns, although it never
+lent what the message names.
 
 *Contracts without a body.* A function declared without a body is trusted, and a
 contract nothing verifies must not promise a right its caller may already hold,
@@ -4199,8 +4203,7 @@ include::example$memory/predicate_address.c[tag=source]
 Its address may be taken for nothing else. Give the local a value before
 the first such call, `NULL` where the function only stores into it (`struct node *head = NULL; make(&head);`). A getter may be applied to it in a `CERASTES_CHECK` (`nodes_count(head) == 1`), and there too it is the list of that moment; the
 local is read before the whole check, so a guard in it (`k == 0 || nodes_count(head) == 1`) does not help where the local has no list yet.
-Each call that takes `&head` makes the next one slower to verify: in one function up to six take seconds, eight about a minute, and ten do not finish within the default
-time limit (exit status 3, no verdict). Write a loop, or split the function.
+Each call that takes `&head` makes the next one slower to verify: ten in one function take about 20 seconds, and the time keeps growing with each further one. Write a loop, or split the function.
 
 A loop builds a list with `push(&head, i)` when its invariant holds the list. `nodes(head)` is the list that `head` points to each time the invariant is read, so it
 holds before the first iteration for the empty list, and at the end of each for the longer one:

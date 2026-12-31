@@ -1,0 +1,9 @@
+# il-analyst-Q7, briefing 1 (S19 session 2): one false refusal, both layers (small; it holds Commit 2)
+
+Read `$S/briefings/common.md`; `$S/audit-q3/report.md`, "Should fix" 1; `$S/il-analyst-Q6-report-1.md`, "Places". Role `il-analyst-Q7`, state `$S/il-analyst-Q7-state.md`, report `$S/il-analyst-Q7-report-1.md` (short). You are the one writer of `src/` in the main worktree W.
+
+1. `forall_uses_pointer` in `src/backend/encode.cpp` (near 38955) and `src/vir/check.cpp` (near 8674): `StrLen` reads through its pointer, as `Deref` does (`return forall_uses_pointer(x->a, true)`); the same for `StrRest` over its operands `a` and `b`. Look through the expression kinds once more for another kind that only reads memory through its operand and is caught by the default (a call of a `pure` getter, `cerastes_old` of a string's length, `memcmp`'s and `strcmp`'s result if they have kinds): report them with what the user sees; change only what plainly reads.
+2. Self-test: one lowering case (`c > 0 || cerastes_forall(nz, s, cerastes_strlen(s))` in a loop invariant) and one rejection case that stays (`s != NULL` as an argument), in `selftest_cases120.inc`.
+3. Programs (front end, then Silicon, 2 at a time under memrun): `$S/audit-q3/v/r_strlen_inv.c`, `r_strlen_req.c` verify; the same with `s` freed before, and with a claim that is false for one character, fail with a user error; the audit's blocking programs (`$S/audit-q2/p/q2/w_ens_*_left.c`, `p/q2x/c_*_left.c`) still end in exit 2.
+4. Write into `$W/tests/memory/` one verifying test (`forall_strlen_argument_or.c`) and into `negative/` its wrong twin, in the style of the `forall_or_right_invariant*` files (test-mutator-8 owns the other tests: touch no other file there).
+5. `format.sh --check`; self-test 0 problems; snapshot `refs/tmp/s19-s2-b5` (`$S/tools/snap.sh`), frozen build `$S/frozen/b5` with `$S/b5-wt` as b4 was made. No regeneration: I run the whole-tree proof on b5 when you hand back.
