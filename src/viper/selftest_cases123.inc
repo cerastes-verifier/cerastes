@@ -292,7 +292,7 @@ void siteread_range(Kit& k, bool freed)
     k.done(f);
     if (freed)
     {
-        k.fail_only("permission", where, 5U, 0U, "needs to own the whole allocation");
+        k.fail_only("permission", where, 5U, 1U, "needs to own the whole allocation");
     }
 }
 
@@ -330,7 +330,9 @@ void siteread_order(Kit& k, bool after)
     k.done(f);
     if (after)
     {
-        k.fail("permission", where, 2U, "", "before that atom");
+        // The row at the end of the body is behind an unconditional `assert false`, so it is never reported here: the C tests loop_atom_read_order_iteration_freed.c
+        // and its _false_alarm twin hold it.
+        k.fail_only("permission", where, 2U, 0U, "before that atom");
     }
 }
 
@@ -380,7 +382,7 @@ void siteread_owner(Kit& k, bool freed)
     k.done(f);
     if (freed)
     {
-        k.fail_only("permission", where, 5U, 0U, "needs to own the whole allocation");
+        k.fail_only("permission", where, 5U, 1U, "needs to own the whole allocation");
     }
 }
 

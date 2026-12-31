@@ -11,6 +11,7 @@ The bracketed origin of each note is kept. Read the block your session needs; no
 - **A runner of 12 jobs needs 36 GB.** Under 16 GB seven runs were killed by the memory limit and read as failures; the kernel's log told the difference.
 - **The pages need two readers.** The first corrected seven sentences and named what it had not reached; the second found ten more there, two of which promised more than the tool proves.
 - **A row's drafts while agents run:** the status entry, the handoff and the plan's closing edit were written with gaps for the numbers in the first two hours; nothing of the close waited for the check's end.
+- **A new VIR self-test case goes through `scripts/run_tests.py` before its commit.** The generator's "0 problems" compares rows, not Silicon's answer. S21's report said "as expected" of six cases that the harness had not run; three expected the wrong row, and the one full check of six rows was red after two hours and forty minutes for it. The orchestrator asks for the harness's count ("10 passed"), and before a joint check runs every new or changed case once (765 cases: a few minutes with 6 jobs).
 
 ## Where a session's time and usage go (measured 2026-12-28, from the transcripts since 2026-12-23)
 

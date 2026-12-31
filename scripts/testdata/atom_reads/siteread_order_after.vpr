@@ -1,6 +1,5 @@
 // the holding atom written after: the guard's read is a row
-// expect: error assert:assertion.false @ L198
-// expect: error assert:assertion.false @ L313
+// expect: error assert:assertion.false @ L197
 // cerastes: Viper emitted from VIR (internal/encoding.md); do not edit
 
 // the memory model (decision 0032 item 5, decision 0028 item 2): one value field and one flag field per cell type, the liveness cell
