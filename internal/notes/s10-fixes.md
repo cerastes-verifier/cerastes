@@ -29,6 +29,9 @@ owner question), F-known (a new form of a class on record: a line, no code), F-t
   (`A5/programs/a1_k1_back_value.c`, `a2_k1_back_fnptr.c`); after a read of `n->value` the same call verifies.
 - **Page (A5):** `verifying.adoc` 2183 to 2188 says that a `.c` file "verifies, or fails, identically in either mode"; `sizeof('a') == 4` verifies as C23 and is an error
   as C++20, both rightly. Narrow the sentence (0003's `int a[] = 1;` breaks it too).
+- **Wrong message (A4's auditor, minor):** a call of a `pure` function in a quantified function's body prints "only `cerastes::old` and `pure` functions can be called here"
+  although the callee is `pure` (`A4/confirm-programs/cyc/c3_three.c` line 8).
+- **Slow (A4's auditor):** `strncpy` from a string parameter into a local buffer and then `strlen`: about two minutes a function; two in one file pass 6 GB.
 - **F-tool (build, fail closed):** `scripts/bootstrap.sh` section 6a stops on a Mac that has `/usr/local/include` ("the search list of libc++ does not end
   in the C list"; the check came with `076022acd`); record 0011 item 4 means such a host to work. Workaround of this session:
   `internal/pending/s10/s1/tools/scrape-shim` on PATH. `internal/pending/s10/s1/edg-backend-report-1.md`.

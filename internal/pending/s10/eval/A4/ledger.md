@@ -74,3 +74,10 @@ by the lint.**
 ## Known class
 
 None of the programs above falls into a known class of the dossier's section 5; no line to report.
+
+## Corrections by the confirmation round (`confirm.md`)
+- **H25:** the cycle through `cerastes_forall` is refused by a rule (no call stands in a quantified function's body while it is read: `src/backend/encode.cpp` 21106,
+  `src/vir/check.cpp` 16515, pinned by `tests/memory/negative/forall_reject_e_call.c`), not by the order in which bodies are read.
+- **H18:** to be read as "a partly written structure cannot be copied" (on the page, `memory.adoc` 428): in 16 of 18 programs the error stands at the copy.
+- **The fail-closed line on the counted fill** (`programs/pc/u3_counted_fill_ok.c`) is no limit: the invariant `i <= n && cerastes_forall(zeroed, p, i)` verifies it, as the Memory page shows.
+- **H17, H22, H29, H31, H32, not reached by the evaluator,** were run by the auditor (40 programs): all held. H34, H36 and H38 stay not reached.

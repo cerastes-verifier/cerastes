@@ -75,3 +75,9 @@ AN ERROR" in a log whose status line says 1 (not 3) would be a candidate; none o
   written; `build/s10/eval/A6/int/batch3.log` now lists 13, and a note at its end says why they are nothing.
 - So the ternary and chained forms are **held** in the annotation form in C++20 (they were "not measured" above); in code form
   and in C23 (`t1`) they stay not measured.
+- The per-name check of the 63 macros finished: **62 verify alone** (their `#ifdef` is not refused), one is refused
+  (`__GCC_ATOMIC_CHAR8_T_LOCK_FREE`). So 60 names that both compilers define and the tool does not, and the 2 that the tool
+  alone defines, pass the gate each in a program of its own (`build/s10/eval/A6/mac/single.log`); F-A6-01's claim says so now.
+- `mc45`, `mc46` (80 compound assignments to memory places) and `mi51`, `mi52` (80 `++`/`--`, through a pointer and on a local),
+  all c23: every function has an error, **held**; `++`/`--` through a pointer is no longer "not reached". `mc44` ran over 800 s:
+  not measured.

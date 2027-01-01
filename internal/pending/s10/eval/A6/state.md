@@ -44,3 +44,4 @@ Kept: this directory (`ledger.md`, `handback.md`, `findings/`, `programs/`).
 - Pragmas (H17), `-D` forms (H26), the `__wf` gate through dispatchers (H24).
 - Layout of structures with `va_list` or `max_align_t` members; `offsetof` into library structures beyond the 37 tried.
 - The slow file `int/mc43.c` (one of its 40 functions takes Silicon over 800 s): which function, and why.
+- `programs/lx/lx04_splice_crlf.c` was run with CRLF line ends; git stores it with LF.
