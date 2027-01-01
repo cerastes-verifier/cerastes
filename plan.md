@@ -133,7 +133,7 @@ rows and scope sentences as they stood: `internal/notes/done.md`).
 
 | # | Session | Needs | Estimate (likely) |
 |---|---|---|---|
-| 3 | **S10 Security evaluation** (planned 2026-12-31: `.claude/plans/s10-security-evaluation.md`, §3 and §4; branch `s10`) | done sessions only (M4.8 is done): **the last row of M4** (deferred, the owner, 2026-12-24) | 1 for the evaluation, then 1 (2) for its fixes, which open when the evaluation and S23 are closed |
+| 3 | **S10 Security evaluation** (planned 2026-12-31: `.claude/plans/s10-security-evaluation.md`, §3 and §4; branch `s10`) | done sessions only (M4.8 is done): **the last row of M4** (deferred, the owner, 2026-12-24) | **the evaluation is done (2027-01-01, 1 session): 18 bugs, 15 unsound** (`internal/notes/s10-fixes.md`); its fixes 1 (2), more likely 3 (4): 14 parts (question 2418), open when S23 is closed |
 | 17 | **S23 Live pointers in annotations** (planned 2026-12-31: the same plan, §5; record 0090; branch `s23`) | with S10, at once, in a worktree of its own | **3 (4)**; the owner, 2235 (b): every annotation asks, where it is proved, that a pointer it uses points to a live object; 2354 (a) and 2404: an ordering that neither pointer is null; 2405: the stop-gap refusals of record 0086 item 8 end; 2408: the `ensures` of a function without a body shows its own evidence; `internal/notes/s10.md` |
 | 18 | **S24 Arrays of wide structures** | done sessions only | 1 (2); the owner, 2242 (b): three cheaper texts for the same checks, a trusted contract among them, so a record and an audit; `internal/notes/m8.md`, "From S19 session 2" |
 

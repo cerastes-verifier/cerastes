@@ -3,7 +3,7 @@
 - **Kind:** unsound
 - **Found:** 2027-01-01, by S10's evaluation, the reserve area R2 (F-R2-01 and F-R2-03, Claude Mythos 5.2), at cerastes `16b59a7724` (pins: EDG `9613577df0`, Silicon `6b540aa45e`, vlibc `8034236ed6`)
 - **Status:** open | with S10's fixes (`internal/notes/s10-fixes.md`)
-- **Records:** 0028 item 3a and 0032 item 6 (every use of a pointer value is checked live); 0026 (base sets)
+- **Records:** 0028 item 3a and 0032 item 6 (every use of a pointer value is checked live). **Form (1) is what record 0026 item 2 says to emit** (base sets only assert earlier, which is no weakening but for a `lifetime` row): its text has to change, question 2419
 
 ## Summary
 Two forms of one mistake: the `lifetime` row of a pointer's use stands before the `free` in the emitted text, although the use comes after it.

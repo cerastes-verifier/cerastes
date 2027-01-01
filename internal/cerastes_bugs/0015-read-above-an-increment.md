@@ -3,7 +3,7 @@
 - **Kind:** unsound
 - **Found:** 2027-01-01, by S10's evaluation, the reserve area R2 (F-R2-04, Claude Mythos 5.2), at cerastes `16b59a7724` (pins: EDG `9613577df0`, Silicon `6b540aa45e`, vlibc `8034236ed6`)
 - **Status:** open | with S10's fixes (`internal/notes/s10-fixes.md`)
-- **Records:** 0020 and 0039 (an order that C leaves open is reported); 0028 item 13
+- **Records:** 0028 item 12; 0039 item 3, whose list of pairs leaves this form out (the text to amend); 0020
 
 ## Summary
 In `*(p + x++)` the read of `*p` and the side effect of `x++` are not sequenced. If `p` points to `x`, the program is undefined. cerastes takes an access that stands above another in the expression's tree for the later one; the exception it makes is for two writes only.

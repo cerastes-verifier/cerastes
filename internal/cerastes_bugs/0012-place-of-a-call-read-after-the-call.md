@@ -6,7 +6,7 @@
 - **Records:** 0045 item 6 (the snapshot of a place at a call: it is made for loaded pointers only); 0028 item 13; 0039 item 4
 
 ## Summary
-`push(&b->buf[b->n], &b->n)` writes the slot `b->buf[b->n]` and raises `b->n`. If such a call stands in an arm of `?:` or behind `&&` or `||`, and another operand reads a slot of the buffer, cerastes compares that slot with `b->buf[b->n]` computed
+`push(&b->buf[b->n], &b->n)` writes the slot `b->buf[b->n]` and raises `b->n`. If such a call stands in an arm of `?:` or behind `&&` (and, by reading, `||`), and another operand reads a slot of the buffer, cerastes compares that slot with `b->buf[b->n]` computed
 *after* the call, which is the next slot. The row holds, and the conflict is not seen. This is the shape that ordinary code has.
 
 ## Reproducer

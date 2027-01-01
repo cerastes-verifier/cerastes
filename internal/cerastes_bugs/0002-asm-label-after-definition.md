@@ -14,8 +14,8 @@ for previously defined entity". The encoder then finds no label. gcc 16 applies 
 the same file reaches the program's own function.
 
 ## Reproducer
-`internal/pending/s10/corpus/findings/confirmed/q5_asm_after_def_strlen.c` (`_strlen` is the symbol of C's `strlen` on macOS; on
-Linux the label is `strlen`):
+`internal/pending/s10/corpus/findings/confirmed/q5_asm_after_def_strlen.c` (`_strlen` is the symbol of C's `strlen` on macOS; **on
+Linux write `strlen`, or the bug looks closed there**):
 ```c
 #include <cerastes.h>
 #include <string.h>

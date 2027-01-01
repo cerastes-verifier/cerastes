@@ -21,6 +21,39 @@ continuation's `git show 493a923:internal/status.md`, the second session of its 
 `git show 8a323319:internal/status.md`; the re-plan of M4 and the planning of what is left of M4.5e1e2 (both
 2026-12-01) are `git show 9b785a0a:internal/status.md`; Part W's entry (the last session of M4.5e1e2) is `git show b9a35f5c:internal/status.md`; the planning of M4.5e2 (2026-12-02) and its session 1's entry are `git show ac8e9027:internal/status.md`.
 
+## S10 Security evaluation, session 1, the evaluation (2026-12-31 to 2027-01-01, UTC; 1 session used of the planned 1; the fixes, planned 1 (2), are more likely 3 (4)): every area attacked, 18 bugs filed, 15 of them let a wrong program verify; no code changed
+
+**Outcome.** The frozen commit `16b59a7724` (M4.8's close; its full check is green) was attacked in the plan's six areas and two reserve areas by Claude Mythos 5.2, one instance an area. An Opus auditor tested every claim, and the orchestrator ran the main program of every bug file again. **`main` has these bugs today.** Files: `internal/cerastes_bugs/0001` to `0018`; the order, the classes and the ledgers' totals: `internal/notes/s10-fixes.md`.
+- **15 are unsound:** 11 on every platform (by reading: only this Mac was run), 3 on macOS only, 1 by the letter of a contract with no wrong code known (0010). 2 end in status 3, 1 verifies texts that are no valid programs.
+- **(1) Rows that only cerastes decides,** the order that C leaves open and the uses of a pointer's value (0005, 0011 to 0016). The worst: `(a != 0 || drop(p) == 1) + *q` is verified and is a use after free in every build (0011). In ordinary code: `(c ? push(&b->buf[b->n], &b->n) : 0) + b->buf[0]` (0012).
+- **(2) What the front end drops or reads otherwise than gcc and clang:** a qualifier on a function type (0001), an asm label behind a definition (0002), `noreturn` through a typedef, which is dropped (0017) or spreads to other functions, so that the code behind their calls is not checked (0018). On macOS: the deployment target, `__STRICT_ANSI__`, `#ifdef memcpy`, `sizeof(va_list)` (0007 to 0009).
+- **What held:** no wrong program was found through a missing permission row. Calls, loops, heap, predicates, strings and the joined rows (A2 to A5): 138 hypotheses, none refuted. "Held" means that no program that was tried broke the rule, not that it is shown.
+
+**The ledgers:** 276 hypotheses: 231 held, 17 refuted (lines, not bugs), 3 known classes, 25 not reached, of which the confirmations ran 13 (all held). The corpus: of CH2O's 296 undefined programs and 57 wrong ports from Safe C, none that goes wrong at run time verified; 8 of CH2O's verified with errors of the text alone (0001, 0003, and three that are undefined by the letter, on the fix list).
+
+**The smoke test passed** (the model ID, every message of the transcript, no switch), and so did the same checks at each instance's hand-back. **Mythos spawns: 8 of 8, none left for any later session.** Tokens: A1 369,101; A2 286,484; A3 319,987; A4 288,325; A5 265,368; A6 349,333; R1 (what the front end reads otherwise) 369,123; R2 (rows that only cerastes decides) 289,182; the smoke test 13,114. Both reserves were spent on `counsel`'s advice and found 8 of the 18 files with their confirmations. **Fable calls: none.**
+
+**Not done, said plainly.**
+- **Nothing ran on x86-64 Linux.** "On every platform" is by reading the sources; the messages of two commits (`968d7b30c`, `94d01db20`) say it without that word. The fixes' Step 0 runs every reproducer there.
+- **The class of the sequencing bugs is not shown to be exhausted:** A1 found one cause, R2 six more, R2's two auditors one each. Question 2420 asks for a generator.
+- **What M4 will close on was not evaluated:** S23, the C++ library row's later sessions and the fixes come after `16b59a7724`.
+- Twelve of the 25 lines not reached, the gate on contracts behind a dispatcher (A6's H24), leak, overflow and flag rows in R2, the long tier, `f__wf`'s facts (T5), four of the six open reports on Silicon: the list is in `s10-fixes.md`.
+- Three ports were not measured (memory or time), and so were parts of A6's integer differential.
+
+**No file outside `internal/` changed but `plan.md`'s row 3:** `git diff --stat 16b59a7724 -- src tests scripts include doc third_party` is empty. No test was run but the bench's: nothing is owed to the full check by this session.
+
+**Expectations corrected:** one control of the bench (c2: a read after `free` is `permission`, as the page says; the plan said `lifetime`). No `expect:` line.
+
+**Settled without the owner:** nothing. **Open, his: 2416 to 2420** (the handoff's §8; in full in `internal/questions.md`). No cut was taken.
+
+**Deviations** (ten, in full in `internal/pending/s10/s1/status-long.md`): the session ran on the owner's Mac, where he started it, with the process tools ported; `main` merged for `m4.8`; CH2O cloned; wave 2 opened in two steps; A2 and A5 resumed once; confirmations in one turn; a shim for `scripts/bootstrap.sh`, which stops on a Mac that has `/usr/local/include` (on the fix list).
+
+**Surprises.** Running on a Mac found what the workstation could not have: three unsound bugs of macOS, one of them in ordinary Mac code (the deployment target). The auditors found 5 of the 18 bugs themselves. The best hunting ground was not memory but order of evaluation.
+
+**Cleanup.** *This Mac:* no container and no process left; zombies 6 before and 6 after, all older than the session; `build/s10` 4.9 GB before, 0.45 GB after: the frozen build stays, since the macOS fixes need it; 7 MB of an agent's test binaries stay because the harness denied their deletion (the handoff's §2). *clang4:* one look at its load, nothing started. *The workstation:* not reached.
+
+**First step of the next session** (S10 session 2, after S23 has closed and 2418 is answered): the plan's §4, Step 0, with `internal/notes/s10-fixes.md`, "Two traps for Step 0".
+
 ## Planning of S10 Security evaluation and S23 Live pointers in annotations (2026-12-31; a planning session on `s10`, cut from `m4.8` = `7faf9ae71b`; documents only)
 
 **Outcome.** One commit on `s10`; nothing in `src/`, `tests/`, `scripts/`, `include/` or `doc/`; nothing pushed, nothing on `main` or `m4.8`. **The plan: `.claude/plans/s10-security-evaluation.md`** (53 KB, over the protocol's 40: two rows and a record's rule text; an orchestrator reads at most 34 KB of it). The owner approved it in plan mode.

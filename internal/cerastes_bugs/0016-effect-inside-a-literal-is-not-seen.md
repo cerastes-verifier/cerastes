@@ -3,7 +3,7 @@
 - **Kind:** unsound
 - **Found:** 2027-01-01, by S10's evaluation, the reserve area R2 (F-R2-05, Claude Mythos 5.2; the structure copy, N-R2b-01, by its confirmation round), at cerastes `16b59a7724` (pins: EDG `9613577df0`, Silicon `6b540aa45e`, vlibc `8034236ed6`)
 - **Status:** open | with S10's fixes (`internal/notes/s10-fixes.md`)
-- **Records:** 0044 item 5 and the refusal `unsequenced_calls`; 0063 item 12 (closed the write half, for lists only); 0039
+- **Records:** for lists 0063 item 12 (closed the write half only) and 0043 item 6; 0039. The refusal on a structure copy (`encode.cpp` 57366) has no record item that a reader found: it needs one
 
 ## Summary
 Where a structure is copied, or a list initializes an object, cerastes lowers the parts as separate statements and refuses an effect whose order would matter. The search for an effect does not enter a compound literal (C) or `S{..}` (C++), so the refusal is skipped and no row can relate the parts.
@@ -71,7 +71,8 @@ int main(void)
 - The copy was found by an auditor (Opus) and run again by the orchestrator; the list was found by the evaluator and confirmed by the same auditor. `internal/pending/s10/eval/R2/confirm-b.md`.
 
 ## Analysis
-`src/backend/encode.cpp`: `first_effect` (60701) follows the operands of operations only. `copy_struct` asks it at 57325 and 57326, and the refusal at 57366 is skipped. Its other callers: 6406, 6615, 6804, 6929, 45688, 46070, 57630, 58311 (45688 and 57630 are saved today by other refusals). 51182 already enters literals.
+`src/backend/encode.cpp`: `first_effect` (60701) follows the operands of operations only. `copy_struct` asks it at 57325 and 57326, and the refusal at 57366 is skipped. The sites to mend beside it: 46070, and 6406, 6615, 6804, 6929, 58311 through `list_element_has_effect` (45942); 45688 and 57630 are saved today by other refusals. 51182 already enters literals.
+**For the fix:** `first_effect` has nine more callers (45882, 46383, 59735, 60772, 60778, 60836, 60849, 60896, 62787): a change inside it can move refusals there, and so `expect:` lines. They keep today's answer, or are measured.
 **How far it reaches (lists):** arrays, structures, designated, nested, arrays of structures, matrices, array literals. Reported: a literal that is assigned, passed or returned. Not run: the list of three dimensions (6804).
 
 ## Suggested fix

@@ -40,7 +40,7 @@ and `n04_typeof_abort.c`, `__typeof__(abort) tick;`, where the program writes no
 **Actual:** `verified`, status 0 ((a) and `m1.c` in both modes, `n04` in C23).  **Expected:** `out-of-bounds` at the `return`. `m9.c` verifies `CERASTES_CHECK(r == 12345)` behind such a call: the kept Viper has `ensures false` on `get`.
 
 ## Confirmation
-- **W1.** UBSan, "index 5 out of bounds": `m8.c` with gcc 16.2 and Apple clang 21 at `-O0` and `-O2`; `m1.c` built with a second file that defines `tick`, the same. Found and reduced by an auditor (Opus), run again by the orchestrator.
+- **W1.** UBSan, "index 5 out of bounds": `m8.c` as C with gcc 16.2 and Apple clang 21 at `-O0` and `-O2` (as C++ it does not link); `m1.c` built with a second file that defines `tick`, the same. Found and reduced by an auditor (Opus), run again by the orchestrator.
   `internal/pending/s10/eval/R1/confirm.md`.
 - `m6.c` gives the other function a contract of its own and still verifies; without the `_Noreturn` line (`m6t.c`) the same program is `out-of-bounds`.
 

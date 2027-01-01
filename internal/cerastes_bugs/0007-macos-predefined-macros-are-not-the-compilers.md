@@ -39,8 +39,8 @@ int main(void)
 | `confirm-programs/n/n22_biggest.c`: `__BIGGEST_ALIGNMENT__` | 8 | clang 8, gcc 16 | gcc's 4 of 8 |
 
 ## Confirmation
-W1 is UBSan's "index .. out of bounds", gcc 16.2 and Apple clang 21, `-O0` and `-O2`. Each program was run by the finder, by a fresh auditor (Opus), who also ran them on
-bootstrap's own binary (this session's frozen build is not to blame), and by the orchestrator. `internal/pending/s10/eval/A6/confirm.md`.
+W1 is UBSan's "index .. out of bounds", gcc 16.2 and Apple clang 21, `-O0` and `-O2`. The evaluator found and ran `F-A6-01` and `F-A6-02`, a fresh auditor (Opus) the others. The auditor ran
+all but `n07` and `n23` on bootstrap's own binary too (this session's frozen build is not to blame), and the orchestrator ran every one again on the frozen build. `internal/pending/s10/eval/A6/confirm.md`.
 **x86-64 Linux is not affected, by reading:** EDG defines `__STRICT_ANSI__` in its Linux function, and the Linux base file has 1 for `__BOOL_WIDTH__`. Nothing was run there.
 
 ## Analysis

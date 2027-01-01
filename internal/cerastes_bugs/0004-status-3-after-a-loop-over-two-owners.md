@@ -18,7 +18,7 @@ a `lifetime` error is due and is reported; beside it a second row fails for a re
 **Actual:** `error: lifetime` at line 33 and status 3, in both modes.  **Expected:** `lifetime` at line 33 alone, status 1.
 
 ## Confirmation
-Reproduced and reduced by a fresh auditor: `internal/pending/s10/corpus/confirm.md`. It also saw a possible false alarm beside it: with `p == t->a.p`
+Reproduced in both modes and reduced by a fresh auditor: `internal/pending/s10/corpus/confirm.md`. The orchestrator's run gave status 3 in C23; its C++20 run passed the 6 GB limit (not measured). It also saw a possible false alarm beside it: with `p == t->a.p`
 added to the invariant (`findings/confirmed/r1_invariant.c`) the tool reports `permission` at line 27, on a program that is right by its reading; not settled.
 
 ## Analysis

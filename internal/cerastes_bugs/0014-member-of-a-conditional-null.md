@@ -36,7 +36,7 @@ int main(void)
 
 ## Analysis
 `src/vir/lower.cpp`: `member_addr` skips its null row when `address_or_null` says yes (22532, 8737 to 8753).
-**How far it reaches:** a nested `?:`, a cast around it, `0` and `nullptr`, arms that are member addresses. **The skipped row has a second half, one past the end:** `&(c == 0 ? &v[2] : &v[0])->y` verifies as well (`f02/m16`), with no null in it: a fix that looks for null only leaves it.
+**How far it reaches:** a nested `?:`, a cast around it, `0` and `nullptr`, arms that are member addresses. **The skipped row has a second half, one past the end:** `&(c == 0 ? &v[2] : &v[0])->y` verifies as well (`f02/m16`; UBSan shows it in clang's `-O2` builds), with no null in it: a fix that looks for null only leaves it.
 Reported: the comma form, `&(..)[0]`, `(..) + 1`, and a pointer formed so that is stored and then compared or written through.
 
 ## Suggested fix
