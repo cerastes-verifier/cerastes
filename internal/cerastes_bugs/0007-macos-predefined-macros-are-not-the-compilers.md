@@ -31,7 +31,7 @@ int main(void)
 
 | Program (under `internal/pending/s10/eval/A6/`) | The tool reads | The compilers here | W1 |
 |---|---|---|---|
-| `confirm-programs/n/n03_osver.c`, `n07_osver_tc.c`: `__MAC_OS_X_VERSION_MIN_REQUIRED`, `MAC_OS_X_VERSION_MIN_REQUIRED` | 140000 | 270200 | 8 of 8 builds |
+| `confirm-programs/n/n03_osver.c`, `n07_osver_tc.c`: `__MAC_OS_X_VERSION_MIN_REQUIRED`, `MAC_OS_X_VERSION_MIN_REQUIRED` | 140000 | gcc 270000, clang 270200 | 8 of 8 builds |
 | `findings/F-A6-01.c`: `#ifdef __STRICT_ANSI__` | not defined | both define it under `-std=c23` and `-std=c++20` | 8 of 8 |
 | `confirm-programs/n/n23_ext1.c`: `#ifdef __STDC_WANT_LIB_EXT1__` behind `<string.h>` (an effect of the line above) | the tool takes the other branch | | 8 of 8 |
 | `findings/F-A6-02.c`: `BOOL_WIDTH` of `<limits.h>` (C23 says 1) | 8 | 1 | 4 of 4 C builds |

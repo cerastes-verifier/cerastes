@@ -10,12 +10,10 @@ owner question), F-known (a new form of a class on record: a line, no code), F-t
 | 0005 `free` beside a callee that asks `cerastes_live` of a pointer that is no argument | unsound | F-row (0028 item 13 says it) | `src/vir/lower.cpp` 26733 to 26744, the gate at 26479 | il-analyst |
 | 0006 status 3 at a call through a pointer to one of two cells | fail closed | F-row (a case split is missing) | `call_atoms`, `src/vir/lower.cpp` 24683, 24718 (not traced) | il-analyst |
 | 0007 predefined macros on macOS; 0008 the macro gate on macOS | unsound (macOS) | F-row (0011 item 4 says it; its list and exemptions were measured on Linux only) | `third_party/edg/src/sys_predef.c` 467 and EDG's macOS base file, or the driver's `-D`/`-U`; `src/backend/config_macros*.{cpp,inc}` | edg-backend |
-| 0009 sizes of `va_list`, `max_align_t` on macOS | unsound (macOS on arm64) | F-rule? (no record speaks of types of the compilers' headers) | `sys_predef.c` 1980; no gate | edg-backend |
+| 0009 sizes of `va_list`, `max_align_t` on macOS | unsound (macOS on arm64) | F-rule, question 2417 | `sys_predef.c` 1980; no gate | edg-backend |
+| 0010 `p != q` in a proved contract | unsound by the letter | F-rule, question 2416 | the clauses' comparisons (0037 item 12); after `git merge s23` | il-analyst |
 
 ## Without a bug file
-- **F-rule, question 2416 (A1's auditor; `A1/confirm-programs/p2/id_requires.c`):** `p != q` in a `requires` means "not the same object and place" in the
-  model (record 0037 item 12; `annotations.adoc` 218 to 233). With `&s.x + 1` and `&s.y` the program verifies and the contract that runs stops (`pre`, 4
-  of 4 builds): the two pointers are equal in the machine. No wrong behaviour of code was shown: a body's own comparison is checked.
 - **F-known (A2, fail closed):** two implicit atoms that can each cover one result, with two `owning` parameters or one beside a `static int`: status 3
   (`internal/pending/s10/eval/A2/programs/h13i_covered_two_owning_right.c`; smallest: `A2/confirm-programs/r1_min.c`). On record at `m8.md` 874 with
   `owning int **`; missing from `m8.md`'s "The deferred list at M4's close", which says that it holds every entry: add the line there. Site:
