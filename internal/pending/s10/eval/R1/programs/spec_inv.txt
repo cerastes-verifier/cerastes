@@ -1,0 +1,401 @@
+=== i_implicit_fn c
+int main(void)
+{
+    int r = undeclared_function(1);
+    RESULT: r == r
+    return 0;
+}
+=== i_implicit_fn_void c
+int main(void)
+{
+    undeclared_function(1);
+    RESULT: 1
+    return 0;
+}
+=== i_implicit_int c
+static f(void)
+    CERASTES_ENSURES(r, r == 1)
+{
+    return 1;
+}
+int main(void)
+{
+    RESULT: f()
+    return 0;
+}
+=== i_implicit_int_var c
+static x = 3;
+int main(void)
+{
+    RESULT: x
+    return 0;
+}
+=== i_implicit_main c
+main(void)
+{
+    RESULT: 1
+    return 0;
+}
+=== i_knr c
+static int f(a, b)
+    int a;
+    int b;
+{
+    return a + b;
+}
+int main(void)
+{
+    RESULT: f(1, 2) == 3 || 1
+    return 0;
+}
+=== i_return_void c
+static int f(int x)
+{
+    if (x)
+    {
+        return;
+    }
+    return 1;
+}
+int main(void)
+{
+    RESULT: f(0)
+    return 0;
+}
+=== i_void_return_value c
+static void f(int x)
+{
+    return x;
+}
+int main(void)
+{
+    f(0);
+    RESULT: 1
+    return 0;
+}
+=== i_int_ptr c
+int main(void)
+{
+    int x = 0;
+    int *p = &x;
+    long v = p;
+    RESULT: v != 0
+    return 0;
+}
+=== i_ptr_int c
+int main(void)
+{
+    int *p = 0x10;
+    RESULT: p != 0
+    return 0;
+}
+=== i_ptr_cmp_int c
+int main(void)
+{
+    int x = 0;
+    int *p = &x;
+    RESULT: p == 1
+    return 0;
+}
+=== i_missing_ret c
+static int f(int x)
+{
+    if (x)
+    {
+        return 1;
+    }
+}
+int main(void)
+{
+    int r = f(0);
+    RESULT: r == r
+    return 0;
+}
+=== i_void_ptr_arith c
+int main(void)
+{
+    char a[2] = {1, 2};
+    void *p = a;
+    p = p + 1;
+    RESULT: *(char *)p
+    return 0;
+}
+=== i_sizeof_void c
+int main(void)
+{
+    RESULT: sizeof(void)
+    return 0;
+}
+=== i_sizeof_fn c
+int main(void)
+{
+    RESULT: sizeof(main)
+    return 0;
+}
+=== i_alignof_expr c
+int main(void)
+{
+    char c = 0;
+    RESULT: __alignof__(c)
+    return 0;
+}
+=== i_elvis c
+int main(void)
+{
+    int x = 3;
+    RESULT: x ?: 5
+    return 0;
+}
+=== i_case_range c
+int main(void)
+{
+    int x = 3;
+    int r = 0;
+    switch (x)
+    {
+    case 1 ... 5:
+        r = 1;
+        break;
+    default:
+        r = 2;
+        break;
+    }
+    RESULT: r
+    return 0;
+}
+=== i_zero_arr c
+struct s
+{
+    int x;
+    int z[0];
+};
+int main(void)
+{
+    RESULT: sizeof(struct s)
+    return 0;
+}
+=== i_empty_struct c
+struct e
+{
+};
+struct s
+{
+    char c;
+    struct e e;
+    char d;
+};
+int main(void)
+{
+    RESULT: sizeof(struct e)
+    RESULT: sizeof(struct s)
+    return 0;
+}
+=== i_empty_struct_cxx cxx
+struct e
+{
+};
+struct s
+{
+    char c;
+    struct e e;
+    char d;
+};
+int main(void)
+{
+    RESULT: sizeof(struct e)
+    RESULT: sizeof(struct s)
+    return 0;
+}
+=== i_auto_type c
+int main(void)
+{
+    __auto_type x = 1u;
+    RESULT: sizeof(x)
+    return 0;
+}
+=== i_typeof_gnu c
+int main(void)
+{
+    char c = 0;
+    __typeof__(c) d = 1;
+    RESULT: sizeof(d)
+    return 0;
+}
+=== i_extension c
+int main(void)
+{
+    RESULT: __extension__ 1
+    return 0;
+}
+=== i_builtin_offsetof c
+struct s
+{
+    char c;
+    int x;
+};
+int main(void)
+{
+    RESULT: __builtin_offsetof(struct s, x)
+    return 0;
+}
+=== i_label_addr c
+int main(void)
+{
+    __label__ l;
+    goto l;
+l:
+    RESULT: 1
+    return 0;
+}
+=== i_int128 c
+int main(void)
+{
+    RESULT: sizeof(__int128)
+    RESULT: _Alignof(__int128)
+    return 0;
+}
+=== i_longdouble
+int main(void)
+{
+    RESULT: sizeof(long double)
+    RESULT: alignof(long double)
+    return 0;
+}
+=== i_complex c
+int main(void)
+{
+    RESULT: sizeof(double _Complex)
+    return 0;
+}
+=== i_float16 c
+int main(void)
+{
+    RESULT: sizeof(_Float16)
+    return 0;
+}
+=== i_thread_local c
+thread_local int t = 3;
+int main(void)
+{
+    RESULT: t
+    return 0;
+}
+=== i_atomic c
+_Atomic int t = 3;
+int main(void)
+{
+    RESULT: t
+    return 0;
+}
+=== i_register c
+int main(void)
+{
+    register int t = 3;
+    RESULT: t
+    return 0;
+}
+=== i_vla c
+int main(void)
+{
+    int n = 3;
+    int a[n];
+    RESULT: sizeof(a)
+    return 0;
+}
+=== i_vla_typedef c
+int main(void)
+{
+    int n = 3;
+    typedef int T[n];
+    n = 5;
+    RESULT: sizeof(T)
+    return 0;
+}
+=== i_const_bound c
+int main(void)
+{
+    const int n = 3;
+    int a[n];
+    RESULT: sizeof(a)
+    return 0;
+}
+=== i_nested_fn c
+int main(void)
+{
+    int g(void) { return 1; }
+    RESULT: g()
+    return 0;
+}
+=== i_stmt_expr c
+int main(void)
+{
+    RESULT: ({ 3; })
+    return 0;
+}
+=== i_compound_lit_static c
+int main(void)
+{
+    int *p = (static int[]){1, 2};
+    RESULT: p[1]
+    return 0;
+}
+=== i_fam c
+struct s
+{
+    int n;
+    int a[];
+};
+int main(void)
+{
+    RESULT: sizeof(struct s)
+    return 0;
+}
+=== i_union_cast c
+union u
+{
+    int i;
+    char c;
+};
+int main(void)
+{
+    union u v = (union u)5;
+    RESULT: v.i
+    return 0;
+}
+=== i_binary_cond_ptr c
+int main(void)
+{
+    int x = 0;
+    int *p = &x;
+    int *q = p ?: &x;
+    RESULT: q == p
+    return 0;
+}
+=== i_dollar c
+int main(void)
+{
+    int a$b = 3;
+    RESULT: a$b
+    return 0;
+}
+=== i_asm c
+int main(void)
+{
+    __asm__("nop");
+    RESULT: 1
+    return 0;
+}
+=== i_attr_in_decl c
+int main(void)
+{
+    int __attribute__((aligned(16))) x = 0;
+    RESULT: x
+    return 0;
+}
+=== i_alignas_obj c
+int main(void)
+{
+    _Alignas(16) int x = 0;
+    RESULT: x
+    return 0;
+}

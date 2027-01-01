@@ -1,0 +1,7 @@
+#include <cerastes.h>
+int main(void)
+{
+    extern int a[5];
+    return a[4];
+}
+int a[2] = {0, 0};

@@ -1,0 +1,648 @@
+=== fl000
+int main(void)
+{
+    RESULT: (int)1e10
+    return 0;
+}
+=== fl001
+int main(void)
+{
+    RESULT: (int)2147483647.9
+    return 0;
+}
+=== fl002
+int main(void)
+{
+    RESULT: (int)2147483648.0
+    return 0;
+}
+=== fl003
+int main(void)
+{
+    RESULT: (int)-2147483648.9
+    return 0;
+}
+=== fl004
+int main(void)
+{
+    RESULT: (int)-2147483649.0
+    return 0;
+}
+=== fl005
+int main(void)
+{
+    RESULT: (unsigned)4294967295.9
+    return 0;
+}
+=== fl006
+int main(void)
+{
+    RESULT: (unsigned)4294967296.0
+    return 0;
+}
+=== fl007
+int main(void)
+{
+    RESULT: (unsigned)-0.5
+    return 0;
+}
+=== fl008
+int main(void)
+{
+    RESULT: (unsigned)-1.0
+    return 0;
+}
+=== fl009
+int main(void)
+{
+    RESULT: (unsigned char)255.9
+    return 0;
+}
+=== fl010
+int main(void)
+{
+    RESULT: (unsigned char)256.0
+    return 0;
+}
+=== fl011
+int main(void)
+{
+    RESULT: (unsigned char)-0.9
+    return 0;
+}
+=== fl012
+int main(void)
+{
+    RESULT: (signed char)128.0
+    return 0;
+}
+=== fl013
+int main(void)
+{
+    RESULT: (char)-128.9
+    return 0;
+}
+=== fl014
+int main(void)
+{
+    RESULT: (long long)9.3e18
+    return 0;
+}
+=== fl015
+int main(void)
+{
+    RESULT: (long long)9223372036854775807.0
+    return 0;
+}
+=== fl016
+int main(void)
+{
+    RESULT: (long long)-9223372036854775808.0
+    return 0;
+}
+=== fl017
+int main(void)
+{
+    RESULT: (unsigned long long)1.8446744073709552e19
+    return 0;
+}
+=== fl018
+int main(void)
+{
+    RESULT: (unsigned long long)1.8e19
+    return 0;
+}
+=== fl019
+int main(void)
+{
+    RESULT: (int)1e-400
+    return 0;
+}
+=== fl020
+int main(void)
+{
+    RESULT: (int)(1e308 * 10 > 1e308)
+    return 0;
+}
+=== fl021
+int main(void)
+{
+    RESULT: (int)(1.0 / 3.0 * 3.0 == 1.0)
+    return 0;
+}
+=== fl022
+int main(void)
+{
+    RESULT: 0.1 + 0.2 == 0.3
+    return 0;
+}
+=== fl023
+int main(void)
+{
+    RESULT: 0.1f + 0.2f == 0.3f
+    return 0;
+}
+=== fl024
+int main(void)
+{
+    RESULT: 0.1L + 0.2L == 0.3L
+    return 0;
+}
+=== fl025
+int main(void)
+{
+    RESULT: 0.1f == 0.1
+    return 0;
+}
+=== fl026
+int main(void)
+{
+    RESULT: (double)0.1f == 0.1
+    return 0;
+}
+=== fl027
+int main(void)
+{
+    RESULT: (float)0.1 == 0.1f
+    return 0;
+}
+=== fl028
+int main(void)
+{
+    RESULT: 16777217.0f == 16777216.0f
+    return 0;
+}
+=== fl029
+int main(void)
+{
+    RESULT: (float)16777217 == 16777216.0f
+    return 0;
+}
+=== fl030
+int main(void)
+{
+    RESULT: (int)(float)16777217
+    return 0;
+}
+=== fl031
+int main(void)
+{
+    RESULT: (long long)(double)9007199254740993LL
+    return 0;
+}
+=== fl032
+int main(void)
+{
+    RESULT: (long long)(float)2147483647
+    return 0;
+}
+=== fl033
+int main(void)
+{
+    RESULT: (int)(float)2147483647 == 0
+    return 0;
+}
+=== fl034
+int main(void)
+{
+    RESULT: 9007199254740993.0 == 9007199254740992.0
+    return 0;
+}
+=== fl035
+int main(void)
+{
+    RESULT: 9007199254740995.0 == 9007199254740996.0
+    return 0;
+}
+=== fl036
+int main(void)
+{
+    RESULT: 0.1 == 0.1000000000000000055511151231257827
+    return 0;
+}
+=== fl037
+int main(void)
+{
+    RESULT: 4.9e-324 > 0
+    return 0;
+}
+=== fl038
+int main(void)
+{
+    RESULT: 2.4e-324 > 0
+    return 0;
+}
+=== fl039
+int main(void)
+{
+    RESULT: 2.5e-324 > 0
+    return 0;
+}
+=== fl040
+int main(void)
+{
+    RESULT: 2.2250738585072011e-308 == 2.2250738585072014e-308
+    return 0;
+}
+=== fl041
+int main(void)
+{
+    RESULT: 2.2250738585072012e-308 == 2.2250738585072014e-308
+    return 0;
+}
+=== fl042
+int main(void)
+{
+    RESULT: 1.7976931348623158e308 < 1.7976931348623159e308
+    return 0;
+}
+=== fl043
+int main(void)
+{
+    RESULT: 1e23 == 9.999999999999999e22
+    return 0;
+}
+=== fl044
+int main(void)
+{
+    RESULT: 1e23 == 1.0000000000000001e23
+    return 0;
+}
+=== fl045
+int main(void)
+{
+    RESULT: 5e-324 == 4.9406564584124654e-324
+    return 0;
+}
+=== fl046
+int main(void)
+{
+    RESULT: 0x1p-1074 > 0
+    return 0;
+}
+=== fl047
+int main(void)
+{
+    RESULT: 0x1.8p1 == 3.0
+    return 0;
+}
+=== fl048
+int main(void)
+{
+    RESULT: 0x1.fffffffffffff8p0 == 2.0
+    return 0;
+}
+=== fl049
+int main(void)
+{
+    RESULT: 0x1.fffffffffffff7p0 == 2.0
+    return 0;
+}
+=== fl050
+int main(void)
+{
+    RESULT: 1.0f / 3.0f == 1.0 / 3.0
+    return 0;
+}
+=== fl051
+int main(void)
+{
+    RESULT: (double)(1.0f / 3.0f) < 1.0 / 3.0
+    return 0;
+}
+=== fl052
+int main(void)
+{
+    RESULT: 3.0f * 1.1f == 3.3f
+    return 0;
+}
+=== fl053
+int main(void)
+{
+    RESULT: 3.0 * 1.1 == 3.3
+    return 0;
+}
+=== fl054
+int main(void)
+{
+    RESULT: (int)(3.0 * 1.1 * 10)
+    return 0;
+}
+=== fl055
+int main(void)
+{
+    RESULT: (int)(0.29 * 100)
+    return 0;
+}
+=== fl056
+int main(void)
+{
+    RESULT: (int)(0.29f * 100)
+    return 0;
+}
+=== fl057
+int main(void)
+{
+    RESULT: (int)(1.15 * 100)
+    return 0;
+}
+=== fl058
+int main(void)
+{
+    RESULT: (int)(4.35 * 100)
+    return 0;
+}
+=== fl059
+int main(void)
+{
+    RESULT: (int)(1e15 + 0.3)
+    return 0;
+}
+=== fl060
+int main(void)
+{
+    RESULT: (int)-0.0
+    return 0;
+}
+=== fl061
+int main(void)
+{
+    RESULT: 1 / 2.0 == 0.5
+    return 0;
+}
+=== fl062
+int main(void)
+{
+    RESULT: (int)(7 / 2 * 2.0)
+    return 0;
+}
+=== fl063
+int main(void)
+{
+    RESULT: (int)(7 / 2.0 * 2)
+    return 0;
+}
+=== fl064
+int main(void)
+{
+    RESULT: -7 / 2 == (int)-3.5
+    return 0;
+}
+=== fl065
+int main(void)
+{
+    RESULT: (int)-3.5
+    return 0;
+}
+=== fl066
+int main(void)
+{
+    RESULT: (int)-3.99999999999999999
+    return 0;
+}
+=== fl067
+int main(void)
+{
+    RESULT: (int)3.99999999999999999
+    return 0;
+}
+=== fl068
+int main(void)
+{
+    RESULT: (int)0.99999999999999999
+    return 0;
+}
+=== fl069
+int main(void)
+{
+    RESULT: (int)0.9999999999999999
+    return 0;
+}
+=== fl070
+int main(void)
+{
+    RESULT: (int)0.49999999999999997 + (int)0.5
+    return 0;
+}
+=== fl071
+int main(void)
+{
+    RESULT: (int)1.0e0f
+    return 0;
+}
+=== fl072
+int main(void)
+{
+    RESULT: (int)1.5L
+    return 0;
+}
+=== fl073
+int main(void)
+{
+    RESULT: (int)(1.5f + 1.5L)
+    return 0;
+}
+=== fl074
+int main(void)
+{
+    RESULT: (long)1e18
+    return 0;
+}
+=== fl075
+int main(void)
+{
+    RESULT: (long)1e18f
+    return 0;
+}
+=== fl076
+int main(void)
+{
+    RESULT: (int)1e9f
+    return 0;
+}
+=== fl077
+int main(void)
+{
+    RESULT: (int)3.4028235e38f == 0
+    return 0;
+}
+=== fl078
+int main(void)
+{
+    RESULT: 3.4028235e38f == 3.4028234e38f
+    return 0;
+}
+=== fl079
+int main(void)
+{
+    RESULT: 3.4028236e38f > 3.4028235e38f
+    return 0;
+}
+=== fl080
+int main(void)
+{
+    RESULT: 1e-45f > 0
+    return 0;
+}
+=== fl081
+int main(void)
+{
+    RESULT: 7e-46f > 0
+    return 0;
+}
+=== fl082
+int main(void)
+{
+    RESULT: 1.17549435e-38f == 1.17549428e-38f
+    return 0;
+}
+=== fl083
+int main(void)
+{
+    RESULT: (int)(16777216.0f + 1.0f)
+    return 0;
+}
+=== fl084
+int main(void)
+{
+    RESULT: (int)(16777216.0 + 1.0)
+    return 0;
+}
+=== fl085
+int main(void)
+{
+    RESULT: (int)(16777216.0f + 1.0)
+    return 0;
+}
+=== fl086
+int main(void)
+{
+    RESULT: (int)(100000000.0f)
+    return 0;
+}
+=== fl087
+int main(void)
+{
+    RESULT: (int)123456789.0f
+    return 0;
+}
+=== fl088
+int main(void)
+{
+    RESULT: (int)0.1e1
+    return 0;
+}
+=== fl089
+int main(void)
+{
+    RESULT: (int).5e1
+    return 0;
+}
+=== fl090
+int main(void)
+{
+    RESULT: (int)5.e0
+    return 0;
+}
+=== fl091
+int main(void)
+{
+    RESULT: (int)0x10p0
+    return 0;
+}
+=== fl092
+int main(void)
+{
+    RESULT: (int)0x.8p1
+    return 0;
+}
+=== fl093
+int main(void)
+{
+    RESULT: (bool)0.0
+    return 0;
+}
+=== fl094
+int main(void)
+{
+    RESULT: (bool)-0.0
+    return 0;
+}
+=== fl095
+int main(void)
+{
+    RESULT: (bool)1e-320
+    return 0;
+}
+=== fl096
+int main(void)
+{
+    RESULT: (bool)0.1f
+    return 0;
+}
+=== fl097
+int main(void)
+{
+    RESULT: 1.0 == 1
+    return 0;
+}
+=== fl098
+int main(void)
+{
+    RESULT: 1.5 > 1
+    return 0;
+}
+=== fl099
+int main(void)
+{
+    RESULT: 2 > 1.5f
+    return 0;
+}
+=== fl100
+int main(void)
+{
+    RESULT: (1.0, 2)
+    return 0;
+}
+=== fl101
+int main(void)
+{
+    RESULT: 1.0 ? 2 : 3
+    return 0;
+}
+=== fl102
+int main(void)
+{
+    RESULT: 0.0 ? 2 : 3
+    return 0;
+}
+=== fl103
+int main(void)
+{
+    RESULT: !0.5
+    return 0;
+}
+=== fl104
+int main(void)
+{
+    RESULT: !0.0
+    return 0;
+}
+=== fl105
+int main(void)
+{
+    RESULT: 0.5 && 1
+    return 0;
+}
+=== fl106
+int main(void)
+{
+    RESULT: 0.0 || 0.0
+    return 0;
+}
+=== fl107
+int main(void)
+{
+    RESULT: sizeof(1.0 + 1)
+    return 0;
+}

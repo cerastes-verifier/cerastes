@@ -1,0 +1,28 @@
+typedef void fun(void);
+void g0(void);
+typedef const fun cfun;
+void g1(volatile fun f);
+typeof(fun) volatile g2;
+volatile typeof(g0) g3;
+volatile fun *p2;
+struct s { volatile fun *m; };
+void h(void) { (void)(volatile fun *)0; }
+fun volatile g4;
+const volatile fun g5;
+__typeof__(volatile fun) g6;
+typeof(const fun) *p7;
+typedef fun fun2;
+typedef fun2 fun3;
+volatile fun3 g8;
+void g9(int n, volatile fun *a[n]);
+volatile fun (*g10(void));
+typeof(volatile fun *) p11;
+typeof_unqual(volatile fun) g12;
+void g13(fun volatile *restrict f);
+cfun g14;
+typedef void (vf)(void) ;
+vf volatile g15, *volatile p16, g17;
+volatile void gv(void);
+const int gc(void);
+typedef volatile void vret(void);
+vret g18;

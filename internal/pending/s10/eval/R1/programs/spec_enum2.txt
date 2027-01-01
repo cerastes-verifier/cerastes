@@ -1,0 +1,110 @@
+=== e9_cast2
+enum e { A, B };
+static int f(enum e x)
+{
+    switch (x)
+    {
+    case A:
+        return 0;
+    case B:
+        return 0;
+    }
+}
+int main(void)
+{
+    int a[1] = {0};
+    int r = f((enum e)2);
+    RESULT: a[r]
+    return 0;
+}
+=== e10_cast2_direct
+enum e { A, B };
+int main(void)
+{
+    enum e x = (enum e)2;
+    int i = 5;
+    switch (x)
+    {
+    case A:
+        i = 0;
+        break;
+    case B:
+        i = 1;
+        break;
+    }
+    RESULT: i
+    return 0;
+}
+=== e11_cast3_direct
+enum e { A, B, C };
+int main(void)
+{
+    enum e x = (enum e)3;
+    int i = 5;
+    switch (x)
+    {
+    case A:
+        i = 0;
+        break;
+    case B:
+        i = 1;
+        break;
+    case C:
+        i = 2;
+        break;
+    }
+    RESULT: i
+    return 0;
+}
+=== e12_param_range
+enum e { A, B, C };
+static int f(enum e x)
+    CERASTES_ENSURES(r, r != 5)
+{
+    int i = 5;
+    switch (x)
+    {
+    case A:
+        i = 0;
+        break;
+    case B:
+        i = 1;
+        break;
+    case C:
+        i = 2;
+        break;
+    }
+    return i;
+}
+int main(void)
+{
+    RESULT: f(A)
+    return 0;
+}
+=== e13_param_range_ptr
+enum e { A, B, C };
+static int f(const enum e *x)
+    CERASTES_REQUIRES(cerastes_reads(*x))
+    CERASTES_ENSURES(r, r != 5)
+{
+    int i = 5;
+    switch (*x)
+    {
+    case A:
+        i = 0;
+        break;
+    case B:
+        i = 1;
+        break;
+    case C:
+        i = 2;
+        break;
+    }
+    return i;
+}
+int main(void)
+{
+    enum e v = B;
+    RESULT: f(&v)
+    return 0;
+}

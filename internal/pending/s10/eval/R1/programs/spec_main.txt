@@ -1,0 +1,73 @@
+=== mn1_one_param c
+int main(int argc)
+{
+    RESULT: argc >= 0
+    return 0;
+}
+=== mn2_long_argc c
+int main(long argc, char **argv)
+{
+    RESULT: argc >= 0
+    return 0;
+}
+=== mn3_envp c
+int main(int argc, char **argv, char **envp)
+{
+    RESULT: envp != 0
+    return 0;
+}
+=== mn4_int_argv c
+int main(int argc, int **argv)
+{
+    RESULT: argv[argc] == 0
+    return 0;
+}
+=== mn5_unsigned_argc c
+int main(unsigned argc, char **argv)
+{
+    RESULT: argv[argc] == 0
+    return 0;
+}
+=== mn6_const_argv c
+int main(int argc, const char **argv)
+{
+    RESULT: argv[argc] == 0
+    return 0;
+}
+=== mn7_char_argc c
+int main(char argc, char **argv)
+{
+    RESULT: argv[argc] == 0
+    return 0;
+}
+=== mn8_static_main c
+static int main(void)
+{
+    RESULT: 1
+    return 0;
+}
+=== mn9_const_local c
+int main(void)
+{
+    const int x;
+    RESULT: x * 0
+    return 0;
+}
+=== mn10_argv_arr c
+int main(int argc, char *argv[static 1])
+{
+    RESULT: argv[0] == argv[0]
+    return 0;
+}
+=== mn11_ptr_ptr_void c
+int main(int argc, void **argv)
+{
+    RESULT: argv[argc] == 0
+    return 0;
+}
+=== mn12_argv_array_of_array c
+int main(int argc, char argv[][8])
+{
+    RESULT: argv[0][0] * 0
+    return 0;
+}

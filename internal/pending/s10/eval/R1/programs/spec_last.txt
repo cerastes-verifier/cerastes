@@ -1,0 +1,77 @@
+=== z1_imag c
+int main(void)
+{
+    RESULT: sizeof(1i)
+    return 0;
+}
+=== z2_imagj c
+int main(void)
+{
+    RESULT: sizeof(1j)
+    return 0;
+}
+=== z3_nullptr_not c
+int main(void)
+{
+    RESULT: !nullptr
+    return 0;
+}
+=== z4_nullptr_eq c
+int main(void)
+{
+    RESULT: nullptr == nullptr
+    return 0;
+}
+=== z5_nullptr_bool c
+int main(void)
+{
+    bool b = nullptr;
+    RESULT: b
+    return 0;
+}
+=== z6_nullptr_ptr c
+int main(void)
+{
+    int *p = nullptr;
+    RESULT: (p == 0) + (nullptr == (void *)0)
+    return 0;
+}
+=== z7_static_strlen
+static unsigned long my(const char *s)
+    CERASTES_ENSURES(r, r == 0)
+{
+    return 0;
+}
+int main(void)
+{
+    RESULT: my("ab")
+    return 0;
+}
+=== z8_own_abs c
+int abs(int x)
+    CERASTES_ENSURES(r, r == 7)
+{
+    return 7;
+}
+int main(void)
+{
+    RESULT: abs(-3)
+    return 0;
+}
+=== z9_own_strlen c
+unsigned long strlen(const char *s)
+    CERASTES_ENSURES(r, r == 0)
+{
+    return 0;
+}
+int main(void)
+{
+    RESULT: strlen("ab")
+    return 0;
+}
+=== z10_implicit_main_args c
+main(int argc, char **argv)
+{
+    RESULT: argc >= 0
+    return 0;
+}

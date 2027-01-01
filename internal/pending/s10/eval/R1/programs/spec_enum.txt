@@ -1,0 +1,152 @@
+=== e1_static_zero
+enum e { A = 1, B = 2 };
+static enum e g;
+static int f(enum e x)
+{
+    switch (x)
+    {
+    case A:
+        return 0;
+    case B:
+        return 0;
+    }
+}
+int main(void)
+{
+    int a[1] = {0};
+    int r = f(g);
+    RESULT: a[r]
+    return 0;
+}
+=== e2_static_zero_direct
+enum e { A = 1, B = 2 };
+static enum e g;
+int main(void)
+{
+    int a[3] = {0, 0, 0};
+    int i = 5;
+    switch (g)
+    {
+    case A:
+        i = 0;
+        break;
+    case B:
+        i = 1;
+        break;
+    }
+    RESULT: i
+    return 0;
+}
+=== e3_struct_partial
+enum e { A = 1, B = 2 };
+struct s { int a; enum e m; };
+int main(void)
+{
+    struct s v = { 1 };
+    int i = 5;
+    switch (v.m)
+    {
+    case A:
+        i = 0;
+        break;
+    case B:
+        i = 1;
+        break;
+    }
+    RESULT: i
+    return 0;
+}
+=== e4_array_rest
+enum e { A = 1, B = 2 };
+int main(void)
+{
+    enum e v[2] = { A };
+    int i = 5;
+    switch (v[1])
+    {
+    case A:
+        i = 0;
+        break;
+    case B:
+        i = 1;
+        break;
+    }
+    RESULT: i
+    return 0;
+}
+=== e5_cast_gap
+enum e { A = 1, B = 4 };
+int main(void)
+{
+    enum e x = (enum e)2;
+    int i = 5;
+    switch (x)
+    {
+    case A:
+        i = 0;
+        break;
+    case B:
+        i = 1;
+        break;
+    }
+    RESULT: i
+    return 0;
+}
+=== e6_param
+enum e { A = 1, B = 2 };
+static int f(enum e x)
+    CERASTES_ENSURES(r, r == 0 || r == 1)
+{
+    int i = 5;
+    switch (x)
+    {
+    case A:
+        i = 0;
+        break;
+    case B:
+        i = 1;
+        break;
+    }
+    return i;
+}
+static enum e g;
+int main(void)
+{
+    RESULT: f(g)
+    return 0;
+}
+=== e7_local_static
+enum e { A = 1, B = 2 };
+int main(void)
+{
+    static enum e g;
+    int i = 5;
+    switch (g)
+    {
+    case A:
+        i = 0;
+        break;
+    case B:
+        i = 1;
+        break;
+    }
+    RESULT: i
+    return 0;
+}
+=== e8_if_chain
+enum e { A = 1, B = 2 };
+static enum e g;
+int main(void)
+{
+    int i = 5;
+    if (g == A)
+    {
+        i = 0;
+    }
+    else if (g == B)
+    {
+        i = 1;
+    }
+    RESULT: i
+    return 0;
+}

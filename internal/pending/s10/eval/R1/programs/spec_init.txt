@@ -1,0 +1,336 @@
+=== n_partial_override c
+struct in { int a; int b; };
+struct o { struct in in; int c; };
+int main(void)
+{
+    struct in v = {7, 8};
+    struct o x = { .in = v, .in.b = 5 };
+    RESULT: x.in.a
+    return 0;
+}
+=== n_partial_override2 c
+struct in { int a; int b; };
+struct o { struct in in; int c; };
+int main(void)
+{
+    struct o y = { .in = {1, 2}, .in.b = 5 };
+    RESULT: y.in.a * 10 + y.in.b
+    return 0;
+}
+=== n_whole_after_part c
+struct in { int a; int b; };
+struct o { struct in in; int c; };
+int main(void)
+{
+    struct o z = { .in.a = 1, .in = {.b = 2} };
+    RESULT: z.in.a * 10 + z.in.b
+    return 0;
+}
+=== n_dup_field c
+struct in { int a; int b; };
+int main(void)
+{
+    struct in w = { .a = 1, .a = 3 };
+    RESULT: w.a
+    return 0;
+}
+=== n_desig_then_pos c
+struct t { int a; int b; int c; };
+int main(void)
+{
+    struct t w = { .b = 1, 2 };
+    RESULT: w.a * 100 + w.b * 10 + w.c
+    return 0;
+}
+=== n_desig_back c
+struct t { int a; int b; int c; };
+int main(void)
+{
+    struct t w = { .c = 3, .a = 1, 2 };
+    RESULT: w.a * 100 + w.b * 10 + w.c
+    return 0;
+}
+=== n_desig_back_override c
+struct t { int a; int b; int c; };
+int main(void)
+{
+    struct t w = { 7, 8, 9, .a = 1 };
+    RESULT: w.a * 100 + w.b * 10 + w.c
+    return 0;
+}
+=== n_elide_nested
+struct in { int a; int b; };
+struct o { struct in in; int c; };
+int main(void)
+{
+    struct o x = { 1, 2, 3 };
+    RESULT: x.in.a * 100 + x.in.b * 10 + x.c
+    return 0;
+}
+=== n_elide_partial
+struct in { int a; int b; };
+struct o { struct in in[2]; int c; };
+int main(void)
+{
+    struct o x = { { 1 }, 5 };
+    RESULT: x.in[0].a * 1000 + x.in[0].b * 100 + x.in[1].a * 10 + x.c
+    return 0;
+}
+=== n_elide_partial2
+struct in { int a; int b; };
+struct o { struct in in[2]; int c; };
+int main(void)
+{
+    struct o x = { { { 1 }, 2 }, 5 };
+    RESULT: x.in[0].a * 1000 + x.in[0].b * 100 + x.in[1].a * 10 + x.c
+    return 0;
+}
+=== n_arr2d_elide
+int main(void)
+{
+    int a[2][3] = { 1, 2, 3, 4 };
+    RESULT: a[0][2] * 100 + a[1][0] * 10 + a[1][1]
+    return 0;
+}
+=== n_arr2d_partial
+int main(void)
+{
+    int a[2][3] = { { 1 }, { 2, 3 } };
+    RESULT: a[0][1] * 100 + a[1][0] * 10 + a[1][1]
+    return 0;
+}
+=== n_arr2d_mixed
+int main(void)
+{
+    int a[2][3] = { { 1 }, 2, 3 };
+    RESULT: a[0][1] * 100 + a[1][0] * 10 + a[1][1]
+    return 0;
+}
+=== n_arr_unsized
+int main(void)
+{
+    int a[] = { 1, 2, 3, };
+    RESULT: sizeof(a) / sizeof(a[0])
+    return 0;
+}
+=== n_arr2d_unsized
+int main(void)
+{
+    int a[][2] = { 1, 2, 3 };
+    RESULT: sizeof(a) / sizeof(a[0])
+    RESULT: a[1][1]
+    return 0;
+}
+=== n_str_exact c
+int main(void)
+{
+    char s[3] = "abc";
+    RESULT: s[2]
+    RESULT: sizeof(s)
+    return 0;
+}
+=== n_str_short
+int main(void)
+{
+    char s[6] = "abc";
+    RESULT: s[3] + s[5]
+    return 0;
+}
+=== n_str_braced
+int main(void)
+{
+    char s[] = { "abc" };
+    RESULT: sizeof(s)
+    return 0;
+}
+=== n_str_in_struct
+struct s { char n[4]; int x; };
+int main(void)
+{
+    struct s v = { "ab", 5 };
+    RESULT: v.n[1] + v.n[2] + v.x
+    return 0;
+}
+=== n_str_elide_struct
+struct s { char n[2]; int x; };
+int main(void)
+{
+    struct s v = { 'a', 'b', 5 };
+    RESULT: v.n[1] + v.x
+    return 0;
+}
+=== n_scalar_brace
+int main(void)
+{
+    int x = { 5 };
+    RESULT: x
+    return 0;
+}
+=== n_scalar_brace2 c
+int main(void)
+{
+    int x = { { 5 } };
+    RESULT: x
+    return 0;
+}
+=== n_zero_rest
+struct t { int a; int b; int c; };
+int main(void)
+{
+    struct t w = { 1 };
+    int a[5] = { 1, 2 };
+    RESULT: w.b + w.c + a[4]
+    return 0;
+}
+=== n_static_zero
+struct t { int a; int b; };
+static struct t g;
+static int ga[3];
+int main(void)
+{
+    static struct t l;
+    RESULT: g.a + g.b + ga[2] + l.b
+    return 0;
+}
+=== n_global_init_order
+int g1 = 5;
+int g2 = sizeof(g1) + 1;
+int main(void)
+{
+    RESULT: g2
+    return 0;
+}
+=== n_global_addr c
+int g1 = 5;
+int *gp = &g1;
+int main(void)
+{
+    RESULT: *gp
+    return 0;
+}
+=== n_char_trunc c
+int main(void)
+{
+    unsigned char c = { 300 };
+    RESULT: c
+    return 0;
+}
+=== n_enum_init
+enum e { A = 3, B, C = B + 5, D };
+int main(void)
+{
+    RESULT: B * 100 + C * 10 + D
+    return 0;
+}
+=== n_nested_anon c
+struct s { int a; struct { int b; int c; }; int d; };
+int main(void)
+{
+    struct s v = { 1, 2, 3, 4 };
+    RESULT: v.b * 100 + v.c * 10 + v.d
+    return 0;
+}
+=== n_nested_anon_desig c
+struct s { int a; struct { int b; int c; }; int d; };
+int main(void)
+{
+    struct s v = { .c = 3, 4 };
+    RESULT: v.b * 100 + v.c * 10 + v.d
+    return 0;
+}
+=== n_struct_copy_init
+struct in { int a; int b; };
+struct o { struct in in; int c; };
+int main(void)
+{
+    struct in v = { 7, 8 };
+    struct o x = { v, 3 };
+    RESULT: x.in.a * 100 + x.in.b * 10 + x.c
+    return 0;
+}
+=== n_struct_copy_elide
+struct in { int a; int b; };
+struct o { struct in in[2]; int c; };
+int main(void)
+{
+    struct in v = { 7, 8 };
+    struct o x = { v, 1, 2, 3 };
+    RESULT: x.in[0].b * 1000 + x.in[1].a * 100 + x.in[1].b * 10 + x.c
+    return 0;
+}
+=== n_init_self c
+int main(void)
+{
+    int a[3] = { 1, 2, 3 };
+    int b[3] = { a[2], a[1], a[0] };
+    RESULT: b[0] * 100 + b[1] * 10 + b[2]
+    return 0;
+}
+=== n_init_order_side c
+static int n;
+static int next(void)
+{
+    n = n + 1;
+    return n;
+}
+int main(void)
+{
+    int b[3] = { next(), next(), next() };
+    RESULT: b[0] * 100 + b[1] * 10 + b[2]
+    return 0;
+}
+=== n_compound_lit_cxx
+int main(void)
+{
+    int *p = (int[]){1, 2, 3};
+    RESULT: p[1]
+    return 0;
+}
+=== n_compound_lit_loop c
+int main(void)
+{
+    int *p = 0;
+    int i = 0;
+    while (i < 2)
+        CERASTES_INVARIANT(0 <= i && i <= 2)
+    {
+        p = &(int){i};
+        i = i + 1;
+    }
+    RESULT: *p
+    return 0;
+}
+=== n_pretty c
+int main(void)
+{
+    RESULT: sizeof(__PRETTY_FUNCTION__)
+    return 0;
+}
+=== n_pretty_idx
+int main(void)
+{
+    RESULT: __PRETTY_FUNCTION__[0]
+    return 0;
+}
+=== n_pretty_idx3
+static int f(int a, char **b)
+{
+    return __PRETTY_FUNCTION__[3];
+}
+int main(void)
+{
+    RESULT: f(0, 0) == 0 || 1
+    return 0;
+}
+=== n_func_idx
+int main(void)
+{
+    RESULT: __func__[0] + __func__[4]
+    return 0;
+}
+=== n_function_idx
+int main(void)
+{
+    RESULT: __FUNCTION__[1]
+    return 0;
+}

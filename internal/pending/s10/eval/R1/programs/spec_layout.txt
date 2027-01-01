@@ -1,0 +1,120 @@
+=== ly1_structs
+enum e8 { E8A, E8B };
+struct a1 { char c; short s; char d; int i; char e; long l; char f; };
+struct a2 { char c; __int128 x; char d; };
+struct a3 { bool b; long long ll; bool c; short s; };
+struct a4 { char c[3]; short s[3]; char d[5]; int i[1]; };
+struct a5 { struct a1 in; char c; struct a4 in4; };
+struct a6 { char c; struct { char x; long y; } in; char d; };
+struct a7 { int *p; char c; int (*f)(void); char d; };
+struct a8 { char c; enum e8 e; char d; };
+struct a9 { char c; struct a2 arr[2]; char d; };
+struct a10 { short s; char c; };
+struct a11 { struct a10 x; char c; };
+struct a12 { long l; char c; };
+struct a13 { struct a12 x[3]; char c; };
+struct a14 { char c; long double ld; char d; };
+struct a15 { char a; char b; char c; };
+struct a16 { struct a15 x; short s; };
+struct a17 { char c; unsigned long long u; short s; char d[7]; };
+int main(void)
+{
+    RESULT: sizeof(struct a1)
+    RESULT: sizeof(struct a2)
+    RESULT: sizeof(struct a3)
+    RESULT: sizeof(struct a4)
+    RESULT: sizeof(struct a5)
+    RESULT: sizeof(struct a6)
+    RESULT: sizeof(struct a7)
+    RESULT: sizeof(struct a8)
+    RESULT: sizeof(struct a9)
+    RESULT: sizeof(struct a11)
+    RESULT: sizeof(struct a13)
+    RESULT: sizeof(struct a14)
+    RESULT: sizeof(struct a16)
+    RESULT: sizeof(struct a17)
+    RESULT: alignof(struct a2) + alignof(struct a10) + alignof(struct a14) + alignof(struct a15)
+    return 0;
+}
+=== ly2_uchar c
+#include <uchar.h>
+#include <stddef.h>
+struct a18 { char c; char16_t h; char d; char32_t w; char e; wchar_t x; };
+int main(void)
+{
+    RESULT: sizeof(struct a18)
+    return 0;
+}
+=== ly3_alignas_member c
+struct s { char c; _Alignas(8) char d; };
+int main(void)
+{
+    RESULT: sizeof(struct s)
+    return 0;
+}
+=== ly4_alignas_type c
+struct s { char c; alignas(long) char d; char e; };
+int main(void)
+{
+    RESULT: sizeof(struct s)
+    return 0;
+}
+=== ly5_member_sizes
+struct in { char x; long y; };
+struct o { char c; struct in i[2]; short s; };
+int main(void)
+{
+    struct o v = { 1, { { 2, 3 }, { 4, 5 } }, 6 };
+    RESULT: sizeof(v.i) + sizeof(v.i[0]) * 100 + sizeof(v.i[1].y) * 10000
+    RESULT: sizeof(v)
+    return 0;
+}
+=== ly6_ptr_diff
+struct o { char c; long l; short s; };
+int main(void)
+{
+    struct o v[2] = { { 1, 2, 3 }, { 4, 5, 6 } };
+    struct o *p = &v[0];
+    struct o *q = &v[1];
+    RESULT: q - p
+    return 0;
+}
+=== ly1b_structs
+enum e8 { E8A, E8B };
+struct a1 { char c; short s; char d; int i; char e; long l; char f; };
+struct a2 { char c; __int128 x; char d; };
+struct a3 { bool b; long long ll; bool c; short s; };
+struct a4 { char c[3]; short s[3]; char d[5]; int i[1]; };
+struct a5 { struct a1 in; char c; struct a4 in4; };
+struct a6i { char x; long y; };
+struct a6 { char c; struct a6i in; char d; };
+struct a7 { int *p; char c; int (*f)(void); char d; };
+struct a8 { char c; enum e8 e; char d; };
+struct a9 { char c; struct a2 arr[2]; char d; };
+struct a10 { short s; char c; };
+struct a11 { struct a10 x; char c; };
+struct a12 { long l; char c; };
+struct a13 { struct a12 x[3]; char c; };
+struct a14 { char c; long long ld; char d; };
+struct a15 { char a; char b; char c; };
+struct a16 { struct a15 x; short s; };
+struct a17 { char c; unsigned long long u; short s; char d[7]; };
+int main(void)
+{
+    RESULT: sizeof(struct a1)
+    RESULT: sizeof(struct a2)
+    RESULT: sizeof(struct a3)
+    RESULT: sizeof(struct a4)
+    RESULT: sizeof(struct a5)
+    RESULT: sizeof(struct a6)
+    RESULT: sizeof(struct a7)
+    RESULT: sizeof(struct a8)
+    RESULT: sizeof(struct a9)
+    RESULT: sizeof(struct a11)
+    RESULT: sizeof(struct a13)
+    RESULT: sizeof(struct a14)
+    RESULT: sizeof(struct a16)
+    RESULT: sizeof(struct a17)
+    RESULT: alignof(struct a2) + alignof(struct a10) + alignof(struct a14) + alignof(struct a15)
+    return 0;
+}

@@ -1,0 +1,248 @@
+=== t_true c
+int main(void)
+{
+    RESULT: sizeof(true)
+    RESULT: sizeof(false)
+    return 0;
+}
+=== t_charconst
+int main(void)
+{
+    RESULT: sizeof('a')
+    return 0;
+}
+=== t_u8char c
+int main(void)
+{
+    RESULT: sizeof(u8'a')
+    RESULT: u8'a' - 200 < 0
+    return 0;
+}
+=== t_u8str c
+int main(void)
+{
+    RESULT: u8"\xff"[0] > 0
+    return 0;
+}
+=== t_u8str2 c
+int main(void)
+{
+    const unsigned char *p = u8"\xff";
+    RESULT: p[0]
+    return 0;
+}
+=== t_nullptr c
+int main(void)
+{
+    RESULT: sizeof(nullptr)
+    return 0;
+}
+=== t_wchar
+int main(void)
+{
+    RESULT: sizeof(L'a')
+    RESULT: L'\xffffffff' < 0
+    return 0;
+}
+=== t_u16
+int main(void)
+{
+    RESULT: sizeof(u'a')
+    RESULT: sizeof(U'a')
+    RESULT: u'\xffff' - 70000 < 0
+    RESULT: U'\xffffffff' - 1 < 0
+    return 0;
+}
+=== t_cmp c
+int main(void)
+{
+    RESULT: sizeof(1 == 1)
+    RESULT: sizeof(!1)
+    RESULT: sizeof(1 && 1)
+    return 0;
+}
+=== t_enum1
+enum e { A, B };
+int main(void)
+{
+    RESULT: sizeof(enum e)
+    RESULT: sizeof(A)
+    return 0;
+}
+=== t_enum_fixed_uc c
+enum e : unsigned char { A, B };
+int main(void)
+{
+    RESULT: sizeof(enum e)
+    RESULT: sizeof(A)
+    return 0;
+}
+=== t_enum_fixed_uc2 c
+enum e : unsigned char { A, B };
+int main(void)
+{
+    enum e x = B;
+    RESULT: sizeof(x)
+    return 0;
+}
+=== t_enum_fixed_ll c
+enum e : long long { A, B };
+int main(void)
+{
+    RESULT: sizeof(enum e)
+    RESULT: sizeof(A)
+    return 0;
+}
+=== t_enum_fixed_short c
+enum e : short { A = -1, B };
+int main(void)
+{
+    enum e x = A;
+    RESULT: sizeof(x)
+    RESULT: x
+    return 0;
+}
+=== t_enum_neg
+enum e { A = -1, B };
+int main(void)
+{
+    RESULT: sizeof(enum e)
+    return 0;
+}
+=== t_constexpr c
+constexpr int k = 3;
+int main(void)
+{
+    int a[k] = {1, 2, 3};
+    RESULT: sizeof(a)
+    RESULT: k
+    return 0;
+}
+=== t_constexpr_w c
+constexpr int k = 3;
+int main(void)
+{
+    int *p = (int *)&k;
+    *p = 4;
+    RESULT: k
+    return 0;
+}
+=== t_const_w
+const int k = 3;
+int main(void)
+{
+    int *p = (int *)&k;
+    *p = 4;
+    RESULT: k
+    return 0;
+}
+=== t_constexpr_local c
+int main(void)
+{
+    constexpr int k = 3;
+    int *p = (int *)&k;
+    *p = 4;
+    RESULT: k
+    return 0;
+}
+=== t_constexpr_static c
+int main(void)
+{
+    static constexpr int k = 3;
+    int *p = (int *)&k;
+    *p = 4;
+    RESULT: k
+    return 0;
+}
+=== t_auto c
+int main(void)
+{
+    const int c = 1;
+    auto d = c;
+    d = 5;
+    auto u = 1u;
+    RESULT: d
+    RESULT: sizeof(d)
+    RESULT: u - 2 < 0
+    return 0;
+}
+=== t_empty_init c
+int main(void)
+{
+    int x = {};
+    int a[3] = {};
+    RESULT: x + a[2]
+    return 0;
+}
+=== t_bool_kw c
+int main(void)
+{
+    bool b = 2;
+    RESULT: b
+    RESULT: sizeof(bool)
+    RESULT: true + true
+    return 0;
+}
+=== t_typeof c
+int main(void)
+{
+    const int c = 1;
+    typeof(c) d = 2;
+    typeof_unqual(c) e = 3;
+    e = 4;
+    RESULT: d + e
+    RESULT: sizeof(typeof('a'))
+    return 0;
+}
+=== t_binlit c
+int main(void)
+{
+    RESULT: 0b101 + 1'000
+    return 0;
+}
+=== t_funcproto c
+int f();
+int f(void)
+    CERASTES_ENSURES(r, r == 1)
+{
+    return 1;
+}
+int main(void)
+{
+    RESULT: f()
+    return 0;
+}
+=== t_label_end c
+int main(void)
+{
+    int x = 0;
+    goto l;
+    x = 1;
+l:
+    int y = 2;
+    RESULT: x + y
+    {
+        goto m;
+    m:
+    }
+    return 0;
+}
+=== t_unnamed_param c
+static int f(int, int b)
+    CERASTES_ENSURES(r, r == b)
+{
+    return b;
+}
+int main(void)
+{
+    RESULT: f(1, 2)
+    return 0;
+}
+=== t_static_assert c
+static_assert(sizeof(int) == 4);
+int main(void)
+{
+    static_assert(1);
+    RESULT: alignof(int)
+    return 0;
+}

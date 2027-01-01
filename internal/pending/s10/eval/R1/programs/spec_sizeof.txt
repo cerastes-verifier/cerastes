@@ -1,0 +1,4347 @@
+=== sz000
+enum e { E0, E1 };
+enum en { N0 = -1, N1 };
+struct s { char m; short h; int a[3]; char str[5]; };
+int main(void)
+{
+    char c = 1;
+    signed char sc = 1;
+    unsigned char uc = 1;
+    short sh = 1;
+    unsigned short us = 1;
+    int i = 1;
+    unsigned u = 1;
+    long l = 1;
+    unsigned long ul = 1;
+    long long ll = 1;
+    bool b = 1;
+    enum e ev = E1;
+    enum en nv = N1;
+    int arr[3] = {1, 2, 3};
+    int *p = &arr[0];
+    int *q = &arr[1];
+    struct s st = {1, 2, {3, 4, 5}, {6, 7, 8, 9, 10}};
+    struct s *ps = &st;
+    RESULT: sizeof(c + c)
+    return 0;
+}
+=== sz001
+enum e { E0, E1 };
+enum en { N0 = -1, N1 };
+struct s { char m; short h; int a[3]; char str[5]; };
+int main(void)
+{
+    char c = 1;
+    signed char sc = 1;
+    unsigned char uc = 1;
+    short sh = 1;
+    unsigned short us = 1;
+    int i = 1;
+    unsigned u = 1;
+    long l = 1;
+    unsigned long ul = 1;
+    long long ll = 1;
+    bool b = 1;
+    enum e ev = E1;
+    enum en nv = N1;
+    int arr[3] = {1, 2, 3};
+    int *p = &arr[0];
+    int *q = &arr[1];
+    struct s st = {1, 2, {3, 4, 5}, {6, 7, 8, 9, 10}};
+    struct s *ps = &st;
+    RESULT: sizeof(+c)
+    return 0;
+}
+=== sz002
+enum e { E0, E1 };
+enum en { N0 = -1, N1 };
+struct s { char m; short h; int a[3]; char str[5]; };
+int main(void)
+{
+    char c = 1;
+    signed char sc = 1;
+    unsigned char uc = 1;
+    short sh = 1;
+    unsigned short us = 1;
+    int i = 1;
+    unsigned u = 1;
+    long l = 1;
+    unsigned long ul = 1;
+    long long ll = 1;
+    bool b = 1;
+    enum e ev = E1;
+    enum en nv = N1;
+    int arr[3] = {1, 2, 3};
+    int *p = &arr[0];
+    int *q = &arr[1];
+    struct s st = {1, 2, {3, 4, 5}, {6, 7, 8, 9, 10}};
+    struct s *ps = &st;
+    RESULT: sizeof(-uc)
+    return 0;
+}
+=== sz003
+enum e { E0, E1 };
+enum en { N0 = -1, N1 };
+struct s { char m; short h; int a[3]; char str[5]; };
+int main(void)
+{
+    char c = 1;
+    signed char sc = 1;
+    unsigned char uc = 1;
+    short sh = 1;
+    unsigned short us = 1;
+    int i = 1;
+    unsigned u = 1;
+    long l = 1;
+    unsigned long ul = 1;
+    long long ll = 1;
+    bool b = 1;
+    enum e ev = E1;
+    enum en nv = N1;
+    int arr[3] = {1, 2, 3};
+    int *p = &arr[0];
+    int *q = &arr[1];
+    struct s st = {1, 2, {3, 4, 5}, {6, 7, 8, 9, 10}};
+    struct s *ps = &st;
+    RESULT: sizeof(~us)
+    return 0;
+}
+=== sz004
+enum e { E0, E1 };
+enum en { N0 = -1, N1 };
+struct s { char m; short h; int a[3]; char str[5]; };
+int main(void)
+{
+    char c = 1;
+    signed char sc = 1;
+    unsigned char uc = 1;
+    short sh = 1;
+    unsigned short us = 1;
+    int i = 1;
+    unsigned u = 1;
+    long l = 1;
+    unsigned long ul = 1;
+    long long ll = 1;
+    bool b = 1;
+    enum e ev = E1;
+    enum en nv = N1;
+    int arr[3] = {1, 2, 3};
+    int *p = &arr[0];
+    int *q = &arr[1];
+    struct s st = {1, 2, {3, 4, 5}, {6, 7, 8, 9, 10}};
+    struct s *ps = &st;
+    RESULT: sizeof(sh * sh)
+    return 0;
+}
+=== sz005
+enum e { E0, E1 };
+enum en { N0 = -1, N1 };
+struct s { char m; short h; int a[3]; char str[5]; };
+int main(void)
+{
+    char c = 1;
+    signed char sc = 1;
+    unsigned char uc = 1;
+    short sh = 1;
+    unsigned short us = 1;
+    int i = 1;
+    unsigned u = 1;
+    long l = 1;
+    unsigned long ul = 1;
+    long long ll = 1;
+    bool b = 1;
+    enum e ev = E1;
+    enum en nv = N1;
+    int arr[3] = {1, 2, 3};
+    int *p = &arr[0];
+    int *q = &arr[1];
+    struct s st = {1, 2, {3, 4, 5}, {6, 7, 8, 9, 10}};
+    struct s *ps = &st;
+    RESULT: sizeof(b + b)
+    return 0;
+}
+=== sz006
+enum e { E0, E1 };
+enum en { N0 = -1, N1 };
+struct s { char m; short h; int a[3]; char str[5]; };
+int main(void)
+{
+    char c = 1;
+    signed char sc = 1;
+    unsigned char uc = 1;
+    short sh = 1;
+    unsigned short us = 1;
+    int i = 1;
+    unsigned u = 1;
+    long l = 1;
+    unsigned long ul = 1;
+    long long ll = 1;
+    bool b = 1;
+    enum e ev = E1;
+    enum en nv = N1;
+    int arr[3] = {1, 2, 3};
+    int *p = &arr[0];
+    int *q = &arr[1];
+    struct s st = {1, 2, {3, 4, 5}, {6, 7, 8, 9, 10}};
+    struct s *ps = &st;
+    RESULT: sizeof(!b)
+    return 0;
+}
+=== sz007
+enum e { E0, E1 };
+enum en { N0 = -1, N1 };
+struct s { char m; short h; int a[3]; char str[5]; };
+int main(void)
+{
+    char c = 1;
+    signed char sc = 1;
+    unsigned char uc = 1;
+    short sh = 1;
+    unsigned short us = 1;
+    int i = 1;
+    unsigned u = 1;
+    long l = 1;
+    unsigned long ul = 1;
+    long long ll = 1;
+    bool b = 1;
+    enum e ev = E1;
+    enum en nv = N1;
+    int arr[3] = {1, 2, 3};
+    int *p = &arr[0];
+    int *q = &arr[1];
+    struct s st = {1, 2, {3, 4, 5}, {6, 7, 8, 9, 10}};
+    struct s *ps = &st;
+    RESULT: sizeof(!p)
+    return 0;
+}
+=== sz008
+enum e { E0, E1 };
+enum en { N0 = -1, N1 };
+struct s { char m; short h; int a[3]; char str[5]; };
+int main(void)
+{
+    char c = 1;
+    signed char sc = 1;
+    unsigned char uc = 1;
+    short sh = 1;
+    unsigned short us = 1;
+    int i = 1;
+    unsigned u = 1;
+    long l = 1;
+    unsigned long ul = 1;
+    long long ll = 1;
+    bool b = 1;
+    enum e ev = E1;
+    enum en nv = N1;
+    int arr[3] = {1, 2, 3};
+    int *p = &arr[0];
+    int *q = &arr[1];
+    struct s st = {1, 2, {3, 4, 5}, {6, 7, 8, 9, 10}};
+    struct s *ps = &st;
+    RESULT: sizeof(u + ll)
+    return 0;
+}
+=== sz009
+enum e { E0, E1 };
+enum en { N0 = -1, N1 };
+struct s { char m; short h; int a[3]; char str[5]; };
+int main(void)
+{
+    char c = 1;
+    signed char sc = 1;
+    unsigned char uc = 1;
+    short sh = 1;
+    unsigned short us = 1;
+    int i = 1;
+    unsigned u = 1;
+    long l = 1;
+    unsigned long ul = 1;
+    long long ll = 1;
+    bool b = 1;
+    enum e ev = E1;
+    enum en nv = N1;
+    int arr[3] = {1, 2, 3};
+    int *p = &arr[0];
+    int *q = &arr[1];
+    struct s st = {1, 2, {3, 4, 5}, {6, 7, 8, 9, 10}};
+    struct s *ps = &st;
+    RESULT: sizeof(u + l)
+    return 0;
+}
+=== sz010
+enum e { E0, E1 };
+enum en { N0 = -1, N1 };
+struct s { char m; short h; int a[3]; char str[5]; };
+int main(void)
+{
+    char c = 1;
+    signed char sc = 1;
+    unsigned char uc = 1;
+    short sh = 1;
+    unsigned short us = 1;
+    int i = 1;
+    unsigned u = 1;
+    long l = 1;
+    unsigned long ul = 1;
+    long long ll = 1;
+    bool b = 1;
+    enum e ev = E1;
+    enum en nv = N1;
+    int arr[3] = {1, 2, 3};
+    int *p = &arr[0];
+    int *q = &arr[1];
+    struct s st = {1, 2, {3, 4, 5}, {6, 7, 8, 9, 10}};
+    struct s *ps = &st;
+    RESULT: sizeof(i + u)
+    return 0;
+}
+=== sz011
+enum e { E0, E1 };
+enum en { N0 = -1, N1 };
+struct s { char m; short h; int a[3]; char str[5]; };
+int main(void)
+{
+    char c = 1;
+    signed char sc = 1;
+    unsigned char uc = 1;
+    short sh = 1;
+    unsigned short us = 1;
+    int i = 1;
+    unsigned u = 1;
+    long l = 1;
+    unsigned long ul = 1;
+    long long ll = 1;
+    bool b = 1;
+    enum e ev = E1;
+    enum en nv = N1;
+    int arr[3] = {1, 2, 3};
+    int *p = &arr[0];
+    int *q = &arr[1];
+    struct s st = {1, 2, {3, 4, 5}, {6, 7, 8, 9, 10}};
+    struct s *ps = &st;
+    RESULT: sizeof(ul + ll)
+    return 0;
+}
+=== sz012
+enum e { E0, E1 };
+enum en { N0 = -1, N1 };
+struct s { char m; short h; int a[3]; char str[5]; };
+int main(void)
+{
+    char c = 1;
+    signed char sc = 1;
+    unsigned char uc = 1;
+    short sh = 1;
+    unsigned short us = 1;
+    int i = 1;
+    unsigned u = 1;
+    long l = 1;
+    unsigned long ul = 1;
+    long long ll = 1;
+    bool b = 1;
+    enum e ev = E1;
+    enum en nv = N1;
+    int arr[3] = {1, 2, 3};
+    int *p = &arr[0];
+    int *q = &arr[1];
+    struct s st = {1, 2, {3, 4, 5}, {6, 7, 8, 9, 10}};
+    struct s *ps = &st;
+    RESULT: sizeof(l + ll)
+    return 0;
+}
+=== sz013
+enum e { E0, E1 };
+enum en { N0 = -1, N1 };
+struct s { char m; short h; int a[3]; char str[5]; };
+int main(void)
+{
+    char c = 1;
+    signed char sc = 1;
+    unsigned char uc = 1;
+    short sh = 1;
+    unsigned short us = 1;
+    int i = 1;
+    unsigned u = 1;
+    long l = 1;
+    unsigned long ul = 1;
+    long long ll = 1;
+    bool b = 1;
+    enum e ev = E1;
+    enum en nv = N1;
+    int arr[3] = {1, 2, 3};
+    int *p = &arr[0];
+    int *q = &arr[1];
+    struct s st = {1, 2, {3, 4, 5}, {6, 7, 8, 9, 10}};
+    struct s *ps = &st;
+    RESULT: sizeof(sc << 40L)
+    return 0;
+}
+=== sz014
+enum e { E0, E1 };
+enum en { N0 = -1, N1 };
+struct s { char m; short h; int a[3]; char str[5]; };
+int main(void)
+{
+    char c = 1;
+    signed char sc = 1;
+    unsigned char uc = 1;
+    short sh = 1;
+    unsigned short us = 1;
+    int i = 1;
+    unsigned u = 1;
+    long l = 1;
+    unsigned long ul = 1;
+    long long ll = 1;
+    bool b = 1;
+    enum e ev = E1;
+    enum en nv = N1;
+    int arr[3] = {1, 2, 3};
+    int *p = &arr[0];
+    int *q = &arr[1];
+    struct s st = {1, 2, {3, 4, 5}, {6, 7, 8, 9, 10}};
+    struct s *ps = &st;
+    RESULT: sizeof(i << ll)
+    return 0;
+}
+=== sz015
+enum e { E0, E1 };
+enum en { N0 = -1, N1 };
+struct s { char m; short h; int a[3]; char str[5]; };
+int main(void)
+{
+    char c = 1;
+    signed char sc = 1;
+    unsigned char uc = 1;
+    short sh = 1;
+    unsigned short us = 1;
+    int i = 1;
+    unsigned u = 1;
+    long l = 1;
+    unsigned long ul = 1;
+    long long ll = 1;
+    bool b = 1;
+    enum e ev = E1;
+    enum en nv = N1;
+    int arr[3] = {1, 2, 3};
+    int *p = &arr[0];
+    int *q = &arr[1];
+    struct s st = {1, 2, {3, 4, 5}, {6, 7, 8, 9, 10}};
+    struct s *ps = &st;
+    RESULT: sizeof(ll >> i)
+    return 0;
+}
+=== sz016
+enum e { E0, E1 };
+enum en { N0 = -1, N1 };
+struct s { char m; short h; int a[3]; char str[5]; };
+int main(void)
+{
+    char c = 1;
+    signed char sc = 1;
+    unsigned char uc = 1;
+    short sh = 1;
+    unsigned short us = 1;
+    int i = 1;
+    unsigned u = 1;
+    long l = 1;
+    unsigned long ul = 1;
+    long long ll = 1;
+    bool b = 1;
+    enum e ev = E1;
+    enum en nv = N1;
+    int arr[3] = {1, 2, 3};
+    int *p = &arr[0];
+    int *q = &arr[1];
+    struct s st = {1, 2, {3, 4, 5}, {6, 7, 8, 9, 10}};
+    struct s *ps = &st;
+    RESULT: sizeof(us % uc)
+    return 0;
+}
+=== sz017
+enum e { E0, E1 };
+enum en { N0 = -1, N1 };
+struct s { char m; short h; int a[3]; char str[5]; };
+int main(void)
+{
+    char c = 1;
+    signed char sc = 1;
+    unsigned char uc = 1;
+    short sh = 1;
+    unsigned short us = 1;
+    int i = 1;
+    unsigned u = 1;
+    long l = 1;
+    unsigned long ul = 1;
+    long long ll = 1;
+    bool b = 1;
+    enum e ev = E1;
+    enum en nv = N1;
+    int arr[3] = {1, 2, 3};
+    int *p = &arr[0];
+    int *q = &arr[1];
+    struct s st = {1, 2, {3, 4, 5}, {6, 7, 8, 9, 10}};
+    struct s *ps = &st;
+    RESULT: sizeof(p - q)
+    return 0;
+}
+=== sz018
+enum e { E0, E1 };
+enum en { N0 = -1, N1 };
+struct s { char m; short h; int a[3]; char str[5]; };
+int main(void)
+{
+    char c = 1;
+    signed char sc = 1;
+    unsigned char uc = 1;
+    short sh = 1;
+    unsigned short us = 1;
+    int i = 1;
+    unsigned u = 1;
+    long l = 1;
+    unsigned long ul = 1;
+    long long ll = 1;
+    bool b = 1;
+    enum e ev = E1;
+    enum en nv = N1;
+    int arr[3] = {1, 2, 3};
+    int *p = &arr[0];
+    int *q = &arr[1];
+    struct s st = {1, 2, {3, 4, 5}, {6, 7, 8, 9, 10}};
+    struct s *ps = &st;
+    RESULT: sizeof(p + 1)
+    return 0;
+}
+=== sz019
+enum e { E0, E1 };
+enum en { N0 = -1, N1 };
+struct s { char m; short h; int a[3]; char str[5]; };
+int main(void)
+{
+    char c = 1;
+    signed char sc = 1;
+    unsigned char uc = 1;
+    short sh = 1;
+    unsigned short us = 1;
+    int i = 1;
+    unsigned u = 1;
+    long l = 1;
+    unsigned long ul = 1;
+    long long ll = 1;
+    bool b = 1;
+    enum e ev = E1;
+    enum en nv = N1;
+    int arr[3] = {1, 2, 3};
+    int *p = &arr[0];
+    int *q = &arr[1];
+    struct s st = {1, 2, {3, 4, 5}, {6, 7, 8, 9, 10}};
+    struct s *ps = &st;
+    RESULT: sizeof(&arr)
+    return 0;
+}
+=== sz020
+enum e { E0, E1 };
+enum en { N0 = -1, N1 };
+struct s { char m; short h; int a[3]; char str[5]; };
+int main(void)
+{
+    char c = 1;
+    signed char sc = 1;
+    unsigned char uc = 1;
+    short sh = 1;
+    unsigned short us = 1;
+    int i = 1;
+    unsigned u = 1;
+    long l = 1;
+    unsigned long ul = 1;
+    long long ll = 1;
+    bool b = 1;
+    enum e ev = E1;
+    enum en nv = N1;
+    int arr[3] = {1, 2, 3};
+    int *p = &arr[0];
+    int *q = &arr[1];
+    struct s st = {1, 2, {3, 4, 5}, {6, 7, 8, 9, 10}};
+    struct s *ps = &st;
+    RESULT: sizeof(*&arr)
+    return 0;
+}
+=== sz021
+enum e { E0, E1 };
+enum en { N0 = -1, N1 };
+struct s { char m; short h; int a[3]; char str[5]; };
+int main(void)
+{
+    char c = 1;
+    signed char sc = 1;
+    unsigned char uc = 1;
+    short sh = 1;
+    unsigned short us = 1;
+    int i = 1;
+    unsigned u = 1;
+    long l = 1;
+    unsigned long ul = 1;
+    long long ll = 1;
+    bool b = 1;
+    enum e ev = E1;
+    enum en nv = N1;
+    int arr[3] = {1, 2, 3};
+    int *p = &arr[0];
+    int *q = &arr[1];
+    struct s st = {1, 2, {3, 4, 5}, {6, 7, 8, 9, 10}};
+    struct s *ps = &st;
+    RESULT: sizeof(arr + 0)
+    return 0;
+}
+=== sz022
+enum e { E0, E1 };
+enum en { N0 = -1, N1 };
+struct s { char m; short h; int a[3]; char str[5]; };
+int main(void)
+{
+    char c = 1;
+    signed char sc = 1;
+    unsigned char uc = 1;
+    short sh = 1;
+    unsigned short us = 1;
+    int i = 1;
+    unsigned u = 1;
+    long l = 1;
+    unsigned long ul = 1;
+    long long ll = 1;
+    bool b = 1;
+    enum e ev = E1;
+    enum en nv = N1;
+    int arr[3] = {1, 2, 3};
+    int *p = &arr[0];
+    int *q = &arr[1];
+    struct s st = {1, 2, {3, 4, 5}, {6, 7, 8, 9, 10}};
+    struct s *ps = &st;
+    RESULT: sizeof(*arr)
+    return 0;
+}
+=== sz023
+enum e { E0, E1 };
+enum en { N0 = -1, N1 };
+struct s { char m; short h; int a[3]; char str[5]; };
+int main(void)
+{
+    char c = 1;
+    signed char sc = 1;
+    unsigned char uc = 1;
+    short sh = 1;
+    unsigned short us = 1;
+    int i = 1;
+    unsigned u = 1;
+    long l = 1;
+    unsigned long ul = 1;
+    long long ll = 1;
+    bool b = 1;
+    enum e ev = E1;
+    enum en nv = N1;
+    int arr[3] = {1, 2, 3};
+    int *p = &arr[0];
+    int *q = &arr[1];
+    struct s st = {1, 2, {3, 4, 5}, {6, 7, 8, 9, 10}};
+    struct s *ps = &st;
+    RESULT: sizeof(&arr[1])
+    return 0;
+}
+=== sz024
+enum e { E0, E1 };
+enum en { N0 = -1, N1 };
+struct s { char m; short h; int a[3]; char str[5]; };
+int main(void)
+{
+    char c = 1;
+    signed char sc = 1;
+    unsigned char uc = 1;
+    short sh = 1;
+    unsigned short us = 1;
+    int i = 1;
+    unsigned u = 1;
+    long l = 1;
+    unsigned long ul = 1;
+    long long ll = 1;
+    bool b = 1;
+    enum e ev = E1;
+    enum en nv = N1;
+    int arr[3] = {1, 2, 3};
+    int *p = &arr[0];
+    int *q = &arr[1];
+    struct s st = {1, 2, {3, 4, 5}, {6, 7, 8, 9, 10}};
+    struct s *ps = &st;
+    RESULT: sizeof(&st)
+    return 0;
+}
+=== sz025
+enum e { E0, E1 };
+enum en { N0 = -1, N1 };
+struct s { char m; short h; int a[3]; char str[5]; };
+int main(void)
+{
+    char c = 1;
+    signed char sc = 1;
+    unsigned char uc = 1;
+    short sh = 1;
+    unsigned short us = 1;
+    int i = 1;
+    unsigned u = 1;
+    long l = 1;
+    unsigned long ul = 1;
+    long long ll = 1;
+    bool b = 1;
+    enum e ev = E1;
+    enum en nv = N1;
+    int arr[3] = {1, 2, 3};
+    int *p = &arr[0];
+    int *q = &arr[1];
+    struct s st = {1, 2, {3, 4, 5}, {6, 7, 8, 9, 10}};
+    struct s *ps = &st;
+    RESULT: sizeof(st.a)
+    return 0;
+}
+=== sz026
+enum e { E0, E1 };
+enum en { N0 = -1, N1 };
+struct s { char m; short h; int a[3]; char str[5]; };
+int main(void)
+{
+    char c = 1;
+    signed char sc = 1;
+    unsigned char uc = 1;
+    short sh = 1;
+    unsigned short us = 1;
+    int i = 1;
+    unsigned u = 1;
+    long l = 1;
+    unsigned long ul = 1;
+    long long ll = 1;
+    bool b = 1;
+    enum e ev = E1;
+    enum en nv = N1;
+    int arr[3] = {1, 2, 3};
+    int *p = &arr[0];
+    int *q = &arr[1];
+    struct s st = {1, 2, {3, 4, 5}, {6, 7, 8, 9, 10}};
+    struct s *ps = &st;
+    RESULT: sizeof(*st.a)
+    return 0;
+}
+=== sz027
+enum e { E0, E1 };
+enum en { N0 = -1, N1 };
+struct s { char m; short h; int a[3]; char str[5]; };
+int main(void)
+{
+    char c = 1;
+    signed char sc = 1;
+    unsigned char uc = 1;
+    short sh = 1;
+    unsigned short us = 1;
+    int i = 1;
+    unsigned u = 1;
+    long l = 1;
+    unsigned long ul = 1;
+    long long ll = 1;
+    bool b = 1;
+    enum e ev = E1;
+    enum en nv = N1;
+    int arr[3] = {1, 2, 3};
+    int *p = &arr[0];
+    int *q = &arr[1];
+    struct s st = {1, 2, {3, 4, 5}, {6, 7, 8, 9, 10}};
+    struct s *ps = &st;
+    RESULT: sizeof(st.str)
+    return 0;
+}
+=== sz028
+enum e { E0, E1 };
+enum en { N0 = -1, N1 };
+struct s { char m; short h; int a[3]; char str[5]; };
+int main(void)
+{
+    char c = 1;
+    signed char sc = 1;
+    unsigned char uc = 1;
+    short sh = 1;
+    unsigned short us = 1;
+    int i = 1;
+    unsigned u = 1;
+    long l = 1;
+    unsigned long ul = 1;
+    long long ll = 1;
+    bool b = 1;
+    enum e ev = E1;
+    enum en nv = N1;
+    int arr[3] = {1, 2, 3};
+    int *p = &arr[0];
+    int *q = &arr[1];
+    struct s st = {1, 2, {3, 4, 5}, {6, 7, 8, 9, 10}};
+    struct s *ps = &st;
+    RESULT: sizeof(&st.str)
+    return 0;
+}
+=== sz029
+enum e { E0, E1 };
+enum en { N0 = -1, N1 };
+struct s { char m; short h; int a[3]; char str[5]; };
+int main(void)
+{
+    char c = 1;
+    signed char sc = 1;
+    unsigned char uc = 1;
+    short sh = 1;
+    unsigned short us = 1;
+    int i = 1;
+    unsigned u = 1;
+    long l = 1;
+    unsigned long ul = 1;
+    long long ll = 1;
+    bool b = 1;
+    enum e ev = E1;
+    enum en nv = N1;
+    int arr[3] = {1, 2, 3};
+    int *p = &arr[0];
+    int *q = &arr[1];
+    struct s st = {1, 2, {3, 4, 5}, {6, 7, 8, 9, 10}};
+    struct s *ps = &st;
+    RESULT: sizeof(ps->a)
+    return 0;
+}
+=== sz030
+enum e { E0, E1 };
+enum en { N0 = -1, N1 };
+struct s { char m; short h; int a[3]; char str[5]; };
+int main(void)
+{
+    char c = 1;
+    signed char sc = 1;
+    unsigned char uc = 1;
+    short sh = 1;
+    unsigned short us = 1;
+    int i = 1;
+    unsigned u = 1;
+    long l = 1;
+    unsigned long ul = 1;
+    long long ll = 1;
+    bool b = 1;
+    enum e ev = E1;
+    enum en nv = N1;
+    int arr[3] = {1, 2, 3};
+    int *p = &arr[0];
+    int *q = &arr[1];
+    struct s st = {1, 2, {3, 4, 5}, {6, 7, 8, 9, 10}};
+    struct s *ps = &st;
+    RESULT: sizeof(&ps->h)
+    return 0;
+}
+=== sz031
+enum e { E0, E1 };
+enum en { N0 = -1, N1 };
+struct s { char m; short h; int a[3]; char str[5]; };
+int main(void)
+{
+    char c = 1;
+    signed char sc = 1;
+    unsigned char uc = 1;
+    short sh = 1;
+    unsigned short us = 1;
+    int i = 1;
+    unsigned u = 1;
+    long l = 1;
+    unsigned long ul = 1;
+    long long ll = 1;
+    bool b = 1;
+    enum e ev = E1;
+    enum en nv = N1;
+    int arr[3] = {1, 2, 3};
+    int *p = &arr[0];
+    int *q = &arr[1];
+    struct s st = {1, 2, {3, 4, 5}, {6, 7, 8, 9, 10}};
+    struct s *ps = &st;
+    RESULT: sizeof(ps->a[0] + ps->m)
+    return 0;
+}
+=== sz032
+enum e { E0, E1 };
+enum en { N0 = -1, N1 };
+struct s { char m; short h; int a[3]; char str[5]; };
+int main(void)
+{
+    char c = 1;
+    signed char sc = 1;
+    unsigned char uc = 1;
+    short sh = 1;
+    unsigned short us = 1;
+    int i = 1;
+    unsigned u = 1;
+    long l = 1;
+    unsigned long ul = 1;
+    long long ll = 1;
+    bool b = 1;
+    enum e ev = E1;
+    enum en nv = N1;
+    int arr[3] = {1, 2, 3};
+    int *p = &arr[0];
+    int *q = &arr[1];
+    struct s st = {1, 2, {3, 4, 5}, {6, 7, 8, 9, 10}};
+    struct s *ps = &st;
+    RESULT: sizeof(1 ? c : c)
+    return 0;
+}
+=== sz033
+enum e { E0, E1 };
+enum en { N0 = -1, N1 };
+struct s { char m; short h; int a[3]; char str[5]; };
+int main(void)
+{
+    char c = 1;
+    signed char sc = 1;
+    unsigned char uc = 1;
+    short sh = 1;
+    unsigned short us = 1;
+    int i = 1;
+    unsigned u = 1;
+    long l = 1;
+    unsigned long ul = 1;
+    long long ll = 1;
+    bool b = 1;
+    enum e ev = E1;
+    enum en nv = N1;
+    int arr[3] = {1, 2, 3};
+    int *p = &arr[0];
+    int *q = &arr[1];
+    struct s st = {1, 2, {3, 4, 5}, {6, 7, 8, 9, 10}};
+    struct s *ps = &st;
+    RESULT: sizeof(1 ? sh : sh)
+    return 0;
+}
+=== sz034
+enum e { E0, E1 };
+enum en { N0 = -1, N1 };
+struct s { char m; short h; int a[3]; char str[5]; };
+int main(void)
+{
+    char c = 1;
+    signed char sc = 1;
+    unsigned char uc = 1;
+    short sh = 1;
+    unsigned short us = 1;
+    int i = 1;
+    unsigned u = 1;
+    long l = 1;
+    unsigned long ul = 1;
+    long long ll = 1;
+    bool b = 1;
+    enum e ev = E1;
+    enum en nv = N1;
+    int arr[3] = {1, 2, 3};
+    int *p = &arr[0];
+    int *q = &arr[1];
+    struct s st = {1, 2, {3, 4, 5}, {6, 7, 8, 9, 10}};
+    struct s *ps = &st;
+    RESULT: sizeof(1 ? b : b)
+    return 0;
+}
+=== sz035
+enum e { E0, E1 };
+enum en { N0 = -1, N1 };
+struct s { char m; short h; int a[3]; char str[5]; };
+int main(void)
+{
+    char c = 1;
+    signed char sc = 1;
+    unsigned char uc = 1;
+    short sh = 1;
+    unsigned short us = 1;
+    int i = 1;
+    unsigned u = 1;
+    long l = 1;
+    unsigned long ul = 1;
+    long long ll = 1;
+    bool b = 1;
+    enum e ev = E1;
+    enum en nv = N1;
+    int arr[3] = {1, 2, 3};
+    int *p = &arr[0];
+    int *q = &arr[1];
+    struct s st = {1, 2, {3, 4, 5}, {6, 7, 8, 9, 10}};
+    struct s *ps = &st;
+    RESULT: sizeof(1 ? uc : uc)
+    return 0;
+}
+=== sz036
+enum e { E0, E1 };
+enum en { N0 = -1, N1 };
+struct s { char m; short h; int a[3]; char str[5]; };
+int main(void)
+{
+    char c = 1;
+    signed char sc = 1;
+    unsigned char uc = 1;
+    short sh = 1;
+    unsigned short us = 1;
+    int i = 1;
+    unsigned u = 1;
+    long l = 1;
+    unsigned long ul = 1;
+    long long ll = 1;
+    bool b = 1;
+    enum e ev = E1;
+    enum en nv = N1;
+    int arr[3] = {1, 2, 3};
+    int *p = &arr[0];
+    int *q = &arr[1];
+    struct s st = {1, 2, {3, 4, 5}, {6, 7, 8, 9, 10}};
+    struct s *ps = &st;
+    RESULT: sizeof(1 ? ev : ev)
+    return 0;
+}
+=== sz037
+enum e { E0, E1 };
+enum en { N0 = -1, N1 };
+struct s { char m; short h; int a[3]; char str[5]; };
+int main(void)
+{
+    char c = 1;
+    signed char sc = 1;
+    unsigned char uc = 1;
+    short sh = 1;
+    unsigned short us = 1;
+    int i = 1;
+    unsigned u = 1;
+    long l = 1;
+    unsigned long ul = 1;
+    long long ll = 1;
+    bool b = 1;
+    enum e ev = E1;
+    enum en nv = N1;
+    int arr[3] = {1, 2, 3};
+    int *p = &arr[0];
+    int *q = &arr[1];
+    struct s st = {1, 2, {3, 4, 5}, {6, 7, 8, 9, 10}};
+    struct s *ps = &st;
+    RESULT: sizeof(1 ? p : p)
+    return 0;
+}
+=== sz038
+enum e { E0, E1 };
+enum en { N0 = -1, N1 };
+struct s { char m; short h; int a[3]; char str[5]; };
+int main(void)
+{
+    char c = 1;
+    signed char sc = 1;
+    unsigned char uc = 1;
+    short sh = 1;
+    unsigned short us = 1;
+    int i = 1;
+    unsigned u = 1;
+    long l = 1;
+    unsigned long ul = 1;
+    long long ll = 1;
+    bool b = 1;
+    enum e ev = E1;
+    enum en nv = N1;
+    int arr[3] = {1, 2, 3};
+    int *p = &arr[0];
+    int *q = &arr[1];
+    struct s st = {1, 2, {3, 4, 5}, {6, 7, 8, 9, 10}};
+    struct s *ps = &st;
+    RESULT: sizeof(1 ? arr : arr)
+    return 0;
+}
+=== sz039
+enum e { E0, E1 };
+enum en { N0 = -1, N1 };
+struct s { char m; short h; int a[3]; char str[5]; };
+int main(void)
+{
+    char c = 1;
+    signed char sc = 1;
+    unsigned char uc = 1;
+    short sh = 1;
+    unsigned short us = 1;
+    int i = 1;
+    unsigned u = 1;
+    long l = 1;
+    unsigned long ul = 1;
+    long long ll = 1;
+    bool b = 1;
+    enum e ev = E1;
+    enum en nv = N1;
+    int arr[3] = {1, 2, 3};
+    int *p = &arr[0];
+    int *q = &arr[1];
+    struct s st = {1, 2, {3, 4, 5}, {6, 7, 8, 9, 10}};
+    struct s *ps = &st;
+    RESULT: sizeof(1 ? st : st)
+    return 0;
+}
+=== sz040
+enum e { E0, E1 };
+enum en { N0 = -1, N1 };
+struct s { char m; short h; int a[3]; char str[5]; };
+int main(void)
+{
+    char c = 1;
+    signed char sc = 1;
+    unsigned char uc = 1;
+    short sh = 1;
+    unsigned short us = 1;
+    int i = 1;
+    unsigned u = 1;
+    long l = 1;
+    unsigned long ul = 1;
+    long long ll = 1;
+    bool b = 1;
+    enum e ev = E1;
+    enum en nv = N1;
+    int arr[3] = {1, 2, 3};
+    int *p = &arr[0];
+    int *q = &arr[1];
+    struct s st = {1, 2, {3, 4, 5}, {6, 7, 8, 9, 10}};
+    struct s *ps = &st;
+    RESULT: sizeof(1 ? u : u)
+    return 0;
+}
+=== sz041
+enum e { E0, E1 };
+enum en { N0 = -1, N1 };
+struct s { char m; short h; int a[3]; char str[5]; };
+int main(void)
+{
+    char c = 1;
+    signed char sc = 1;
+    unsigned char uc = 1;
+    short sh = 1;
+    unsigned short us = 1;
+    int i = 1;
+    unsigned u = 1;
+    long l = 1;
+    unsigned long ul = 1;
+    long long ll = 1;
+    bool b = 1;
+    enum e ev = E1;
+    enum en nv = N1;
+    int arr[3] = {1, 2, 3};
+    int *p = &arr[0];
+    int *q = &arr[1];
+    struct s st = {1, 2, {3, 4, 5}, {6, 7, 8, 9, 10}};
+    struct s *ps = &st;
+    RESULT: sizeof(ev)
+    return 0;
+}
+=== sz042
+enum e { E0, E1 };
+enum en { N0 = -1, N1 };
+struct s { char m; short h; int a[3]; char str[5]; };
+int main(void)
+{
+    char c = 1;
+    signed char sc = 1;
+    unsigned char uc = 1;
+    short sh = 1;
+    unsigned short us = 1;
+    int i = 1;
+    unsigned u = 1;
+    long l = 1;
+    unsigned long ul = 1;
+    long long ll = 1;
+    bool b = 1;
+    enum e ev = E1;
+    enum en nv = N1;
+    int arr[3] = {1, 2, 3};
+    int *p = &arr[0];
+    int *q = &arr[1];
+    struct s st = {1, 2, {3, 4, 5}, {6, 7, 8, 9, 10}};
+    struct s *ps = &st;
+    RESULT: sizeof(E1)
+    return 0;
+}
+=== sz043
+enum e { E0, E1 };
+enum en { N0 = -1, N1 };
+struct s { char m; short h; int a[3]; char str[5]; };
+int main(void)
+{
+    char c = 1;
+    signed char sc = 1;
+    unsigned char uc = 1;
+    short sh = 1;
+    unsigned short us = 1;
+    int i = 1;
+    unsigned u = 1;
+    long l = 1;
+    unsigned long ul = 1;
+    long long ll = 1;
+    bool b = 1;
+    enum e ev = E1;
+    enum en nv = N1;
+    int arr[3] = {1, 2, 3};
+    int *p = &arr[0];
+    int *q = &arr[1];
+    struct s st = {1, 2, {3, 4, 5}, {6, 7, 8, 9, 10}};
+    struct s *ps = &st;
+    RESULT: sizeof(ev + 0)
+    return 0;
+}
+=== sz044
+enum e { E0, E1 };
+enum en { N0 = -1, N1 };
+struct s { char m; short h; int a[3]; char str[5]; };
+int main(void)
+{
+    char c = 1;
+    signed char sc = 1;
+    unsigned char uc = 1;
+    short sh = 1;
+    unsigned short us = 1;
+    int i = 1;
+    unsigned u = 1;
+    long l = 1;
+    unsigned long ul = 1;
+    long long ll = 1;
+    bool b = 1;
+    enum e ev = E1;
+    enum en nv = N1;
+    int arr[3] = {1, 2, 3};
+    int *p = &arr[0];
+    int *q = &arr[1];
+    struct s st = {1, 2, {3, 4, 5}, {6, 7, 8, 9, 10}};
+    struct s *ps = &st;
+    RESULT: sizeof(-ev)
+    return 0;
+}
+=== sz045
+enum e { E0, E1 };
+enum en { N0 = -1, N1 };
+struct s { char m; short h; int a[3]; char str[5]; };
+int main(void)
+{
+    char c = 1;
+    signed char sc = 1;
+    unsigned char uc = 1;
+    short sh = 1;
+    unsigned short us = 1;
+    int i = 1;
+    unsigned u = 1;
+    long l = 1;
+    unsigned long ul = 1;
+    long long ll = 1;
+    bool b = 1;
+    enum e ev = E1;
+    enum en nv = N1;
+    int arr[3] = {1, 2, 3};
+    int *p = &arr[0];
+    int *q = &arr[1];
+    struct s st = {1, 2, {3, 4, 5}, {6, 7, 8, 9, 10}};
+    struct s *ps = &st;
+    RESULT: sizeof(nv + 0)
+    return 0;
+}
+=== sz046
+enum e { E0, E1 };
+enum en { N0 = -1, N1 };
+struct s { char m; short h; int a[3]; char str[5]; };
+int main(void)
+{
+    char c = 1;
+    signed char sc = 1;
+    unsigned char uc = 1;
+    short sh = 1;
+    unsigned short us = 1;
+    int i = 1;
+    unsigned u = 1;
+    long l = 1;
+    unsigned long ul = 1;
+    long long ll = 1;
+    bool b = 1;
+    enum e ev = E1;
+    enum en nv = N1;
+    int arr[3] = {1, 2, 3};
+    int *p = &arr[0];
+    int *q = &arr[1];
+    struct s st = {1, 2, {3, 4, 5}, {6, 7, 8, 9, 10}};
+    struct s *ps = &st;
+    RESULT: sizeof(E1 + 0)
+    return 0;
+}
+=== sz047
+enum e { E0, E1 };
+enum en { N0 = -1, N1 };
+struct s { char m; short h; int a[3]; char str[5]; };
+int main(void)
+{
+    char c = 1;
+    signed char sc = 1;
+    unsigned char uc = 1;
+    short sh = 1;
+    unsigned short us = 1;
+    int i = 1;
+    unsigned u = 1;
+    long l = 1;
+    unsigned long ul = 1;
+    long long ll = 1;
+    bool b = 1;
+    enum e ev = E1;
+    enum en nv = N1;
+    int arr[3] = {1, 2, 3};
+    int *p = &arr[0];
+    int *q = &arr[1];
+    struct s st = {1, 2, {3, 4, 5}, {6, 7, 8, 9, 10}};
+    struct s *ps = &st;
+    RESULT: sizeof(ev == E1)
+    return 0;
+}
+=== sz048
+enum e { E0, E1 };
+enum en { N0 = -1, N1 };
+struct s { char m; short h; int a[3]; char str[5]; };
+int main(void)
+{
+    char c = 1;
+    signed char sc = 1;
+    unsigned char uc = 1;
+    short sh = 1;
+    unsigned short us = 1;
+    int i = 1;
+    unsigned u = 1;
+    long l = 1;
+    unsigned long ul = 1;
+    long long ll = 1;
+    bool b = 1;
+    enum e ev = E1;
+    enum en nv = N1;
+    int arr[3] = {1, 2, 3};
+    int *p = &arr[0];
+    int *q = &arr[1];
+    struct s st = {1, 2, {3, 4, 5}, {6, 7, 8, 9, 10}};
+    struct s *ps = &st;
+    RESULT: sizeof(i == i + 0)
+    return 0;
+}
+=== sz049
+enum e { E0, E1 };
+enum en { N0 = -1, N1 };
+struct s { char m; short h; int a[3]; char str[5]; };
+int main(void)
+{
+    char c = 1;
+    signed char sc = 1;
+    unsigned char uc = 1;
+    short sh = 1;
+    unsigned short us = 1;
+    int i = 1;
+    unsigned u = 1;
+    long l = 1;
+    unsigned long ul = 1;
+    long long ll = 1;
+    bool b = 1;
+    enum e ev = E1;
+    enum en nv = N1;
+    int arr[3] = {1, 2, 3};
+    int *p = &arr[0];
+    int *q = &arr[1];
+    struct s st = {1, 2, {3, 4, 5}, {6, 7, 8, 9, 10}};
+    struct s *ps = &st;
+    RESULT: sizeof(i && u)
+    return 0;
+}
+=== sz050
+enum e { E0, E1 };
+enum en { N0 = -1, N1 };
+struct s { char m; short h; int a[3]; char str[5]; };
+int main(void)
+{
+    char c = 1;
+    signed char sc = 1;
+    unsigned char uc = 1;
+    short sh = 1;
+    unsigned short us = 1;
+    int i = 1;
+    unsigned u = 1;
+    long l = 1;
+    unsigned long ul = 1;
+    long long ll = 1;
+    bool b = 1;
+    enum e ev = E1;
+    enum en nv = N1;
+    int arr[3] = {1, 2, 3};
+    int *p = &arr[0];
+    int *q = &arr[1];
+    struct s st = {1, 2, {3, 4, 5}, {6, 7, 8, 9, 10}};
+    struct s *ps = &st;
+    RESULT: sizeof((char)i)
+    return 0;
+}
+=== sz051
+enum e { E0, E1 };
+enum en { N0 = -1, N1 };
+struct s { char m; short h; int a[3]; char str[5]; };
+int main(void)
+{
+    char c = 1;
+    signed char sc = 1;
+    unsigned char uc = 1;
+    short sh = 1;
+    unsigned short us = 1;
+    int i = 1;
+    unsigned u = 1;
+    long l = 1;
+    unsigned long ul = 1;
+    long long ll = 1;
+    bool b = 1;
+    enum e ev = E1;
+    enum en nv = N1;
+    int arr[3] = {1, 2, 3};
+    int *p = &arr[0];
+    int *q = &arr[1];
+    struct s st = {1, 2, {3, 4, 5}, {6, 7, 8, 9, 10}};
+    struct s *ps = &st;
+    RESULT: sizeof((bool)i)
+    return 0;
+}
+=== sz052
+enum e { E0, E1 };
+enum en { N0 = -1, N1 };
+struct s { char m; short h; int a[3]; char str[5]; };
+int main(void)
+{
+    char c = 1;
+    signed char sc = 1;
+    unsigned char uc = 1;
+    short sh = 1;
+    unsigned short us = 1;
+    int i = 1;
+    unsigned u = 1;
+    long l = 1;
+    unsigned long ul = 1;
+    long long ll = 1;
+    bool b = 1;
+    enum e ev = E1;
+    enum en nv = N1;
+    int arr[3] = {1, 2, 3};
+    int *p = &arr[0];
+    int *q = &arr[1];
+    struct s st = {1, 2, {3, 4, 5}, {6, 7, 8, 9, 10}};
+    struct s *ps = &st;
+    RESULT: sizeof((enum e)i)
+    return 0;
+}
+=== sz053
+enum e { E0, E1 };
+enum en { N0 = -1, N1 };
+struct s { char m; short h; int a[3]; char str[5]; };
+int main(void)
+{
+    char c = 1;
+    signed char sc = 1;
+    unsigned char uc = 1;
+    short sh = 1;
+    unsigned short us = 1;
+    int i = 1;
+    unsigned u = 1;
+    long l = 1;
+    unsigned long ul = 1;
+    long long ll = 1;
+    bool b = 1;
+    enum e ev = E1;
+    enum en nv = N1;
+    int arr[3] = {1, 2, 3};
+    int *p = &arr[0];
+    int *q = &arr[1];
+    struct s st = {1, 2, {3, 4, 5}, {6, 7, 8, 9, 10}};
+    struct s *ps = &st;
+    RESULT: sizeof((unsigned char)c + (unsigned char)c)
+    return 0;
+}
+=== sz054
+enum e { E0, E1 };
+enum en { N0 = -1, N1 };
+struct s { char m; short h; int a[3]; char str[5]; };
+int main(void)
+{
+    char c = 1;
+    signed char sc = 1;
+    unsigned char uc = 1;
+    short sh = 1;
+    unsigned short us = 1;
+    int i = 1;
+    unsigned u = 1;
+    long l = 1;
+    unsigned long ul = 1;
+    long long ll = 1;
+    bool b = 1;
+    enum e ev = E1;
+    enum en nv = N1;
+    int arr[3] = {1, 2, 3};
+    int *p = &arr[0];
+    int *q = &arr[1];
+    struct s st = {1, 2, {3, 4, 5}, {6, 7, 8, 9, 10}};
+    struct s *ps = &st;
+    RESULT: sizeof((int[]){1, 2, 3})
+    return 0;
+}
+=== sz055
+enum e { E0, E1 };
+enum en { N0 = -1, N1 };
+struct s { char m; short h; int a[3]; char str[5]; };
+int main(void)
+{
+    char c = 1;
+    signed char sc = 1;
+    unsigned char uc = 1;
+    short sh = 1;
+    unsigned short us = 1;
+    int i = 1;
+    unsigned u = 1;
+    long l = 1;
+    unsigned long ul = 1;
+    long long ll = 1;
+    bool b = 1;
+    enum e ev = E1;
+    enum en nv = N1;
+    int arr[3] = {1, 2, 3};
+    int *p = &arr[0];
+    int *q = &arr[1];
+    struct s st = {1, 2, {3, 4, 5}, {6, 7, 8, 9, 10}};
+    struct s *ps = &st;
+    RESULT: sizeof((char[]){'a', 'b'})
+    return 0;
+}
+=== sz056
+enum e { E0, E1 };
+enum en { N0 = -1, N1 };
+struct s { char m; short h; int a[3]; char str[5]; };
+int main(void)
+{
+    char c = 1;
+    signed char sc = 1;
+    unsigned char uc = 1;
+    short sh = 1;
+    unsigned short us = 1;
+    int i = 1;
+    unsigned u = 1;
+    long l = 1;
+    unsigned long ul = 1;
+    long long ll = 1;
+    bool b = 1;
+    enum e ev = E1;
+    enum en nv = N1;
+    int arr[3] = {1, 2, 3};
+    int *p = &arr[0];
+    int *q = &arr[1];
+    struct s st = {1, 2, {3, 4, 5}, {6, 7, 8, 9, 10}};
+    struct s *ps = &st;
+    RESULT: sizeof((char[]){"abc"})
+    return 0;
+}
+=== sz057
+enum e { E0, E1 };
+enum en { N0 = -1, N1 };
+struct s { char m; short h; int a[3]; char str[5]; };
+int main(void)
+{
+    char c = 1;
+    signed char sc = 1;
+    unsigned char uc = 1;
+    short sh = 1;
+    unsigned short us = 1;
+    int i = 1;
+    unsigned u = 1;
+    long l = 1;
+    unsigned long ul = 1;
+    long long ll = 1;
+    bool b = 1;
+    enum e ev = E1;
+    enum en nv = N1;
+    int arr[3] = {1, 2, 3};
+    int *p = &arr[0];
+    int *q = &arr[1];
+    struct s st = {1, 2, {3, 4, 5}, {6, 7, 8, 9, 10}};
+    struct s *ps = &st;
+    RESULT: sizeof((int[3]){1})
+    return 0;
+}
+=== sz058
+enum e { E0, E1 };
+enum en { N0 = -1, N1 };
+struct s { char m; short h; int a[3]; char str[5]; };
+int main(void)
+{
+    char c = 1;
+    signed char sc = 1;
+    unsigned char uc = 1;
+    short sh = 1;
+    unsigned short us = 1;
+    int i = 1;
+    unsigned u = 1;
+    long l = 1;
+    unsigned long ul = 1;
+    long long ll = 1;
+    bool b = 1;
+    enum e ev = E1;
+    enum en nv = N1;
+    int arr[3] = {1, 2, 3};
+    int *p = &arr[0];
+    int *q = &arr[1];
+    struct s st = {1, 2, {3, 4, 5}, {6, 7, 8, 9, 10}};
+    struct s *ps = &st;
+    RESULT: sizeof((struct s){1, 2, {3}, {4}})
+    return 0;
+}
+=== sz059
+enum e { E0, E1 };
+enum en { N0 = -1, N1 };
+struct s { char m; short h; int a[3]; char str[5]; };
+int main(void)
+{
+    char c = 1;
+    signed char sc = 1;
+    unsigned char uc = 1;
+    short sh = 1;
+    unsigned short us = 1;
+    int i = 1;
+    unsigned u = 1;
+    long l = 1;
+    unsigned long ul = 1;
+    long long ll = 1;
+    bool b = 1;
+    enum e ev = E1;
+    enum en nv = N1;
+    int arr[3] = {1, 2, 3};
+    int *p = &arr[0];
+    int *q = &arr[1];
+    struct s st = {1, 2, {3, 4, 5}, {6, 7, 8, 9, 10}};
+    struct s *ps = &st;
+    RESULT: sizeof((int){1})
+    return 0;
+}
+=== sz060
+enum e { E0, E1 };
+enum en { N0 = -1, N1 };
+struct s { char m; short h; int a[3]; char str[5]; };
+int main(void)
+{
+    char c = 1;
+    signed char sc = 1;
+    unsigned char uc = 1;
+    short sh = 1;
+    unsigned short us = 1;
+    int i = 1;
+    unsigned u = 1;
+    long l = 1;
+    unsigned long ul = 1;
+    long long ll = 1;
+    bool b = 1;
+    enum e ev = E1;
+    enum en nv = N1;
+    int arr[3] = {1, 2, 3};
+    int *p = &arr[0];
+    int *q = &arr[1];
+    struct s st = {1, 2, {3, 4, 5}, {6, 7, 8, 9, 10}};
+    struct s *ps = &st;
+    RESULT: sizeof((char){1})
+    return 0;
+}
+=== sz061
+enum e { E0, E1 };
+enum en { N0 = -1, N1 };
+struct s { char m; short h; int a[3]; char str[5]; };
+int main(void)
+{
+    char c = 1;
+    signed char sc = 1;
+    unsigned char uc = 1;
+    short sh = 1;
+    unsigned short us = 1;
+    int i = 1;
+    unsigned u = 1;
+    long l = 1;
+    unsigned long ul = 1;
+    long long ll = 1;
+    bool b = 1;
+    enum e ev = E1;
+    enum en nv = N1;
+    int arr[3] = {1, 2, 3};
+    int *p = &arr[0];
+    int *q = &arr[1];
+    struct s st = {1, 2, {3, 4, 5}, {6, 7, 8, 9, 10}};
+    struct s *ps = &st;
+    RESULT: sizeof("abc")
+    return 0;
+}
+=== sz062
+enum e { E0, E1 };
+enum en { N0 = -1, N1 };
+struct s { char m; short h; int a[3]; char str[5]; };
+int main(void)
+{
+    char c = 1;
+    signed char sc = 1;
+    unsigned char uc = 1;
+    short sh = 1;
+    unsigned short us = 1;
+    int i = 1;
+    unsigned u = 1;
+    long l = 1;
+    unsigned long ul = 1;
+    long long ll = 1;
+    bool b = 1;
+    enum e ev = E1;
+    enum en nv = N1;
+    int arr[3] = {1, 2, 3};
+    int *p = &arr[0];
+    int *q = &arr[1];
+    struct s st = {1, 2, {3, 4, 5}, {6, 7, 8, 9, 10}};
+    struct s *ps = &st;
+    RESULT: sizeof(*"abc")
+    return 0;
+}
+=== sz063
+enum e { E0, E1 };
+enum en { N0 = -1, N1 };
+struct s { char m; short h; int a[3]; char str[5]; };
+int main(void)
+{
+    char c = 1;
+    signed char sc = 1;
+    unsigned char uc = 1;
+    short sh = 1;
+    unsigned short us = 1;
+    int i = 1;
+    unsigned u = 1;
+    long l = 1;
+    unsigned long ul = 1;
+    long long ll = 1;
+    bool b = 1;
+    enum e ev = E1;
+    enum en nv = N1;
+    int arr[3] = {1, 2, 3};
+    int *p = &arr[0];
+    int *q = &arr[1];
+    struct s st = {1, 2, {3, 4, 5}, {6, 7, 8, 9, 10}};
+    struct s *ps = &st;
+    RESULT: sizeof(&"abc")
+    return 0;
+}
+=== sz064
+enum e { E0, E1 };
+enum en { N0 = -1, N1 };
+struct s { char m; short h; int a[3]; char str[5]; };
+int main(void)
+{
+    char c = 1;
+    signed char sc = 1;
+    unsigned char uc = 1;
+    short sh = 1;
+    unsigned short us = 1;
+    int i = 1;
+    unsigned u = 1;
+    long l = 1;
+    unsigned long ul = 1;
+    long long ll = 1;
+    bool b = 1;
+    enum e ev = E1;
+    enum en nv = N1;
+    int arr[3] = {1, 2, 3};
+    int *p = &arr[0];
+    int *q = &arr[1];
+    struct s st = {1, 2, {3, 4, 5}, {6, 7, 8, 9, 10}};
+    struct s *ps = &st;
+    RESULT: sizeof("abc" + 0)
+    return 0;
+}
+=== sz065
+enum e { E0, E1 };
+enum en { N0 = -1, N1 };
+struct s { char m; short h; int a[3]; char str[5]; };
+int main(void)
+{
+    char c = 1;
+    signed char sc = 1;
+    unsigned char uc = 1;
+    short sh = 1;
+    unsigned short us = 1;
+    int i = 1;
+    unsigned u = 1;
+    long l = 1;
+    unsigned long ul = 1;
+    long long ll = 1;
+    bool b = 1;
+    enum e ev = E1;
+    enum en nv = N1;
+    int arr[3] = {1, 2, 3};
+    int *p = &arr[0];
+    int *q = &arr[1];
+    struct s st = {1, 2, {3, 4, 5}, {6, 7, 8, 9, 10}};
+    struct s *ps = &st;
+    RESULT: sizeof("a" "bc")
+    return 0;
+}
+=== sz066
+enum e { E0, E1 };
+enum en { N0 = -1, N1 };
+struct s { char m; short h; int a[3]; char str[5]; };
+int main(void)
+{
+    char c = 1;
+    signed char sc = 1;
+    unsigned char uc = 1;
+    short sh = 1;
+    unsigned short us = 1;
+    int i = 1;
+    unsigned u = 1;
+    long l = 1;
+    unsigned long ul = 1;
+    long long ll = 1;
+    bool b = 1;
+    enum e ev = E1;
+    enum en nv = N1;
+    int arr[3] = {1, 2, 3};
+    int *p = &arr[0];
+    int *q = &arr[1];
+    struct s st = {1, 2, {3, 4, 5}, {6, 7, 8, 9, 10}};
+    struct s *ps = &st;
+    RESULT: sizeof("")
+    return 0;
+}
+=== sz067
+enum e { E0, E1 };
+enum en { N0 = -1, N1 };
+struct s { char m; short h; int a[3]; char str[5]; };
+int main(void)
+{
+    char c = 1;
+    signed char sc = 1;
+    unsigned char uc = 1;
+    short sh = 1;
+    unsigned short us = 1;
+    int i = 1;
+    unsigned u = 1;
+    long l = 1;
+    unsigned long ul = 1;
+    long long ll = 1;
+    bool b = 1;
+    enum e ev = E1;
+    enum en nv = N1;
+    int arr[3] = {1, 2, 3};
+    int *p = &arr[0];
+    int *q = &arr[1];
+    struct s st = {1, 2, {3, 4, 5}, {6, 7, 8, 9, 10}};
+    struct s *ps = &st;
+    RESULT: sizeof(__func__)
+    return 0;
+}
+=== sz068
+enum e { E0, E1 };
+enum en { N0 = -1, N1 };
+struct s { char m; short h; int a[3]; char str[5]; };
+int main(void)
+{
+    char c = 1;
+    signed char sc = 1;
+    unsigned char uc = 1;
+    short sh = 1;
+    unsigned short us = 1;
+    int i = 1;
+    unsigned u = 1;
+    long l = 1;
+    unsigned long ul = 1;
+    long long ll = 1;
+    bool b = 1;
+    enum e ev = E1;
+    enum en nv = N1;
+    int arr[3] = {1, 2, 3};
+    int *p = &arr[0];
+    int *q = &arr[1];
+    struct s st = {1, 2, {3, 4, 5}, {6, 7, 8, 9, 10}};
+    struct s *ps = &st;
+    RESULT: sizeof('a')
+    return 0;
+}
+=== sz069
+enum e { E0, E1 };
+enum en { N0 = -1, N1 };
+struct s { char m; short h; int a[3]; char str[5]; };
+int main(void)
+{
+    char c = 1;
+    signed char sc = 1;
+    unsigned char uc = 1;
+    short sh = 1;
+    unsigned short us = 1;
+    int i = 1;
+    unsigned u = 1;
+    long l = 1;
+    unsigned long ul = 1;
+    long long ll = 1;
+    bool b = 1;
+    enum e ev = E1;
+    enum en nv = N1;
+    int arr[3] = {1, 2, 3};
+    int *p = &arr[0];
+    int *q = &arr[1];
+    struct s st = {1, 2, {3, 4, 5}, {6, 7, 8, 9, 10}};
+    struct s *ps = &st;
+    RESULT: sizeof('\xff')
+    return 0;
+}
+=== sz070
+enum e { E0, E1 };
+enum en { N0 = -1, N1 };
+struct s { char m; short h; int a[3]; char str[5]; };
+int main(void)
+{
+    char c = 1;
+    signed char sc = 1;
+    unsigned char uc = 1;
+    short sh = 1;
+    unsigned short us = 1;
+    int i = 1;
+    unsigned u = 1;
+    long l = 1;
+    unsigned long ul = 1;
+    long long ll = 1;
+    bool b = 1;
+    enum e ev = E1;
+    enum en nv = N1;
+    int arr[3] = {1, 2, 3};
+    int *p = &arr[0];
+    int *q = &arr[1];
+    struct s st = {1, 2, {3, 4, 5}, {6, 7, 8, 9, 10}};
+    struct s *ps = &st;
+    RESULT: sizeof('a' + 0)
+    return 0;
+}
+=== sz071
+enum e { E0, E1 };
+enum en { N0 = -1, N1 };
+struct s { char m; short h; int a[3]; char str[5]; };
+int main(void)
+{
+    char c = 1;
+    signed char sc = 1;
+    unsigned char uc = 1;
+    short sh = 1;
+    unsigned short us = 1;
+    int i = 1;
+    unsigned u = 1;
+    long l = 1;
+    unsigned long ul = 1;
+    long long ll = 1;
+    bool b = 1;
+    enum e ev = E1;
+    enum en nv = N1;
+    int arr[3] = {1, 2, 3};
+    int *p = &arr[0];
+    int *q = &arr[1];
+    struct s st = {1, 2, {3, 4, 5}, {6, 7, 8, 9, 10}};
+    struct s *ps = &st;
+    RESULT: sizeof(u8'a')
+    return 0;
+}
+=== sz072
+enum e { E0, E1 };
+enum en { N0 = -1, N1 };
+struct s { char m; short h; int a[3]; char str[5]; };
+int main(void)
+{
+    char c = 1;
+    signed char sc = 1;
+    unsigned char uc = 1;
+    short sh = 1;
+    unsigned short us = 1;
+    int i = 1;
+    unsigned u = 1;
+    long l = 1;
+    unsigned long ul = 1;
+    long long ll = 1;
+    bool b = 1;
+    enum e ev = E1;
+    enum en nv = N1;
+    int arr[3] = {1, 2, 3};
+    int *p = &arr[0];
+    int *q = &arr[1];
+    struct s st = {1, 2, {3, 4, 5}, {6, 7, 8, 9, 10}};
+    struct s *ps = &st;
+    RESULT: sizeof(u'a' + 0)
+    return 0;
+}
+=== sz073
+enum e { E0, E1 };
+enum en { N0 = -1, N1 };
+struct s { char m; short h; int a[3]; char str[5]; };
+int main(void)
+{
+    char c = 1;
+    signed char sc = 1;
+    unsigned char uc = 1;
+    short sh = 1;
+    unsigned short us = 1;
+    int i = 1;
+    unsigned u = 1;
+    long l = 1;
+    unsigned long ul = 1;
+    long long ll = 1;
+    bool b = 1;
+    enum e ev = E1;
+    enum en nv = N1;
+    int arr[3] = {1, 2, 3};
+    int *p = &arr[0];
+    int *q = &arr[1];
+    struct s st = {1, 2, {3, 4, 5}, {6, 7, 8, 9, 10}};
+    struct s *ps = &st;
+    RESULT: sizeof(U'a' + 0)
+    return 0;
+}
+=== sz074
+enum e { E0, E1 };
+enum en { N0 = -1, N1 };
+struct s { char m; short h; int a[3]; char str[5]; };
+int main(void)
+{
+    char c = 1;
+    signed char sc = 1;
+    unsigned char uc = 1;
+    short sh = 1;
+    unsigned short us = 1;
+    int i = 1;
+    unsigned u = 1;
+    long l = 1;
+    unsigned long ul = 1;
+    long long ll = 1;
+    bool b = 1;
+    enum e ev = E1;
+    enum en nv = N1;
+    int arr[3] = {1, 2, 3};
+    int *p = &arr[0];
+    int *q = &arr[1];
+    struct s st = {1, 2, {3, 4, 5}, {6, 7, 8, 9, 10}};
+    struct s *ps = &st;
+    RESULT: sizeof(L'a' + 0)
+    return 0;
+}
+=== sz075
+enum e { E0, E1 };
+enum en { N0 = -1, N1 };
+struct s { char m; short h; int a[3]; char str[5]; };
+int main(void)
+{
+    char c = 1;
+    signed char sc = 1;
+    unsigned char uc = 1;
+    short sh = 1;
+    unsigned short us = 1;
+    int i = 1;
+    unsigned u = 1;
+    long l = 1;
+    unsigned long ul = 1;
+    long long ll = 1;
+    bool b = 1;
+    enum e ev = E1;
+    enum en nv = N1;
+    int arr[3] = {1, 2, 3};
+    int *p = &arr[0];
+    int *q = &arr[1];
+    struct s st = {1, 2, {3, 4, 5}, {6, 7, 8, 9, 10}};
+    struct s *ps = &st;
+    RESULT: sizeof(true)
+    return 0;
+}
+=== sz076
+enum e { E0, E1 };
+enum en { N0 = -1, N1 };
+struct s { char m; short h; int a[3]; char str[5]; };
+int main(void)
+{
+    char c = 1;
+    signed char sc = 1;
+    unsigned char uc = 1;
+    short sh = 1;
+    unsigned short us = 1;
+    int i = 1;
+    unsigned u = 1;
+    long l = 1;
+    unsigned long ul = 1;
+    long long ll = 1;
+    bool b = 1;
+    enum e ev = E1;
+    enum en nv = N1;
+    int arr[3] = {1, 2, 3};
+    int *p = &arr[0];
+    int *q = &arr[1];
+    struct s st = {1, 2, {3, 4, 5}, {6, 7, 8, 9, 10}};
+    struct s *ps = &st;
+    RESULT: sizeof(true + 0)
+    return 0;
+}
+=== sz077
+enum e { E0, E1 };
+enum en { N0 = -1, N1 };
+struct s { char m; short h; int a[3]; char str[5]; };
+int main(void)
+{
+    char c = 1;
+    signed char sc = 1;
+    unsigned char uc = 1;
+    short sh = 1;
+    unsigned short us = 1;
+    int i = 1;
+    unsigned u = 1;
+    long l = 1;
+    unsigned long ul = 1;
+    long long ll = 1;
+    bool b = 1;
+    enum e ev = E1;
+    enum en nv = N1;
+    int arr[3] = {1, 2, 3};
+    int *p = &arr[0];
+    int *q = &arr[1];
+    struct s st = {1, 2, {3, 4, 5}, {6, 7, 8, 9, 10}};
+    struct s *ps = &st;
+    RESULT: sizeof(1 ? true : false)
+    return 0;
+}
+=== sz078
+enum e { E0, E1 };
+enum en { N0 = -1, N1 };
+struct s { char m; short h; int a[3]; char str[5]; };
+int main(void)
+{
+    char c = 1;
+    signed char sc = 1;
+    unsigned char uc = 1;
+    short sh = 1;
+    unsigned short us = 1;
+    int i = 1;
+    unsigned u = 1;
+    long l = 1;
+    unsigned long ul = 1;
+    long long ll = 1;
+    bool b = 1;
+    enum e ev = E1;
+    enum en nv = N1;
+    int arr[3] = {1, 2, 3};
+    int *p = &arr[0];
+    int *q = &arr[1];
+    struct s st = {1, 2, {3, 4, 5}, {6, 7, 8, 9, 10}};
+    struct s *ps = &st;
+    RESULT: sizeof(nullptr)
+    return 0;
+}
+=== sz079
+enum e { E0, E1 };
+enum en { N0 = -1, N1 };
+struct s { char m; short h; int a[3]; char str[5]; };
+int main(void)
+{
+    char c = 1;
+    signed char sc = 1;
+    unsigned char uc = 1;
+    short sh = 1;
+    unsigned short us = 1;
+    int i = 1;
+    unsigned u = 1;
+    long l = 1;
+    unsigned long ul = 1;
+    long long ll = 1;
+    bool b = 1;
+    enum e ev = E1;
+    enum en nv = N1;
+    int arr[3] = {1, 2, 3};
+    int *p = &arr[0];
+    int *q = &arr[1];
+    struct s st = {1, 2, {3, 4, 5}, {6, 7, 8, 9, 10}};
+    struct s *ps = &st;
+    RESULT: sizeof(2147483647)
+    return 0;
+}
+=== sz080
+enum e { E0, E1 };
+enum en { N0 = -1, N1 };
+struct s { char m; short h; int a[3]; char str[5]; };
+int main(void)
+{
+    char c = 1;
+    signed char sc = 1;
+    unsigned char uc = 1;
+    short sh = 1;
+    unsigned short us = 1;
+    int i = 1;
+    unsigned u = 1;
+    long l = 1;
+    unsigned long ul = 1;
+    long long ll = 1;
+    bool b = 1;
+    enum e ev = E1;
+    enum en nv = N1;
+    int arr[3] = {1, 2, 3};
+    int *p = &arr[0];
+    int *q = &arr[1];
+    struct s st = {1, 2, {3, 4, 5}, {6, 7, 8, 9, 10}};
+    struct s *ps = &st;
+    RESULT: sizeof(2147483648)
+    return 0;
+}
+=== sz081
+enum e { E0, E1 };
+enum en { N0 = -1, N1 };
+struct s { char m; short h; int a[3]; char str[5]; };
+int main(void)
+{
+    char c = 1;
+    signed char sc = 1;
+    unsigned char uc = 1;
+    short sh = 1;
+    unsigned short us = 1;
+    int i = 1;
+    unsigned u = 1;
+    long l = 1;
+    unsigned long ul = 1;
+    long long ll = 1;
+    bool b = 1;
+    enum e ev = E1;
+    enum en nv = N1;
+    int arr[3] = {1, 2, 3};
+    int *p = &arr[0];
+    int *q = &arr[1];
+    struct s st = {1, 2, {3, 4, 5}, {6, 7, 8, 9, 10}};
+    struct s *ps = &st;
+    RESULT: sizeof(0x7fffffff)
+    return 0;
+}
+=== sz082
+enum e { E0, E1 };
+enum en { N0 = -1, N1 };
+struct s { char m; short h; int a[3]; char str[5]; };
+int main(void)
+{
+    char c = 1;
+    signed char sc = 1;
+    unsigned char uc = 1;
+    short sh = 1;
+    unsigned short us = 1;
+    int i = 1;
+    unsigned u = 1;
+    long l = 1;
+    unsigned long ul = 1;
+    long long ll = 1;
+    bool b = 1;
+    enum e ev = E1;
+    enum en nv = N1;
+    int arr[3] = {1, 2, 3};
+    int *p = &arr[0];
+    int *q = &arr[1];
+    struct s st = {1, 2, {3, 4, 5}, {6, 7, 8, 9, 10}};
+    struct s *ps = &st;
+    RESULT: sizeof(0x80000000)
+    return 0;
+}
+=== sz083
+enum e { E0, E1 };
+enum en { N0 = -1, N1 };
+struct s { char m; short h; int a[3]; char str[5]; };
+int main(void)
+{
+    char c = 1;
+    signed char sc = 1;
+    unsigned char uc = 1;
+    short sh = 1;
+    unsigned short us = 1;
+    int i = 1;
+    unsigned u = 1;
+    long l = 1;
+    unsigned long ul = 1;
+    long long ll = 1;
+    bool b = 1;
+    enum e ev = E1;
+    enum en nv = N1;
+    int arr[3] = {1, 2, 3};
+    int *p = &arr[0];
+    int *q = &arr[1];
+    struct s st = {1, 2, {3, 4, 5}, {6, 7, 8, 9, 10}};
+    struct s *ps = &st;
+    RESULT: sizeof(0xffffffff)
+    return 0;
+}
+=== sz084
+enum e { E0, E1 };
+enum en { N0 = -1, N1 };
+struct s { char m; short h; int a[3]; char str[5]; };
+int main(void)
+{
+    char c = 1;
+    signed char sc = 1;
+    unsigned char uc = 1;
+    short sh = 1;
+    unsigned short us = 1;
+    int i = 1;
+    unsigned u = 1;
+    long l = 1;
+    unsigned long ul = 1;
+    long long ll = 1;
+    bool b = 1;
+    enum e ev = E1;
+    enum en nv = N1;
+    int arr[3] = {1, 2, 3};
+    int *p = &arr[0];
+    int *q = &arr[1];
+    struct s st = {1, 2, {3, 4, 5}, {6, 7, 8, 9, 10}};
+    struct s *ps = &st;
+    RESULT: sizeof(0x100000000)
+    return 0;
+}
+=== sz085
+enum e { E0, E1 };
+enum en { N0 = -1, N1 };
+struct s { char m; short h; int a[3]; char str[5]; };
+int main(void)
+{
+    char c = 1;
+    signed char sc = 1;
+    unsigned char uc = 1;
+    short sh = 1;
+    unsigned short us = 1;
+    int i = 1;
+    unsigned u = 1;
+    long l = 1;
+    unsigned long ul = 1;
+    long long ll = 1;
+    bool b = 1;
+    enum e ev = E1;
+    enum en nv = N1;
+    int arr[3] = {1, 2, 3};
+    int *p = &arr[0];
+    int *q = &arr[1];
+    struct s st = {1, 2, {3, 4, 5}, {6, 7, 8, 9, 10}};
+    struct s *ps = &st;
+    RESULT: sizeof(4294967295)
+    return 0;
+}
+=== sz086
+enum e { E0, E1 };
+enum en { N0 = -1, N1 };
+struct s { char m; short h; int a[3]; char str[5]; };
+int main(void)
+{
+    char c = 1;
+    signed char sc = 1;
+    unsigned char uc = 1;
+    short sh = 1;
+    unsigned short us = 1;
+    int i = 1;
+    unsigned u = 1;
+    long l = 1;
+    unsigned long ul = 1;
+    long long ll = 1;
+    bool b = 1;
+    enum e ev = E1;
+    enum en nv = N1;
+    int arr[3] = {1, 2, 3};
+    int *p = &arr[0];
+    int *q = &arr[1];
+    struct s st = {1, 2, {3, 4, 5}, {6, 7, 8, 9, 10}};
+    struct s *ps = &st;
+    RESULT: sizeof(4294967296)
+    return 0;
+}
+=== sz087
+enum e { E0, E1 };
+enum en { N0 = -1, N1 };
+struct s { char m; short h; int a[3]; char str[5]; };
+int main(void)
+{
+    char c = 1;
+    signed char sc = 1;
+    unsigned char uc = 1;
+    short sh = 1;
+    unsigned short us = 1;
+    int i = 1;
+    unsigned u = 1;
+    long l = 1;
+    unsigned long ul = 1;
+    long long ll = 1;
+    bool b = 1;
+    enum e ev = E1;
+    enum en nv = N1;
+    int arr[3] = {1, 2, 3};
+    int *p = &arr[0];
+    int *q = &arr[1];
+    struct s st = {1, 2, {3, 4, 5}, {6, 7, 8, 9, 10}};
+    struct s *ps = &st;
+    RESULT: sizeof(9223372036854775807)
+    return 0;
+}
+=== sz088
+enum e { E0, E1 };
+enum en { N0 = -1, N1 };
+struct s { char m; short h; int a[3]; char str[5]; };
+int main(void)
+{
+    char c = 1;
+    signed char sc = 1;
+    unsigned char uc = 1;
+    short sh = 1;
+    unsigned short us = 1;
+    int i = 1;
+    unsigned u = 1;
+    long l = 1;
+    unsigned long ul = 1;
+    long long ll = 1;
+    bool b = 1;
+    enum e ev = E1;
+    enum en nv = N1;
+    int arr[3] = {1, 2, 3};
+    int *p = &arr[0];
+    int *q = &arr[1];
+    struct s st = {1, 2, {3, 4, 5}, {6, 7, 8, 9, 10}};
+    struct s *ps = &st;
+    RESULT: sizeof(0x7fffffffffffffff)
+    return 0;
+}
+=== sz089
+enum e { E0, E1 };
+enum en { N0 = -1, N1 };
+struct s { char m; short h; int a[3]; char str[5]; };
+int main(void)
+{
+    char c = 1;
+    signed char sc = 1;
+    unsigned char uc = 1;
+    short sh = 1;
+    unsigned short us = 1;
+    int i = 1;
+    unsigned u = 1;
+    long l = 1;
+    unsigned long ul = 1;
+    long long ll = 1;
+    bool b = 1;
+    enum e ev = E1;
+    enum en nv = N1;
+    int arr[3] = {1, 2, 3};
+    int *p = &arr[0];
+    int *q = &arr[1];
+    struct s st = {1, 2, {3, 4, 5}, {6, 7, 8, 9, 10}};
+    struct s *ps = &st;
+    RESULT: sizeof(0x8000000000000000)
+    return 0;
+}
+=== sz090
+enum e { E0, E1 };
+enum en { N0 = -1, N1 };
+struct s { char m; short h; int a[3]; char str[5]; };
+int main(void)
+{
+    char c = 1;
+    signed char sc = 1;
+    unsigned char uc = 1;
+    short sh = 1;
+    unsigned short us = 1;
+    int i = 1;
+    unsigned u = 1;
+    long l = 1;
+    unsigned long ul = 1;
+    long long ll = 1;
+    bool b = 1;
+    enum e ev = E1;
+    enum en nv = N1;
+    int arr[3] = {1, 2, 3};
+    int *p = &arr[0];
+    int *q = &arr[1];
+    struct s st = {1, 2, {3, 4, 5}, {6, 7, 8, 9, 10}};
+    struct s *ps = &st;
+    RESULT: sizeof(0xffffffffffffffff)
+    return 0;
+}
+=== sz091
+enum e { E0, E1 };
+enum en { N0 = -1, N1 };
+struct s { char m; short h; int a[3]; char str[5]; };
+int main(void)
+{
+    char c = 1;
+    signed char sc = 1;
+    unsigned char uc = 1;
+    short sh = 1;
+    unsigned short us = 1;
+    int i = 1;
+    unsigned u = 1;
+    long l = 1;
+    unsigned long ul = 1;
+    long long ll = 1;
+    bool b = 1;
+    enum e ev = E1;
+    enum en nv = N1;
+    int arr[3] = {1, 2, 3};
+    int *p = &arr[0];
+    int *q = &arr[1];
+    struct s st = {1, 2, {3, 4, 5}, {6, 7, 8, 9, 10}};
+    struct s *ps = &st;
+    RESULT: sizeof(9223372036854775808)
+    return 0;
+}
+=== sz092
+enum e { E0, E1 };
+enum en { N0 = -1, N1 };
+struct s { char m; short h; int a[3]; char str[5]; };
+int main(void)
+{
+    char c = 1;
+    signed char sc = 1;
+    unsigned char uc = 1;
+    short sh = 1;
+    unsigned short us = 1;
+    int i = 1;
+    unsigned u = 1;
+    long l = 1;
+    unsigned long ul = 1;
+    long long ll = 1;
+    bool b = 1;
+    enum e ev = E1;
+    enum en nv = N1;
+    int arr[3] = {1, 2, 3};
+    int *p = &arr[0];
+    int *q = &arr[1];
+    struct s st = {1, 2, {3, 4, 5}, {6, 7, 8, 9, 10}};
+    struct s *ps = &st;
+    RESULT: sizeof(18446744073709551615)
+    return 0;
+}
+=== sz093
+enum e { E0, E1 };
+enum en { N0 = -1, N1 };
+struct s { char m; short h; int a[3]; char str[5]; };
+int main(void)
+{
+    char c = 1;
+    signed char sc = 1;
+    unsigned char uc = 1;
+    short sh = 1;
+    unsigned short us = 1;
+    int i = 1;
+    unsigned u = 1;
+    long l = 1;
+    unsigned long ul = 1;
+    long long ll = 1;
+    bool b = 1;
+    enum e ev = E1;
+    enum en nv = N1;
+    int arr[3] = {1, 2, 3};
+    int *p = &arr[0];
+    int *q = &arr[1];
+    struct s st = {1, 2, {3, 4, 5}, {6, 7, 8, 9, 10}};
+    struct s *ps = &st;
+    RESULT: sizeof(1u)
+    return 0;
+}
+=== sz094
+enum e { E0, E1 };
+enum en { N0 = -1, N1 };
+struct s { char m; short h; int a[3]; char str[5]; };
+int main(void)
+{
+    char c = 1;
+    signed char sc = 1;
+    unsigned char uc = 1;
+    short sh = 1;
+    unsigned short us = 1;
+    int i = 1;
+    unsigned u = 1;
+    long l = 1;
+    unsigned long ul = 1;
+    long long ll = 1;
+    bool b = 1;
+    enum e ev = E1;
+    enum en nv = N1;
+    int arr[3] = {1, 2, 3};
+    int *p = &arr[0];
+    int *q = &arr[1];
+    struct s st = {1, 2, {3, 4, 5}, {6, 7, 8, 9, 10}};
+    struct s *ps = &st;
+    RESULT: sizeof(1l)
+    return 0;
+}
+=== sz095
+enum e { E0, E1 };
+enum en { N0 = -1, N1 };
+struct s { char m; short h; int a[3]; char str[5]; };
+int main(void)
+{
+    char c = 1;
+    signed char sc = 1;
+    unsigned char uc = 1;
+    short sh = 1;
+    unsigned short us = 1;
+    int i = 1;
+    unsigned u = 1;
+    long l = 1;
+    unsigned long ul = 1;
+    long long ll = 1;
+    bool b = 1;
+    enum e ev = E1;
+    enum en nv = N1;
+    int arr[3] = {1, 2, 3};
+    int *p = &arr[0];
+    int *q = &arr[1];
+    struct s st = {1, 2, {3, 4, 5}, {6, 7, 8, 9, 10}};
+    struct s *ps = &st;
+    RESULT: sizeof(1ul)
+    return 0;
+}
+=== sz096
+enum e { E0, E1 };
+enum en { N0 = -1, N1 };
+struct s { char m; short h; int a[3]; char str[5]; };
+int main(void)
+{
+    char c = 1;
+    signed char sc = 1;
+    unsigned char uc = 1;
+    short sh = 1;
+    unsigned short us = 1;
+    int i = 1;
+    unsigned u = 1;
+    long l = 1;
+    unsigned long ul = 1;
+    long long ll = 1;
+    bool b = 1;
+    enum e ev = E1;
+    enum en nv = N1;
+    int arr[3] = {1, 2, 3};
+    int *p = &arr[0];
+    int *q = &arr[1];
+    struct s st = {1, 2, {3, 4, 5}, {6, 7, 8, 9, 10}};
+    struct s *ps = &st;
+    RESULT: sizeof(1ll)
+    return 0;
+}
+=== sz097
+enum e { E0, E1 };
+enum en { N0 = -1, N1 };
+struct s { char m; short h; int a[3]; char str[5]; };
+int main(void)
+{
+    char c = 1;
+    signed char sc = 1;
+    unsigned char uc = 1;
+    short sh = 1;
+    unsigned short us = 1;
+    int i = 1;
+    unsigned u = 1;
+    long l = 1;
+    unsigned long ul = 1;
+    long long ll = 1;
+    bool b = 1;
+    enum e ev = E1;
+    enum en nv = N1;
+    int arr[3] = {1, 2, 3};
+    int *p = &arr[0];
+    int *q = &arr[1];
+    struct s st = {1, 2, {3, 4, 5}, {6, 7, 8, 9, 10}};
+    struct s *ps = &st;
+    RESULT: sizeof(1ull)
+    return 0;
+}
+=== sz098
+enum e { E0, E1 };
+enum en { N0 = -1, N1 };
+struct s { char m; short h; int a[3]; char str[5]; };
+int main(void)
+{
+    char c = 1;
+    signed char sc = 1;
+    unsigned char uc = 1;
+    short sh = 1;
+    unsigned short us = 1;
+    int i = 1;
+    unsigned u = 1;
+    long l = 1;
+    unsigned long ul = 1;
+    long long ll = 1;
+    bool b = 1;
+    enum e ev = E1;
+    enum en nv = N1;
+    int arr[3] = {1, 2, 3};
+    int *p = &arr[0];
+    int *q = &arr[1];
+    struct s st = {1, 2, {3, 4, 5}, {6, 7, 8, 9, 10}};
+    struct s *ps = &st;
+    RESULT: sizeof(-2147483648)
+    return 0;
+}
+=== sz099
+enum e { E0, E1 };
+enum en { N0 = -1, N1 };
+struct s { char m; short h; int a[3]; char str[5]; };
+int main(void)
+{
+    char c = 1;
+    signed char sc = 1;
+    unsigned char uc = 1;
+    short sh = 1;
+    unsigned short us = 1;
+    int i = 1;
+    unsigned u = 1;
+    long l = 1;
+    unsigned long ul = 1;
+    long long ll = 1;
+    bool b = 1;
+    enum e ev = E1;
+    enum en nv = N1;
+    int arr[3] = {1, 2, 3};
+    int *p = &arr[0];
+    int *q = &arr[1];
+    struct s st = {1, 2, {3, 4, 5}, {6, 7, 8, 9, 10}};
+    struct s *ps = &st;
+    RESULT: sizeof(-1u)
+    return 0;
+}
+=== sz100
+enum e { E0, E1 };
+enum en { N0 = -1, N1 };
+struct s { char m; short h; int a[3]; char str[5]; };
+int main(void)
+{
+    char c = 1;
+    signed char sc = 1;
+    unsigned char uc = 1;
+    short sh = 1;
+    unsigned short us = 1;
+    int i = 1;
+    unsigned u = 1;
+    long l = 1;
+    unsigned long ul = 1;
+    long long ll = 1;
+    bool b = 1;
+    enum e ev = E1;
+    enum en nv = N1;
+    int arr[3] = {1, 2, 3};
+    int *p = &arr[0];
+    int *q = &arr[1];
+    struct s st = {1, 2, {3, 4, 5}, {6, 7, 8, 9, 10}};
+    struct s *ps = &st;
+    RESULT: sizeof(0b1)
+    return 0;
+}
+=== sz101
+enum e { E0, E1 };
+enum en { N0 = -1, N1 };
+struct s { char m; short h; int a[3]; char str[5]; };
+int main(void)
+{
+    char c = 1;
+    signed char sc = 1;
+    unsigned char uc = 1;
+    short sh = 1;
+    unsigned short us = 1;
+    int i = 1;
+    unsigned u = 1;
+    long l = 1;
+    unsigned long ul = 1;
+    long long ll = 1;
+    bool b = 1;
+    enum e ev = E1;
+    enum en nv = N1;
+    int arr[3] = {1, 2, 3};
+    int *p = &arr[0];
+    int *q = &arr[1];
+    struct s st = {1, 2, {3, 4, 5}, {6, 7, 8, 9, 10}};
+    struct s *ps = &st;
+    RESULT: sizeof(0177777777777)
+    return 0;
+}
+=== sz102
+enum e { E0, E1 };
+enum en { N0 = -1, N1 };
+struct s { char m; short h; int a[3]; char str[5]; };
+int main(void)
+{
+    char c = 1;
+    signed char sc = 1;
+    unsigned char uc = 1;
+    short sh = 1;
+    unsigned short us = 1;
+    int i = 1;
+    unsigned u = 1;
+    long l = 1;
+    unsigned long ul = 1;
+    long long ll = 1;
+    bool b = 1;
+    enum e ev = E1;
+    enum en nv = N1;
+    int arr[3] = {1, 2, 3};
+    int *p = &arr[0];
+    int *q = &arr[1];
+    struct s st = {1, 2, {3, 4, 5}, {6, 7, 8, 9, 10}};
+    struct s *ps = &st;
+    RESULT: sizeof(1.0f)
+    return 0;
+}
+=== sz103
+enum e { E0, E1 };
+enum en { N0 = -1, N1 };
+struct s { char m; short h; int a[3]; char str[5]; };
+int main(void)
+{
+    char c = 1;
+    signed char sc = 1;
+    unsigned char uc = 1;
+    short sh = 1;
+    unsigned short us = 1;
+    int i = 1;
+    unsigned u = 1;
+    long l = 1;
+    unsigned long ul = 1;
+    long long ll = 1;
+    bool b = 1;
+    enum e ev = E1;
+    enum en nv = N1;
+    int arr[3] = {1, 2, 3};
+    int *p = &arr[0];
+    int *q = &arr[1];
+    struct s st = {1, 2, {3, 4, 5}, {6, 7, 8, 9, 10}};
+    struct s *ps = &st;
+    RESULT: sizeof(1.0)
+    return 0;
+}
+=== sz104
+enum e { E0, E1 };
+enum en { N0 = -1, N1 };
+struct s { char m; short h; int a[3]; char str[5]; };
+int main(void)
+{
+    char c = 1;
+    signed char sc = 1;
+    unsigned char uc = 1;
+    short sh = 1;
+    unsigned short us = 1;
+    int i = 1;
+    unsigned u = 1;
+    long l = 1;
+    unsigned long ul = 1;
+    long long ll = 1;
+    bool b = 1;
+    enum e ev = E1;
+    enum en nv = N1;
+    int arr[3] = {1, 2, 3};
+    int *p = &arr[0];
+    int *q = &arr[1];
+    struct s st = {1, 2, {3, 4, 5}, {6, 7, 8, 9, 10}};
+    struct s *ps = &st;
+    RESULT: sizeof(1.0L)
+    return 0;
+}
+=== sz105
+enum e { E0, E1 };
+enum en { N0 = -1, N1 };
+struct s { char m; short h; int a[3]; char str[5]; };
+int main(void)
+{
+    char c = 1;
+    signed char sc = 1;
+    unsigned char uc = 1;
+    short sh = 1;
+    unsigned short us = 1;
+    int i = 1;
+    unsigned u = 1;
+    long l = 1;
+    unsigned long ul = 1;
+    long long ll = 1;
+    bool b = 1;
+    enum e ev = E1;
+    enum en nv = N1;
+    int arr[3] = {1, 2, 3};
+    int *p = &arr[0];
+    int *q = &arr[1];
+    struct s st = {1, 2, {3, 4, 5}, {6, 7, 8, 9, 10}};
+    struct s *ps = &st;
+    RESULT: sizeof(1.0f + 1.0)
+    return 0;
+}
+=== sz106
+enum e { E0, E1 };
+enum en { N0 = -1, N1 };
+struct s { char m; short h; int a[3]; char str[5]; };
+int main(void)
+{
+    char c = 1;
+    signed char sc = 1;
+    unsigned char uc = 1;
+    short sh = 1;
+    unsigned short us = 1;
+    int i = 1;
+    unsigned u = 1;
+    long l = 1;
+    unsigned long ul = 1;
+    long long ll = 1;
+    bool b = 1;
+    enum e ev = E1;
+    enum en nv = N1;
+    int arr[3] = {1, 2, 3};
+    int *p = &arr[0];
+    int *q = &arr[1];
+    struct s st = {1, 2, {3, 4, 5}, {6, 7, 8, 9, 10}};
+    struct s *ps = &st;
+    RESULT: sizeof(1.0f + 1)
+    return 0;
+}
+=== sz107
+enum e { E0, E1 };
+enum en { N0 = -1, N1 };
+struct s { char m; short h; int a[3]; char str[5]; };
+int main(void)
+{
+    char c = 1;
+    signed char sc = 1;
+    unsigned char uc = 1;
+    short sh = 1;
+    unsigned short us = 1;
+    int i = 1;
+    unsigned u = 1;
+    long l = 1;
+    unsigned long ul = 1;
+    long long ll = 1;
+    bool b = 1;
+    enum e ev = E1;
+    enum en nv = N1;
+    int arr[3] = {1, 2, 3};
+    int *p = &arr[0];
+    int *q = &arr[1];
+    struct s st = {1, 2, {3, 4, 5}, {6, 7, 8, 9, 10}};
+    struct s *ps = &st;
+    RESULT: sizeof(1 + 1.0L)
+    return 0;
+}
+=== sz108
+enum e { E0, E1 };
+enum en { N0 = -1, N1 };
+struct s { char m; short h; int a[3]; char str[5]; };
+int main(void)
+{
+    char c = 1;
+    signed char sc = 1;
+    unsigned char uc = 1;
+    short sh = 1;
+    unsigned short us = 1;
+    int i = 1;
+    unsigned u = 1;
+    long l = 1;
+    unsigned long ul = 1;
+    long long ll = 1;
+    bool b = 1;
+    enum e ev = E1;
+    enum en nv = N1;
+    int arr[3] = {1, 2, 3};
+    int *p = &arr[0];
+    int *q = &arr[1];
+    struct s st = {1, 2, {3, 4, 5}, {6, 7, 8, 9, 10}};
+    struct s *ps = &st;
+    RESULT: sizeof(sizeof(int))
+    return 0;
+}
+=== sz109
+enum e { E0, E1 };
+enum en { N0 = -1, N1 };
+struct s { char m; short h; int a[3]; char str[5]; };
+int main(void)
+{
+    char c = 1;
+    signed char sc = 1;
+    unsigned char uc = 1;
+    short sh = 1;
+    unsigned short us = 1;
+    int i = 1;
+    unsigned u = 1;
+    long l = 1;
+    unsigned long ul = 1;
+    long long ll = 1;
+    bool b = 1;
+    enum e ev = E1;
+    enum en nv = N1;
+    int arr[3] = {1, 2, 3};
+    int *p = &arr[0];
+    int *q = &arr[1];
+    struct s st = {1, 2, {3, 4, 5}, {6, 7, 8, 9, 10}};
+    struct s *ps = &st;
+    RESULT: sizeof(_Alignof(int))
+    return 0;
+}
+=== sz110
+enum e { E0, E1 };
+enum en { N0 = -1, N1 };
+struct s { char m; short h; int a[3]; char str[5]; };
+int main(void)
+{
+    char c = 1;
+    signed char sc = 1;
+    unsigned char uc = 1;
+    short sh = 1;
+    unsigned short us = 1;
+    int i = 1;
+    unsigned u = 1;
+    long l = 1;
+    unsigned long ul = 1;
+    long long ll = 1;
+    bool b = 1;
+    enum e ev = E1;
+    enum en nv = N1;
+    int arr[3] = {1, 2, 3};
+    int *p = &arr[0];
+    int *q = &arr[1];
+    struct s st = {1, 2, {3, 4, 5}, {6, 7, 8, 9, 10}};
+    struct s *ps = &st;
+    RESULT: sizeof(sizeof(i))
+    return 0;
+}
+=== sz111
+enum e { E0, E1 };
+enum en { N0 = -1, N1 };
+struct s { char m; short h; int a[3]; char str[5]; };
+int main(void)
+{
+    char c = 1;
+    signed char sc = 1;
+    unsigned char uc = 1;
+    short sh = 1;
+    unsigned short us = 1;
+    int i = 1;
+    unsigned u = 1;
+    long l = 1;
+    unsigned long ul = 1;
+    long long ll = 1;
+    bool b = 1;
+    enum e ev = E1;
+    enum en nv = N1;
+    int arr[3] = {1, 2, 3};
+    int *p = &arr[0];
+    int *q = &arr[1];
+    struct s st = {1, 2, {3, 4, 5}, {6, 7, 8, 9, 10}};
+    struct s *ps = &st;
+    RESULT: sizeof(i ? 1 : 2)
+    return 0;
+}
+=== sz112
+enum e { E0, E1 };
+enum en { N0 = -1, N1 };
+struct s { char m; short h; int a[3]; char str[5]; };
+int main(void)
+{
+    char c = 1;
+    signed char sc = 1;
+    unsigned char uc = 1;
+    short sh = 1;
+    unsigned short us = 1;
+    int i = 1;
+    unsigned u = 1;
+    long l = 1;
+    unsigned long ul = 1;
+    long long ll = 1;
+    bool b = 1;
+    enum e ev = E1;
+    enum en nv = N1;
+    int arr[3] = {1, 2, 3};
+    int *p = &arr[0];
+    int *q = &arr[1];
+    struct s st = {1, 2, {3, 4, 5}, {6, 7, 8, 9, 10}};
+    struct s *ps = &st;
+    RESULT: sizeof(i ? 1L : 2L)
+    return 0;
+}
+=== sz113
+enum e { E0, E1 };
+enum en { N0 = -1, N1 };
+struct s { char m; short h; int a[3]; char str[5]; };
+int main(void)
+{
+    char c = 1;
+    signed char sc = 1;
+    unsigned char uc = 1;
+    short sh = 1;
+    unsigned short us = 1;
+    int i = 1;
+    unsigned u = 1;
+    long l = 1;
+    unsigned long ul = 1;
+    long long ll = 1;
+    bool b = 1;
+    enum e ev = E1;
+    enum en nv = N1;
+    int arr[3] = {1, 2, 3};
+    int *p = &arr[0];
+    int *q = &arr[1];
+    struct s st = {1, 2, {3, 4, 5}, {6, 7, 8, 9, 10}};
+    struct s *ps = &st;
+    RESULT: sizeof(i ? c : c)
+    return 0;
+}
+=== sz114
+enum e { E0, E1 };
+enum en { N0 = -1, N1 };
+struct s { char m; short h; int a[3]; char str[5]; };
+int main(void)
+{
+    char c = 1;
+    signed char sc = 1;
+    unsigned char uc = 1;
+    short sh = 1;
+    unsigned short us = 1;
+    int i = 1;
+    unsigned u = 1;
+    long l = 1;
+    unsigned long ul = 1;
+    long long ll = 1;
+    bool b = 1;
+    enum e ev = E1;
+    enum en nv = N1;
+    int arr[3] = {1, 2, 3};
+    int *p = &arr[0];
+    int *q = &arr[1];
+    struct s st = {1, 2, {3, 4, 5}, {6, 7, 8, 9, 10}};
+    struct s *ps = &st;
+    RESULT: sizeof(1 ? 1u : 1u)
+    return 0;
+}
+=== sz115
+enum e { E0, E1 };
+enum en { N0 = -1, N1 };
+struct s { char m; short h; int a[3]; char str[5]; };
+int main(void)
+{
+    char c = 1;
+    signed char sc = 1;
+    unsigned char uc = 1;
+    short sh = 1;
+    unsigned short us = 1;
+    int i = 1;
+    unsigned u = 1;
+    long l = 1;
+    unsigned long ul = 1;
+    long long ll = 1;
+    bool b = 1;
+    enum e ev = E1;
+    enum en nv = N1;
+    int arr[3] = {1, 2, 3};
+    int *p = &arr[0];
+    int *q = &arr[1];
+    struct s st = {1, 2, {3, 4, 5}, {6, 7, 8, 9, 10}};
+    struct s *ps = &st;
+    RESULT: sizeof((1, 2))
+    return 0;
+}
+=== sz116
+enum e { E0, E1 };
+enum en { N0 = -1, N1 };
+struct s { char m; short h; int a[3]; char str[5]; };
+int main(void)
+{
+    char c = 1;
+    signed char sc = 1;
+    unsigned char uc = 1;
+    short sh = 1;
+    unsigned short us = 1;
+    int i = 1;
+    unsigned u = 1;
+    long l = 1;
+    unsigned long ul = 1;
+    long long ll = 1;
+    bool b = 1;
+    enum e ev = E1;
+    enum en nv = N1;
+    int arr[3] = {1, 2, 3};
+    int *p = &arr[0];
+    int *q = &arr[1];
+    struct s st = {1, 2, {3, 4, 5}, {6, 7, 8, 9, 10}};
+    struct s *ps = &st;
+    RESULT: sizeof(i = 1)
+    return 0;
+}
+=== sz117
+enum e { E0, E1 };
+enum en { N0 = -1, N1 };
+struct s { char m; short h; int a[3]; char str[5]; };
+int main(void)
+{
+    char c = 1;
+    signed char sc = 1;
+    unsigned char uc = 1;
+    short sh = 1;
+    unsigned short us = 1;
+    int i = 1;
+    unsigned u = 1;
+    long l = 1;
+    unsigned long ul = 1;
+    long long ll = 1;
+    bool b = 1;
+    enum e ev = E1;
+    enum en nv = N1;
+    int arr[3] = {1, 2, 3};
+    int *p = &arr[0];
+    int *q = &arr[1];
+    struct s st = {1, 2, {3, 4, 5}, {6, 7, 8, 9, 10}};
+    struct s *ps = &st;
+    RESULT: sizeof(i++)
+    return 0;
+}
+=== sz118
+enum e { E0, E1 };
+enum en { N0 = -1, N1 };
+struct s { char m; short h; int a[3]; char str[5]; };
+int main(void)
+{
+    char c = 1;
+    signed char sc = 1;
+    unsigned char uc = 1;
+    short sh = 1;
+    unsigned short us = 1;
+    int i = 1;
+    unsigned u = 1;
+    long l = 1;
+    unsigned long ul = 1;
+    long long ll = 1;
+    bool b = 1;
+    enum e ev = E1;
+    enum en nv = N1;
+    int arr[3] = {1, 2, 3};
+    int *p = &arr[0];
+    int *q = &arr[1];
+    struct s st = {1, 2, {3, 4, 5}, {6, 7, 8, 9, 10}};
+    struct s *ps = &st;
+    RESULT: sizeof((c))
+    return 0;
+}
+=== sz119
+enum e { E0, E1 };
+enum en { N0 = -1, N1 };
+struct s { char m; short h; int a[3]; char str[5]; };
+int main(void)
+{
+    char c = 1;
+    signed char sc = 1;
+    unsigned char uc = 1;
+    short sh = 1;
+    unsigned short us = 1;
+    int i = 1;
+    unsigned u = 1;
+    long l = 1;
+    unsigned long ul = 1;
+    long long ll = 1;
+    bool b = 1;
+    enum e ev = E1;
+    enum en nv = N1;
+    int arr[3] = {1, 2, 3};
+    int *p = &arr[0];
+    int *q = &arr[1];
+    struct s st = {1, 2, {3, 4, 5}, {6, 7, 8, 9, 10}};
+    struct s *ps = &st;
+    RESULT: sizeof(((c)))
+    return 0;
+}
+=== sz120
+enum e { E0, E1 };
+enum en { N0 = -1, N1 };
+struct s { char m; short h; int a[3]; char str[5]; };
+int main(void)
+{
+    char c = 1;
+    signed char sc = 1;
+    unsigned char uc = 1;
+    short sh = 1;
+    unsigned short us = 1;
+    int i = 1;
+    unsigned u = 1;
+    long l = 1;
+    unsigned long ul = 1;
+    long long ll = 1;
+    bool b = 1;
+    enum e ev = E1;
+    enum en nv = N1;
+    int arr[3] = {1, 2, 3};
+    int *p = &arr[0];
+    int *q = &arr[1];
+    struct s st = {1, 2, {3, 4, 5}, {6, 7, 8, 9, 10}};
+    struct s *ps = &st;
+    RESULT: sizeof((long)p - (long)q)
+    return 0;
+}
+=== sz121
+enum e { E0, E1 };
+enum en { N0 = -1, N1 };
+struct s { char m; short h; int a[3]; char str[5]; };
+int main(void)
+{
+    char c = 1;
+    signed char sc = 1;
+    unsigned char uc = 1;
+    short sh = 1;
+    unsigned short us = 1;
+    int i = 1;
+    unsigned u = 1;
+    long l = 1;
+    unsigned long ul = 1;
+    long long ll = 1;
+    bool b = 1;
+    enum e ev = E1;
+    enum en nv = N1;
+    int arr[3] = {1, 2, 3};
+    int *p = &arr[0];
+    int *q = &arr[1];
+    struct s st = {1, 2, {3, 4, 5}, {6, 7, 8, 9, 10}};
+    struct s *ps = &st;
+    RESULT: sizeof(c ? &st : &st)
+    return 0;
+}
+=== sz122
+enum e { E0, E1 };
+enum en { N0 = -1, N1 };
+struct s { char m; short h; int a[3]; char str[5]; };
+int main(void)
+{
+    char c = 1;
+    signed char sc = 1;
+    unsigned char uc = 1;
+    short sh = 1;
+    unsigned short us = 1;
+    int i = 1;
+    unsigned u = 1;
+    long l = 1;
+    unsigned long ul = 1;
+    long long ll = 1;
+    bool b = 1;
+    enum e ev = E1;
+    enum en nv = N1;
+    int arr[3] = {1, 2, 3};
+    int *p = &arr[0];
+    int *q = &arr[1];
+    struct s st = {1, 2, {3, 4, 5}, {6, 7, 8, 9, 10}};
+    struct s *ps = &st;
+    RESULT: sizeof(c ? ps : ps)
+    return 0;
+}
+=== sz123
+enum e { E0, E1 };
+enum en { N0 = -1, N1 };
+struct s { char m; short h; int a[3]; char str[5]; };
+int main(void)
+{
+    char c = 1;
+    signed char sc = 1;
+    unsigned char uc = 1;
+    short sh = 1;
+    unsigned short us = 1;
+    int i = 1;
+    unsigned u = 1;
+    long l = 1;
+    unsigned long ul = 1;
+    long long ll = 1;
+    bool b = 1;
+    enum e ev = E1;
+    enum en nv = N1;
+    int arr[3] = {1, 2, 3};
+    int *p = &arr[0];
+    int *q = &arr[1];
+    struct s st = {1, 2, {3, 4, 5}, {6, 7, 8, 9, 10}};
+    struct s *ps = &st;
+    RESULT: sizeof(c ? &arr : &arr)
+    return 0;
+}
+=== sz124
+enum e { E0, E1 };
+enum en { N0 = -1, N1 };
+struct s { char m; short h; int a[3]; char str[5]; };
+int main(void)
+{
+    char c = 1;
+    signed char sc = 1;
+    unsigned char uc = 1;
+    short sh = 1;
+    unsigned short us = 1;
+    int i = 1;
+    unsigned u = 1;
+    long l = 1;
+    unsigned long ul = 1;
+    long long ll = 1;
+    bool b = 1;
+    enum e ev = E1;
+    enum en nv = N1;
+    int arr[3] = {1, 2, 3};
+    int *p = &arr[0];
+    int *q = &arr[1];
+    struct s st = {1, 2, {3, 4, 5}, {6, 7, 8, 9, 10}};
+    struct s *ps = &st;
+    RESULT: sizeof(*(c ? &arr : &arr))
+    return 0;
+}
+=== sz125
+enum e { E0, E1 };
+enum en { N0 = -1, N1 };
+struct s { char m; short h; int a[3]; char str[5]; };
+int main(void)
+{
+    char c = 1;
+    signed char sc = 1;
+    unsigned char uc = 1;
+    short sh = 1;
+    unsigned short us = 1;
+    int i = 1;
+    unsigned u = 1;
+    long l = 1;
+    unsigned long ul = 1;
+    long long ll = 1;
+    bool b = 1;
+    enum e ev = E1;
+    enum en nv = N1;
+    int arr[3] = {1, 2, 3};
+    int *p = &arr[0];
+    int *q = &arr[1];
+    struct s st = {1, 2, {3, 4, 5}, {6, 7, 8, 9, 10}};
+    struct s *ps = &st;
+    RESULT: sizeof(&*p)
+    return 0;
+}
+=== sz126
+enum e { E0, E1 };
+enum en { N0 = -1, N1 };
+struct s { char m; short h; int a[3]; char str[5]; };
+int main(void)
+{
+    char c = 1;
+    signed char sc = 1;
+    unsigned char uc = 1;
+    short sh = 1;
+    unsigned short us = 1;
+    int i = 1;
+    unsigned u = 1;
+    long l = 1;
+    unsigned long ul = 1;
+    long long ll = 1;
+    bool b = 1;
+    enum e ev = E1;
+    enum en nv = N1;
+    int arr[3] = {1, 2, 3};
+    int *p = &arr[0];
+    int *q = &arr[1];
+    struct s st = {1, 2, {3, 4, 5}, {6, 7, 8, 9, 10}};
+    struct s *ps = &st;
+    RESULT: sizeof(&p[2])
+    return 0;
+}
+=== sz127
+enum e { E0, E1 };
+enum en { N0 = -1, N1 };
+struct s { char m; short h; int a[3]; char str[5]; };
+int main(void)
+{
+    char c = 1;
+    signed char sc = 1;
+    unsigned char uc = 1;
+    short sh = 1;
+    unsigned short us = 1;
+    int i = 1;
+    unsigned u = 1;
+    long l = 1;
+    unsigned long ul = 1;
+    long long ll = 1;
+    bool b = 1;
+    enum e ev = E1;
+    enum en nv = N1;
+    int arr[3] = {1, 2, 3};
+    int *p = &arr[0];
+    int *q = &arr[1];
+    struct s st = {1, 2, {3, 4, 5}, {6, 7, 8, 9, 10}};
+    struct s *ps = &st;
+    RESULT: sizeof(p[0] + p[1])
+    return 0;
+}
+=== sz128
+enum e { E0, E1 };
+enum en { N0 = -1, N1 };
+struct s { char m; short h; int a[3]; char str[5]; };
+int main(void)
+{
+    char c = 1;
+    signed char sc = 1;
+    unsigned char uc = 1;
+    short sh = 1;
+    unsigned short us = 1;
+    int i = 1;
+    unsigned u = 1;
+    long l = 1;
+    unsigned long ul = 1;
+    long long ll = 1;
+    bool b = 1;
+    enum e ev = E1;
+    enum en nv = N1;
+    int arr[3] = {1, 2, 3};
+    int *p = &arr[0];
+    int *q = &arr[1];
+    struct s st = {1, 2, {3, 4, 5}, {6, 7, 8, 9, 10}};
+    struct s *ps = &st;
+    RESULT: sizeof(*p + *q)
+    return 0;
+}
+=== sz129
+enum e { E0, E1 };
+enum en { N0 = -1, N1 };
+struct s { char m; short h; int a[3]; char str[5]; };
+int main(void)
+{
+    char c = 1;
+    signed char sc = 1;
+    unsigned char uc = 1;
+    short sh = 1;
+    unsigned short us = 1;
+    int i = 1;
+    unsigned u = 1;
+    long l = 1;
+    unsigned long ul = 1;
+    long long ll = 1;
+    bool b = 1;
+    enum e ev = E1;
+    enum en nv = N1;
+    int arr[3] = {1, 2, 3};
+    int *p = &arr[0];
+    int *q = &arr[1];
+    struct s st = {1, 2, {3, 4, 5}, {6, 7, 8, 9, 10}};
+    struct s *ps = &st;
+    RESULT: sizeof(&ps->a[1])
+    return 0;
+}
+=== sz130
+enum e { E0, E1 };
+enum en { N0 = -1, N1 };
+struct s { char m; short h; int a[3]; char str[5]; };
+int main(void)
+{
+    char c = 1;
+    signed char sc = 1;
+    unsigned char uc = 1;
+    short sh = 1;
+    unsigned short us = 1;
+    int i = 1;
+    unsigned u = 1;
+    long l = 1;
+    unsigned long ul = 1;
+    long long ll = 1;
+    bool b = 1;
+    enum e ev = E1;
+    enum en nv = N1;
+    int arr[3] = {1, 2, 3};
+    int *p = &arr[0];
+    int *q = &arr[1];
+    struct s st = {1, 2, {3, 4, 5}, {6, 7, 8, 9, 10}};
+    struct s *ps = &st;
+    RESULT: sizeof((char)1 + (char)1)
+    return 0;
+}
+=== sz131
+enum e { E0, E1 };
+enum en { N0 = -1, N1 };
+struct s { char m; short h; int a[3]; char str[5]; };
+int main(void)
+{
+    char c = 1;
+    signed char sc = 1;
+    unsigned char uc = 1;
+    short sh = 1;
+    unsigned short us = 1;
+    int i = 1;
+    unsigned u = 1;
+    long l = 1;
+    unsigned long ul = 1;
+    long long ll = 1;
+    bool b = 1;
+    enum e ev = E1;
+    enum en nv = N1;
+    int arr[3] = {1, 2, 3};
+    int *p = &arr[0];
+    int *q = &arr[1];
+    struct s st = {1, 2, {3, 4, 5}, {6, 7, 8, 9, 10}};
+    struct s *ps = &st;
+    RESULT: sizeof((short)1 + (short)1)
+    return 0;
+}
+=== sz132
+enum e { E0, E1 };
+enum en { N0 = -1, N1 };
+struct s { char m; short h; int a[3]; char str[5]; };
+int main(void)
+{
+    char c = 1;
+    signed char sc = 1;
+    unsigned char uc = 1;
+    short sh = 1;
+    unsigned short us = 1;
+    int i = 1;
+    unsigned u = 1;
+    long l = 1;
+    unsigned long ul = 1;
+    long long ll = 1;
+    bool b = 1;
+    enum e ev = E1;
+    enum en nv = N1;
+    int arr[3] = {1, 2, 3};
+    int *p = &arr[0];
+    int *q = &arr[1];
+    struct s st = {1, 2, {3, 4, 5}, {6, 7, 8, 9, 10}};
+    struct s *ps = &st;
+    RESULT: sizeof(-(short)1)
+    return 0;
+}
+=== sz133
+enum e { E0, E1 };
+enum en { N0 = -1, N1 };
+struct s { char m; short h; int a[3]; char str[5]; };
+int main(void)
+{
+    char c = 1;
+    signed char sc = 1;
+    unsigned char uc = 1;
+    short sh = 1;
+    unsigned short us = 1;
+    int i = 1;
+    unsigned u = 1;
+    long l = 1;
+    unsigned long ul = 1;
+    long long ll = 1;
+    bool b = 1;
+    enum e ev = E1;
+    enum en nv = N1;
+    int arr[3] = {1, 2, 3};
+    int *p = &arr[0];
+    int *q = &arr[1];
+    struct s st = {1, 2, {3, 4, 5}, {6, 7, 8, 9, 10}};
+    struct s *ps = &st;
+    RESULT: sizeof((unsigned short)1 + 0)
+    return 0;
+}
+=== sz134
+enum e { E0, E1 };
+enum en { N0 = -1, N1 };
+struct s { char m; short h; int a[3]; char str[5]; };
+int main(void)
+{
+    char c = 1;
+    signed char sc = 1;
+    unsigned char uc = 1;
+    short sh = 1;
+    unsigned short us = 1;
+    int i = 1;
+    unsigned u = 1;
+    long l = 1;
+    unsigned long ul = 1;
+    long long ll = 1;
+    bool b = 1;
+    enum e ev = E1;
+    enum en nv = N1;
+    int arr[3] = {1, 2, 3};
+    int *p = &arr[0];
+    int *q = &arr[1];
+    struct s st = {1, 2, {3, 4, 5}, {6, 7, 8, 9, 10}};
+    struct s *ps = &st;
+    RESULT: sizeof(0 ? 0 : 0)
+    return 0;
+}
+=== sz135
+enum e { E0, E1 };
+enum en { N0 = -1, N1 };
+struct s { char m; short h; int a[3]; char str[5]; };
+int main(void)
+{
+    char c = 1;
+    signed char sc = 1;
+    unsigned char uc = 1;
+    short sh = 1;
+    unsigned short us = 1;
+    int i = 1;
+    unsigned u = 1;
+    long l = 1;
+    unsigned long ul = 1;
+    long long ll = 1;
+    bool b = 1;
+    enum e ev = E1;
+    enum en nv = N1;
+    int arr[3] = {1, 2, 3};
+    int *p = &arr[0];
+    int *q = &arr[1];
+    struct s st = {1, 2, {3, 4, 5}, {6, 7, 8, 9, 10}};
+    struct s *ps = &st;
+    RESULT: sizeof(0 ? 0L : 0L)
+    return 0;
+}
+=== sz136
+enum e { E0, E1 };
+enum en { N0 = -1, N1 };
+struct s { char m; short h; int a[3]; char str[5]; };
+int main(void)
+{
+    char c = 1;
+    signed char sc = 1;
+    unsigned char uc = 1;
+    short sh = 1;
+    unsigned short us = 1;
+    int i = 1;
+    unsigned u = 1;
+    long l = 1;
+    unsigned long ul = 1;
+    long long ll = 1;
+    bool b = 1;
+    enum e ev = E1;
+    enum en nv = N1;
+    int arr[3] = {1, 2, 3};
+    int *p = &arr[0];
+    int *q = &arr[1];
+    struct s st = {1, 2, {3, 4, 5}, {6, 7, 8, 9, 10}};
+    struct s *ps = &st;
+    RESULT: sizeof('a' == 'a')
+    return 0;
+}
+=== sz137
+enum e { E0, E1 };
+enum en { N0 = -1, N1 };
+struct s { char m; short h; int a[3]; char str[5]; };
+int main(void)
+{
+    char c = 1;
+    signed char sc = 1;
+    unsigned char uc = 1;
+    short sh = 1;
+    unsigned short us = 1;
+    int i = 1;
+    unsigned u = 1;
+    long l = 1;
+    unsigned long ul = 1;
+    long long ll = 1;
+    bool b = 1;
+    enum e ev = E1;
+    enum en nv = N1;
+    int arr[3] = {1, 2, 3};
+    int *p = &arr[0];
+    int *q = &arr[1];
+    struct s st = {1, 2, {3, 4, 5}, {6, 7, 8, 9, 10}};
+    struct s *ps = &st;
+    RESULT: sizeof(1 < 2)
+    return 0;
+}
+=== sz138
+enum e { E0, E1 };
+enum en { N0 = -1, N1 };
+struct s { char m; short h; int a[3]; char str[5]; };
+int main(void)
+{
+    char c = 1;
+    signed char sc = 1;
+    unsigned char uc = 1;
+    short sh = 1;
+    unsigned short us = 1;
+    int i = 1;
+    unsigned u = 1;
+    long l = 1;
+    unsigned long ul = 1;
+    long long ll = 1;
+    bool b = 1;
+    enum e ev = E1;
+    enum en nv = N1;
+    int arr[3] = {1, 2, 3};
+    int *p = &arr[0];
+    int *q = &arr[1];
+    struct s st = {1, 2, {3, 4, 5}, {6, 7, 8, 9, 10}};
+    struct s *ps = &st;
+    RESULT: sizeof(1 + 1)
+    return 0;
+}
+=== sz139
+enum e { E0, E1 };
+enum en { N0 = -1, N1 };
+struct s { char m; short h; int a[3]; char str[5]; };
+int main(void)
+{
+    char c = 1;
+    signed char sc = 1;
+    unsigned char uc = 1;
+    short sh = 1;
+    unsigned short us = 1;
+    int i = 1;
+    unsigned u = 1;
+    long l = 1;
+    unsigned long ul = 1;
+    long long ll = 1;
+    bool b = 1;
+    enum e ev = E1;
+    enum en nv = N1;
+    int arr[3] = {1, 2, 3};
+    int *p = &arr[0];
+    int *q = &arr[1];
+    struct s st = {1, 2, {3, 4, 5}, {6, 7, 8, 9, 10}};
+    struct s *ps = &st;
+    RESULT: sizeof(1 + 1L)
+    return 0;
+}
+=== sz140
+enum e { E0, E1 };
+enum en { N0 = -1, N1 };
+struct s { char m; short h; int a[3]; char str[5]; };
+int main(void)
+{
+    char c = 1;
+    signed char sc = 1;
+    unsigned char uc = 1;
+    short sh = 1;
+    unsigned short us = 1;
+    int i = 1;
+    unsigned u = 1;
+    long l = 1;
+    unsigned long ul = 1;
+    long long ll = 1;
+    bool b = 1;
+    enum e ev = E1;
+    enum en nv = N1;
+    int arr[3] = {1, 2, 3};
+    int *p = &arr[0];
+    int *q = &arr[1];
+    struct s st = {1, 2, {3, 4, 5}, {6, 7, 8, 9, 10}};
+    struct s *ps = &st;
+    RESULT: sizeof(1L + 1U)
+    return 0;
+}
+=== sz141
+enum e { E0, E1 };
+enum en { N0 = -1, N1 };
+struct s { char m; short h; int a[3]; char str[5]; };
+int main(void)
+{
+    char c = 1;
+    signed char sc = 1;
+    unsigned char uc = 1;
+    short sh = 1;
+    unsigned short us = 1;
+    int i = 1;
+    unsigned u = 1;
+    long l = 1;
+    unsigned long ul = 1;
+    long long ll = 1;
+    bool b = 1;
+    enum e ev = E1;
+    enum en nv = N1;
+    int arr[3] = {1, 2, 3};
+    int *p = &arr[0];
+    int *q = &arr[1];
+    struct s st = {1, 2, {3, 4, 5}, {6, 7, 8, 9, 10}};
+    struct s *ps = &st;
+    RESULT: sizeof(1LL + 1UL)
+    return 0;
+}
+=== sz142
+enum e { E0, E1 };
+enum en { N0 = -1, N1 };
+struct s { char m; short h; int a[3]; char str[5]; };
+int main(void)
+{
+    char c = 1;
+    signed char sc = 1;
+    unsigned char uc = 1;
+    short sh = 1;
+    unsigned short us = 1;
+    int i = 1;
+    unsigned u = 1;
+    long l = 1;
+    unsigned long ul = 1;
+    long long ll = 1;
+    bool b = 1;
+    enum e ev = E1;
+    enum en nv = N1;
+    int arr[3] = {1, 2, 3};
+    int *p = &arr[0];
+    int *q = &arr[1];
+    struct s st = {1, 2, {3, 4, 5}, {6, 7, 8, 9, 10}};
+    struct s *ps = &st;
+    RESULT: sizeof(1 - 2U)
+    return 0;
+}
+=== sz143
+enum e { E0, E1 };
+enum en { N0 = -1, N1 };
+struct s { char m; short h; int a[3]; char str[5]; };
+int main(void)
+{
+    char c = 1;
+    signed char sc = 1;
+    unsigned char uc = 1;
+    short sh = 1;
+    unsigned short us = 1;
+    int i = 1;
+    unsigned u = 1;
+    long l = 1;
+    unsigned long ul = 1;
+    long long ll = 1;
+    bool b = 1;
+    enum e ev = E1;
+    enum en nv = N1;
+    int arr[3] = {1, 2, 3};
+    int *p = &arr[0];
+    int *q = &arr[1];
+    struct s st = {1, 2, {3, 4, 5}, {6, 7, 8, 9, 10}};
+    struct s *ps = &st;
+    RESULT: sizeof(2U - 1)
+    return 0;
+}
+=== sz144
+enum e { E0, E1 };
+enum en { N0 = -1, N1 };
+struct s { char m; short h; int a[3]; char str[5]; };
+int main(void)
+{
+    char c = 1;
+    signed char sc = 1;
+    unsigned char uc = 1;
+    short sh = 1;
+    unsigned short us = 1;
+    int i = 1;
+    unsigned u = 1;
+    long l = 1;
+    unsigned long ul = 1;
+    long long ll = 1;
+    bool b = 1;
+    enum e ev = E1;
+    enum en nv = N1;
+    int arr[3] = {1, 2, 3};
+    int *p = &arr[0];
+    int *q = &arr[1];
+    struct s st = {1, 2, {3, 4, 5}, {6, 7, 8, 9, 10}};
+    struct s *ps = &st;
+    RESULT: sizeof(1 << 1L)
+    return 0;
+}
+=== sz145
+enum e { E0, E1 };
+enum en { N0 = -1, N1 };
+struct s { char m; short h; int a[3]; char str[5]; };
+int main(void)
+{
+    char c = 1;
+    signed char sc = 1;
+    unsigned char uc = 1;
+    short sh = 1;
+    unsigned short us = 1;
+    int i = 1;
+    unsigned u = 1;
+    long l = 1;
+    unsigned long ul = 1;
+    long long ll = 1;
+    bool b = 1;
+    enum e ev = E1;
+    enum en nv = N1;
+    int arr[3] = {1, 2, 3};
+    int *p = &arr[0];
+    int *q = &arr[1];
+    struct s st = {1, 2, {3, 4, 5}, {6, 7, 8, 9, 10}};
+    struct s *ps = &st;
+    RESULT: sizeof(1L << 1)
+    return 0;
+}
+=== sz146
+enum e { E0, E1 };
+enum en { N0 = -1, N1 };
+struct s { char m; short h; int a[3]; char str[5]; };
+int main(void)
+{
+    char c = 1;
+    signed char sc = 1;
+    unsigned char uc = 1;
+    short sh = 1;
+    unsigned short us = 1;
+    int i = 1;
+    unsigned u = 1;
+    long l = 1;
+    unsigned long ul = 1;
+    long long ll = 1;
+    bool b = 1;
+    enum e ev = E1;
+    enum en nv = N1;
+    int arr[3] = {1, 2, 3};
+    int *p = &arr[0];
+    int *q = &arr[1];
+    struct s st = {1, 2, {3, 4, 5}, {6, 7, 8, 9, 10}};
+    struct s *ps = &st;
+    RESULT: sizeof(1U << 31)
+    return 0;
+}
+=== sz147
+enum e { E0, E1 };
+enum en { N0 = -1, N1 };
+struct s { char m; short h; int a[3]; char str[5]; };
+int main(void)
+{
+    char c = 1;
+    signed char sc = 1;
+    unsigned char uc = 1;
+    short sh = 1;
+    unsigned short us = 1;
+    int i = 1;
+    unsigned u = 1;
+    long l = 1;
+    unsigned long ul = 1;
+    long long ll = 1;
+    bool b = 1;
+    enum e ev = E1;
+    enum en nv = N1;
+    int arr[3] = {1, 2, 3};
+    int *p = &arr[0];
+    int *q = &arr[1];
+    struct s st = {1, 2, {3, 4, 5}, {6, 7, 8, 9, 10}};
+    struct s *ps = &st;
+    RESULT: sizeof(1 << 1)
+    return 0;
+}
+=== sz148
+enum e { E0, E1 };
+enum en { N0 = -1, N1 };
+struct s { char m; short h; int a[3]; char str[5]; };
+int main(void)
+{
+    char c = 1;
+    signed char sc = 1;
+    unsigned char uc = 1;
+    short sh = 1;
+    unsigned short us = 1;
+    int i = 1;
+    unsigned u = 1;
+    long l = 1;
+    unsigned long ul = 1;
+    long long ll = 1;
+    bool b = 1;
+    enum e ev = E1;
+    enum en nv = N1;
+    int arr[3] = {1, 2, 3};
+    int *p = &arr[0];
+    int *q = &arr[1];
+    struct s st = {1, 2, {3, 4, 5}, {6, 7, 8, 9, 10}};
+    struct s *ps = &st;
+    RESULT: sizeof(-1)
+    return 0;
+}
+=== sz149
+enum e { E0, E1 };
+enum en { N0 = -1, N1 };
+struct s { char m; short h; int a[3]; char str[5]; };
+int main(void)
+{
+    char c = 1;
+    signed char sc = 1;
+    unsigned char uc = 1;
+    short sh = 1;
+    unsigned short us = 1;
+    int i = 1;
+    unsigned u = 1;
+    long l = 1;
+    unsigned long ul = 1;
+    long long ll = 1;
+    bool b = 1;
+    enum e ev = E1;
+    enum en nv = N1;
+    int arr[3] = {1, 2, 3};
+    int *p = &arr[0];
+    int *q = &arr[1];
+    struct s st = {1, 2, {3, 4, 5}, {6, 7, 8, 9, 10}};
+    struct s *ps = &st;
+    RESULT: sizeof(-1L)
+    return 0;
+}
+=== sz150
+enum e { E0, E1 };
+enum en { N0 = -1, N1 };
+struct s { char m; short h; int a[3]; char str[5]; };
+int main(void)
+{
+    char c = 1;
+    signed char sc = 1;
+    unsigned char uc = 1;
+    short sh = 1;
+    unsigned short us = 1;
+    int i = 1;
+    unsigned u = 1;
+    long l = 1;
+    unsigned long ul = 1;
+    long long ll = 1;
+    bool b = 1;
+    enum e ev = E1;
+    enum en nv = N1;
+    int arr[3] = {1, 2, 3};
+    int *p = &arr[0];
+    int *q = &arr[1];
+    struct s st = {1, 2, {3, 4, 5}, {6, 7, 8, 9, 10}};
+    struct s *ps = &st;
+    RESULT: sizeof(!1)
+    return 0;
+}
+=== sz151
+enum e { E0, E1 };
+enum en { N0 = -1, N1 };
+struct s { char m; short h; int a[3]; char str[5]; };
+int main(void)
+{
+    char c = 1;
+    signed char sc = 1;
+    unsigned char uc = 1;
+    short sh = 1;
+    unsigned short us = 1;
+    int i = 1;
+    unsigned u = 1;
+    long l = 1;
+    unsigned long ul = 1;
+    long long ll = 1;
+    bool b = 1;
+    enum e ev = E1;
+    enum en nv = N1;
+    int arr[3] = {1, 2, 3};
+    int *p = &arr[0];
+    int *q = &arr[1];
+    struct s st = {1, 2, {3, 4, 5}, {6, 7, 8, 9, 10}};
+    struct s *ps = &st;
+    RESULT: sizeof(~1)
+    return 0;
+}
+=== sz152
+enum e { E0, E1 };
+enum en { N0 = -1, N1 };
+struct s { char m; short h; int a[3]; char str[5]; };
+int main(void)
+{
+    char c = 1;
+    signed char sc = 1;
+    unsigned char uc = 1;
+    short sh = 1;
+    unsigned short us = 1;
+    int i = 1;
+    unsigned u = 1;
+    long l = 1;
+    unsigned long ul = 1;
+    long long ll = 1;
+    bool b = 1;
+    enum e ev = E1;
+    enum en nv = N1;
+    int arr[3] = {1, 2, 3};
+    int *p = &arr[0];
+    int *q = &arr[1];
+    struct s st = {1, 2, {3, 4, 5}, {6, 7, 8, 9, 10}};
+    struct s *ps = &st;
+    RESULT: sizeof(~1U)
+    return 0;
+}
+=== sz153
+enum e { E0, E1 };
+enum en { N0 = -1, N1 };
+struct s { char m; short h; int a[3]; char str[5]; };
+int main(void)
+{
+    char c = 1;
+    signed char sc = 1;
+    unsigned char uc = 1;
+    short sh = 1;
+    unsigned short us = 1;
+    int i = 1;
+    unsigned u = 1;
+    long l = 1;
+    unsigned long ul = 1;
+    long long ll = 1;
+    bool b = 1;
+    enum e ev = E1;
+    enum en nv = N1;
+    int arr[3] = {1, 2, 3};
+    int *p = &arr[0];
+    int *q = &arr[1];
+    struct s st = {1, 2, {3, 4, 5}, {6, 7, 8, 9, 10}};
+    struct s *ps = &st;
+    RESULT: sizeof(~1L)
+    return 0;
+}
+=== sz154
+enum e { E0, E1 };
+enum en { N0 = -1, N1 };
+struct s { char m; short h; int a[3]; char str[5]; };
+int main(void)
+{
+    char c = 1;
+    signed char sc = 1;
+    unsigned char uc = 1;
+    short sh = 1;
+    unsigned short us = 1;
+    int i = 1;
+    unsigned u = 1;
+    long l = 1;
+    unsigned long ul = 1;
+    long long ll = 1;
+    bool b = 1;
+    enum e ev = E1;
+    enum en nv = N1;
+    int arr[3] = {1, 2, 3};
+    int *p = &arr[0];
+    int *q = &arr[1];
+    struct s st = {1, 2, {3, 4, 5}, {6, 7, 8, 9, 10}};
+    struct s *ps = &st;
+    RESULT: sizeof(+1)
+    return 0;
+}
+=== sz155
+enum e { E0, E1 };
+enum en { N0 = -1, N1 };
+struct s { char m; short h; int a[3]; char str[5]; };
+int main(void)
+{
+    char c = 1;
+    signed char sc = 1;
+    unsigned char uc = 1;
+    short sh = 1;
+    unsigned short us = 1;
+    int i = 1;
+    unsigned u = 1;
+    long l = 1;
+    unsigned long ul = 1;
+    long long ll = 1;
+    bool b = 1;
+    enum e ev = E1;
+    enum en nv = N1;
+    int arr[3] = {1, 2, 3};
+    int *p = &arr[0];
+    int *q = &arr[1];
+    struct s st = {1, 2, {3, 4, 5}, {6, 7, 8, 9, 10}};
+    struct s *ps = &st;
+    RESULT: sizeof('a' + 'b')
+    return 0;
+}
+=== sz156
+enum e { E0, E1 };
+enum en { N0 = -1, N1 };
+struct s { char m; short h; int a[3]; char str[5]; };
+int main(void)
+{
+    char c = 1;
+    signed char sc = 1;
+    unsigned char uc = 1;
+    short sh = 1;
+    unsigned short us = 1;
+    int i = 1;
+    unsigned u = 1;
+    long l = 1;
+    unsigned long ul = 1;
+    long long ll = 1;
+    bool b = 1;
+    enum e ev = E1;
+    enum en nv = N1;
+    int arr[3] = {1, 2, 3};
+    int *p = &arr[0];
+    int *q = &arr[1];
+    struct s st = {1, 2, {3, 4, 5}, {6, 7, 8, 9, 10}};
+    struct s *ps = &st;
+    RESULT: sizeof('a' * 1L)
+    return 0;
+}
+=== sz157
+enum e { E0, E1 };
+enum en { N0 = -1, N1 };
+struct s { char m; short h; int a[3]; char str[5]; };
+int main(void)
+{
+    char c = 1;
+    signed char sc = 1;
+    unsigned char uc = 1;
+    short sh = 1;
+    unsigned short us = 1;
+    int i = 1;
+    unsigned u = 1;
+    long l = 1;
+    unsigned long ul = 1;
+    long long ll = 1;
+    bool b = 1;
+    enum e ev = E1;
+    enum en nv = N1;
+    int arr[3] = {1, 2, 3};
+    int *p = &arr[0];
+    int *q = &arr[1];
+    struct s st = {1, 2, {3, 4, 5}, {6, 7, 8, 9, 10}};
+    struct s *ps = &st;
+    RESULT: sizeof((char)'a')
+    return 0;
+}
+=== sz158
+enum e { E0, E1 };
+enum en { N0 = -1, N1 };
+struct s { char m; short h; int a[3]; char str[5]; };
+int main(void)
+{
+    char c = 1;
+    signed char sc = 1;
+    unsigned char uc = 1;
+    short sh = 1;
+    unsigned short us = 1;
+    int i = 1;
+    unsigned u = 1;
+    long l = 1;
+    unsigned long ul = 1;
+    long long ll = 1;
+    bool b = 1;
+    enum e ev = E1;
+    enum en nv = N1;
+    int arr[3] = {1, 2, 3};
+    int *p = &arr[0];
+    int *q = &arr[1];
+    struct s st = {1, 2, {3, 4, 5}, {6, 7, 8, 9, 10}};
+    struct s *ps = &st;
+    RESULT: sizeof((signed char)-1)
+    return 0;
+}
+=== sz159
+enum e { E0, E1 };
+enum en { N0 = -1, N1 };
+struct s { char m; short h; int a[3]; char str[5]; };
+int main(void)
+{
+    char c = 1;
+    signed char sc = 1;
+    unsigned char uc = 1;
+    short sh = 1;
+    unsigned short us = 1;
+    int i = 1;
+    unsigned u = 1;
+    long l = 1;
+    unsigned long ul = 1;
+    long long ll = 1;
+    bool b = 1;
+    enum e ev = E1;
+    enum en nv = N1;
+    int arr[3] = {1, 2, 3};
+    int *p = &arr[0];
+    int *q = &arr[1];
+    struct s st = {1, 2, {3, 4, 5}, {6, 7, 8, 9, 10}};
+    struct s *ps = &st;
+    RESULT: sizeof((unsigned char)300)
+    return 0;
+}
+=== sz160
+enum e { E0, E1 };
+enum en { N0 = -1, N1 };
+struct s { char m; short h; int a[3]; char str[5]; };
+int main(void)
+{
+    char c = 1;
+    signed char sc = 1;
+    unsigned char uc = 1;
+    short sh = 1;
+    unsigned short us = 1;
+    int i = 1;
+    unsigned u = 1;
+    long l = 1;
+    unsigned long ul = 1;
+    long long ll = 1;
+    bool b = 1;
+    enum e ev = E1;
+    enum en nv = N1;
+    int arr[3] = {1, 2, 3};
+    int *p = &arr[0];
+    int *q = &arr[1];
+    struct s st = {1, 2, {3, 4, 5}, {6, 7, 8, 9, 10}};
+    struct s *ps = &st;
+    RESULT: sizeof((unsigned char)1)
+    return 0;
+}
