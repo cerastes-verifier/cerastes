@@ -1,0 +1,75 @@
+DECL	STMT	expect
+int a[3] = {1, 2, 3}; int *p = a;	r = k3[a];	error
+int m[2][3] = {{1, 2, 3}, {4, 5, 6}}; int *p = m[0];	r = *(*m + k3);	error
+int m[2][3] = {{1, 2, 3}, {4, 5, 6}}; int *p = m[0];	r = (*(m + k1))[k3];	error
+int m[2][3] = {{1, 2, 3}, {4, 5, 6}}; int *p = m[0];	r = **(m + k2);	error
+int m[2][3] = {{1, 2, 3}, {4, 5, 6}}; int *p = m[0];	r = *(m[k1] + k3);	error
+struct S s = {1, {2, 3}, 4}; int *p = &s.x;	r = (&s.x)[k1];	error
+struct S s = {1, {2, 3}, 4}; int *p = &s.x;	r = *(&s.x + k1);	error
+struct S s = {1, {2, 3}, 4}; int *p = &s.x;	p = &s.x + k2;	error
+struct S s = {1, {2, 3}, 4}; int *p = &s.x;	p = &s.x - k1;	error
+struct S s = {1, {2, 3}, 4}; int *p = &s.x;	p = s.arr + k3;	error
+struct S s = {1, {2, 3}, 4}; int *p = &s.x;	r = s.arr[k2];	error
+struct S s = {1, {2, 3}, 4}; int *p = &s.x;	p = &s.arr[k3];	error
+struct S v[2] = {{1, {2, 3}, 4}, {5, {6, 7}, 8}}; int *p = &v[0].x;	r = v[0].arr[k2];	error
+struct S v[2] = {{1, {2, 3}, 4}, {5, {6, 7}, 8}}; int *p = &v[0].x;	p = &v[k2].x;	error
+struct S v[2] = {{1, {2, 3}, 4}, {5, {6, 7}, 8}}; int *p = &v[0].x;	r = v[k2].y;	error
+struct S v[2] = {{1, {2, 3}, 4}, {5, {6, 7}, 8}}; int *p = &v[0].x;	p = v[1].arr + k3;	error
+struct S v[2] = {{1, {2, 3}, 4}, {5, {6, 7}, 8}}; int *p = &v[0].x;	p = &v[k1].arr[k3];	error
+int a[3] = {1, 2, 3}; int *p = a; int **pp = &p;	(*pp) += k4;	error
+int a[3] = {1, 2, 3}; int *p = a; int **pp = &p;	(*pp)--;	error
+int a[3] = {1, 2, 3}; int *p = a; int **pp = &p;	*pp -= k1;	error
+int a[3] = {1, 2, 3}; int *p = a; int **pp = &p;	++*pp; r = **pp; ++*pp; ++*pp; r = **pp;	error
+int a[3] = {1, 2, 3}; int *p = a; int **pp = &p;	r = (*pp)[k3];	error
+int a[3] = {1, 2, 3}; struct W w = {a, 0}; int *p = a;	w.p += k4;	error
+int a[3] = {1, 2, 3}; struct W w = {a, 0}; int *p = a;	w.p--;	error
+int a[3] = {1, 2, 3}; struct W w = {a, 0}; int *p = a;	w.p += k3; r = *w.p;	error
+int a[3] = {1, 2, 3}; struct W w = {a, 0}; int *p = a;	r = w.p[k3];	error
+int a[3] = {1, 2, 3}; int *arr[2] = {a, a}; int *p = a;	arr[0]++; arr[0]++; arr[0]++; arr[0]++;	error
+int a[3] = {1, 2, 3}; int *arr[2] = {a, a}; int *p = a;	arr[1] -= k1;	error
+int a[3] = {1, 2, 3}; int *arr[2] = {a, a}; int *p = a;	r = arr[k1][k3];	error
+int a[3] = {1, 2, 3}; int *arr[2] = {a, a}; int *p = a;	p = arr[k2];	error
+int a[3] = {1, 2, 3}; int *arr[2] = {a, a}; int *p = a;	r = *arr[k2];	error
+int a[3] = {1, 2, 3}; int *p = a; gp = a;	gp += k4;	error
+int a[3] = {1, 2, 3}; int *p = a; gp = a;	gp--;	error
+int a[3] = {1, 2, 3}; int *p = a; gp = a;	gp += k3; r = *gp;	error
+int a[3] = {1, 2, 3}; int *p = a; gp = a;	r = gp[k3];	error
+int a[3] = {1, 2, 3}; int *p = a;	p += k3; r = *p;	error
+int a[3] = {1, 2, 3}; int *p = a;	p = a + k3; r = p[0];	error
+int a[3] = {1, 2, 3}; int *p = a;	p = a + k2; r = p[k1];	error
+int a[3] = {1, 2, 3}; int *p = a;	p = a + k3; r = p[-k4];	error
+int a[3] = {1, 2, 3}; int *p = a; unsigned u = 0u; signed char sc = -1; long long big = 4294967296LL; size_t n = 3;	r = a[u - 1];	error
+int a[3] = {1, 2, 3}; int *p = a; unsigned u = 0u; signed char sc = -1; long long big = 4294967296LL; size_t n = 3;	r = a[sc];	error
+int a[3] = {1, 2, 3}; int *p = a; unsigned u = 0u; signed char sc = -1; long long big = 4294967296LL; size_t n = 3;	r = a[big];	error
+int a[3] = {1, 2, 3}; int *p = a; unsigned u = 0u; signed char sc = -1; long long big = 4294967296LL; size_t n = 3;	p = a + big;	error
+int a[3] = {1, 2, 3}; int *p = a; unsigned u = 0u; signed char sc = -1; long long big = 4294967296LL; size_t n = 3;	r = *(p + n);	error
+int a[3] = {1, 2, 3}; int *p = a; unsigned u = 0u; signed char sc = -1; long long big = 4294967296LL; size_t n = 3;	r = p[n];	error
+int a[3] = {1, 2, 3}; int *p = a; unsigned u = 0u; signed char sc = -1; long long big = 4294967296LL; size_t n = 3;	p = p + (n + 1);	error
+int a[3] = {1, 2, 3}; int *p = a; unsigned u = 0u; signed char sc = -1; long long big = 4294967296LL; size_t n = 3;	r = a[n];	error
+int a[3] = {1, 2, 3}; int *p = a;	p = a - k1;	error
+int a[3] = {1, 2, 3}; int *p = a;	p = a + k1; p -= k2;	error
+size_t n = 3; int *p = NULL; int *h = (int *)malloc(n * sizeof(int)); if (h == NULL) { return 0; } h[0] = 0; h[1] = 0; h[2] = 0;	r = h[k3]; free(h);	error
+size_t n = 3; int *p = NULL; int *h = (int *)malloc(n * sizeof(int)); if (h == NULL) { return 0; } h[0] = 0; h[1] = 0; h[2] = 0;	p = h + k4; free(h);	error
+size_t n = 3; int *p = NULL; int *h = (int *)malloc(n * sizeof(int)); if (h == NULL) { return 0; } h[0] = 0; h[1] = 0; h[2] = 0;	p = h - k1; free(h);	error
+size_t n = 3; int *p = NULL; int *h = (int *)malloc(n * sizeof(int)); if (h == NULL) { return 0; } h[0] = 0; h[1] = 0; h[2] = 0;	r = *(h + k3); free(h);	error
+size_t n = 3; int *p = NULL; int *h = (int *)malloc(n * sizeof(int)); if (h == NULL) { return 0; } h[0] = 0; h[1] = 0; h[2] = 0;	p = h + k3; r = *p; free(h);	error
+size_t n = 3; int *p = NULL; int *h = (int *)malloc(n * sizeof(int)); if (h == NULL) { return 0; } h[0] = 0; h[1] = 0; h[2] = 0;	p = h; r = *--p; free(h);	error
+size_t n = 3; int *p = NULL; int *h = (int *)malloc(n * sizeof(int)); if (h == NULL) { return 0; } h[0] = 0; h[1] = 0; h[2] = 0;	p = h; p--; free(h);	error
+int m[2][3] = {{1, 2, 3}, {4, 5, 6}}; int *p = m[0];	r = m[0][k3];	error
+int m[2][3] = {{1, 2, 3}, {4, 5, 6}}; int *p = m[0];	r = m[k2][0];	error
+int m[2][3] = {{1, 2, 3}, {4, 5, 6}}; int *p = m[0];	p = m[0] + k4;	error
+int m[2][3] = {{1, 2, 3}, {4, 5, 6}}; int *p = m[0];	p = &m[0][k4];	error
+int m[2][3] = {{1, 2, 3}, {4, 5, 6}}; int *p = m[0];	r = m[1][-k1];	error
+int m[2][3] = {{1, 2, 3}, {4, 5, 6}}; int *p = m[0];	p = m[1] - k1;	error
+int m[2][3] = {{1, 2, 3}, {4, 5, 6}}; int *p = m[0];	p = m[k2];	error
+int m[2][3] = {{1, 2, 3}, {4, 5, 6}}; int *p = m[0];	p += k3; r = *p;	error
+int a[3] = {1, 2, 3}; int *p = a;	p = &a[k4];	error
+int a[3] = {1, 2, 3}; int *p = a;	p = &*(a + k4);	error
+int a[3] = {1, 2, 3}; int *p = a;	r = *(a + k3);	error
+int a[3] = {1, 2, 3}; int *p = a;	r = (a + k1)[k2];	error
+int a[3] = {1, 2, 3}; int *p = a;	r = (&a[k1])[k2];	error
+int a[3] = {1, 2, 3}; int *p = a;	r = (&a[k3])[0];	error
+int a[3] = {1, 2, 3}; int *p = a;	p = (&a[k3]) + k1;	error
+int a[3] = {1, 2, 3}; int *p = a;	p = p + k2 + k2;	error
+int a[3] = {1, 2, 3}; int *p = a;	p = k4 + p;	error
+int a[3] = {1, 2, 3}; int *p = a;	p = p - (-k4);	error

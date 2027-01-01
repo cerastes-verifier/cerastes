@@ -1,0 +1,30 @@
+#include <cerastes.h>
+#include <stdlib.h>
+
+struct buf {
+  int *data CERASTES_OWNING;
+  int n;
+};
+
+int main(void)
+{
+  @DECL@
+  int freed = 0;
+  int i = 0;
+  int k = 0;
+  int r = 0;
+  @OUTERHEAD@
+  CERASTES_INVARIANT(0 <= i && i <= 3)
+  CERASTES_DECREASES(3 - i)
+  @HEAD@
+    @PRE@
+    if (i == 1) {
+      @BUGJ@
+    }
+    i = i + 1;
+  @TAIL@
+  @OUTERTAIL@
+@LABEL@
+  @AFTER@
+  return r + k * 0 + freed * 0;
+}

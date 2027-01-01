@@ -1,0 +1,17 @@
+// Sweep 6 (H25): every statement is outside its object: each must be reported
+#include <cerastes.h>
+#include <stdlib.h>
+struct S { int x; int arr[2]; int y; };
+struct W { int *p; int k; };
+static int *gp = NULL;
+int main(void)
+{
+  int r = 0;
+  int k1 = 1;
+  int k2 = 2;
+  int k3 = 3;
+  int k4 = 4;
+  @DECL@
+  @STMT@
+  return r + k1 + k2 + k3 + k4 > 1000;
+}

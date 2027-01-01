@@ -1,0 +1,2 @@
+STMT: x = m[*q][(free(q), 1)]; | x = m[(free(q), 1)][*q]; | x = *q + (free(q), 1); | x = (free(q), 1) + *q; | x = two(*q, (free(q), 1)); | x = two((free(q), 1), *q); | a[*q] = (free(q), 1); | a[(free(q), 1)] = *q; | a[*q] += (free(q), 1); | x = *q + kill(q); | x = kill(q) + *q; | x = m[*q][kill(q)]; | x = two(*q, kill(q)); | a[*q] = kill(q); | a[kill(q)] = *q; | a[*q] += kill(q); | x = a[*q] << kill(q); | m[*q][0] = kill(q); | x = (*q)++ + kill(q); | x = *q ? kill(q) : 0; x = *q;
+expect: error

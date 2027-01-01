@@ -1,0 +1,31 @@
+// Sweep 3 (H22): the rows of `*p` (p is null in main's call) under a guard whose memory a store of the same full expression changes
+#include <cerastes.h>
+#include <stddef.h>
+struct K { int k; int j; };
+static int g = 0;
+int bump(int *d)
+    CERASTES_REQUIRES(cerastes_owns(*d))
+    CERASTES_ENSURES(r, cerastes_owns(*d) && *d == 5 && r == 1)
+{
+  *d = 5;
+  return 1;
+}
+int f(int *c, int *d, int *p)
+    CERASTES_REQUIRES(cerastes_owns(*c) && c == d && *c == 0)
+    CERASTES_REQUIRES(cerastes_owns(g) && g == 0)
+    CERASTES_ENSURES(r, cerastes_owns(*c) && cerastes_owns(g))
+{
+  int x = 0;
+  struct K s = {0, 0};
+  int a[2] = {0, 0};
+  int r = 0;
+  if (@COND@) {
+    r = 1;
+  }
+  return r + x + s.k + a[0];
+}
+int main(void)
+{
+  int v = 0;
+  return f(&v, &v, NULL) > 100;
+}

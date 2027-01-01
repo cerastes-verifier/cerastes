@@ -1,0 +1,4 @@
+RET: return NULL;
+PRE: ;
+USE: r = !p; | r = p ? 1 : 2; | r = (p && c); | r = (c && p); | r = (c == 0 || p); | if (p) { r = 1; } | q = p; | q = (p); | const int *cq = p; (void)cq; | q = c ? p : NULL; | q = (c, p); | q = p + 0; | q = &p[0]; | q = &*p; | p++; | p += 0; | (void)p; | p; | w.p = p; | arr[1] = p; | *pp = p; | struct W v = {p, 0}; (void)v; | w = (struct W){p, 0}; | r = sink(p); | r = sink(q = p); | r = sink2(p, 1); | r = (p == NULL); | r = (NULL == p); | r = (0 != p); | r = (p == p); | r = (p <= p); | r = (int)(p - p); | int *ar2[2] = {p, NULL}; (void)ar2; | r = (c ? p : q) == NULL; | q = *&p; | r = (struct W){p, 3}.k; | r = sizeof(p + 1) > 0; | q = c ? NULL : p; | r = (&p[0] == NULL); | switch (p != NULL) { default: break; } | r = (p != NULL) + 1; | r = -(p == NULL);
+expect: error

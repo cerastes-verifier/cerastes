@@ -1,0 +1,19 @@
+// Sweep 4 (H23): the order of the operands of an assignment (C: unsequenced; C++17: right operand first)
+#include <cerastes.h>
+int bump(int *c)
+    CERASTES_REQUIRES(cerastes_owns(*c) && *c == 0)
+    CERASTES_ENSURES(r, cerastes_owns(*c) && *c == 1 && r == 7)
+{
+  *c = 1;
+  return 7;
+}
+int main(void)
+{
+  int a[2] = {0, 0};
+  int c = 0;
+  int *pc = &c;
+  int x = 0;
+  @STMT@
+  CERASTES_CHECK(@CHK@);
+  return x + *pc - *pc;
+}

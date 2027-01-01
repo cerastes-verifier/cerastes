@@ -1,0 +1,27 @@
+// Sweep 5 (H24): a read of *q beside free(q) or kill(q) in a sibling operand of one full expression
+#include <cerastes.h>
+#include <stdlib.h>
+int kill(int *p)
+    CERASTES_REQUIRES(p != NULL && cerastes_owns_block(p))
+    CERASTES_ENSURES(r, r == 1)
+{
+  free(p);
+  return 1;
+}
+int two(int u, int v)
+{
+  return u > v ? 1 : 0;
+}
+int main(void)
+{
+  int a[2] = {0, 0};
+  int m[2][2] = {{0, 0}, {0, 0}};
+  int x = 0;
+  int *q = (int *)malloc(sizeof(int));
+  if (q == NULL) {
+    return 0;
+  }
+  *q = 1;
+  @STMT@
+  return x + a[0] + m[0][0] > 100;
+}

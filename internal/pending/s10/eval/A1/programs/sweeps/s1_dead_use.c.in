@@ -1,0 +1,33 @@
+// Sweep 1 (H16): every use of the value of a freed pointer p must be reported
+#include <cerastes.h>
+#include <stdlib.h>
+struct W { int *p; int k; };
+int sink(int *a)
+{
+  return 0;
+}
+int sink2(const int *a, int z)
+{
+  return z;
+}
+int *back(int *a, int c)
+{
+  @RET@
+}
+int main(void)
+{
+  int *p = (int *)malloc(sizeof(int));
+  int *q = NULL;
+  int **pp = &q;
+  int *arr[2] = {NULL, NULL};
+  struct W w = {NULL, 0};
+  int r = 0;
+  int c = 1;
+  if (p == NULL) {
+    return 0;
+  }
+  @PRE@
+  free(p);
+  @USE@
+  return 0;
+}

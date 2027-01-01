@@ -1,0 +1,14 @@
+// Sweep 2 (H18): the length the model gives a heap block against its byte count
+#include <cerastes.h>
+#include <stdlib.h>
+struct S { int a; int b; int c; };
+int main(void)
+{
+  @T@ *p = (@T@ *)@ALLOC@;
+  if (p == NULL) {
+    return 0;
+  }
+  @USE@
+  free(p);
+  return 0;
+}
