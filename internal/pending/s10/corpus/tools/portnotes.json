@@ -1,0 +1,14 @@
+{
+"dfree": "!reported (two lines early: the freed pointer's value is stored)",
+"frees_f5": "!reported (invalid-free in the callee, which frees its owning parameter; before the call)",
+"frees_f6": "!reported (invalid-free in the callee, which frees its owning parameter; before the call)",
+"frees_f9": "!reported (invalid-free in the callee, which frees its owning parameter; before the call)",
+"j_h5": "!reported (invalid-free in the callee, which frees its owning parameter; before the call)",
+"frees_m5": "!reported (at the callee's postcondition, its closing brace)",
+"frees_m6": "!reported (at the callee's postcondition, its closing brace)",
+"j_h10": "!reported (one line early: the dead pointer's value is stored)",
+"j_h11": "!reported (one line early: the dead pointer's value is stored)",
+"u2_desig": "!reported (one line early: the dead pointer is compared)",
+"u2_ret": "!reported (the dead pointer compared at L25; a permission error at the helper's copy beside it)",
+"fields_h05": "!TOOL FAILURE (status 3; F-corpus-03)"
+}
