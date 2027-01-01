@@ -18,6 +18,7 @@ owner question), F-known (a new form of a class on record: a line, no code), F-t
 | 0014 `&(c ? &s : NULL)->y` | unsound | F-row (the page promises it) | `lower.cpp` 22532, 8737 | il-analyst |
 | 0015 a read above an increment | unsound | F-row | `lower.cpp` 21106 (`order_rel`) | il-analyst |
 | 0016 an effect inside a literal | unsound | F-row | `src/backend/encode.cpp` 60701 (`first_effect`) and its ten callers | edg-backend |
+| 0017 `_Noreturn` through a typedef is dropped; 0018 `noreturn` spreads through a shared type | unsound | F-row (0015 says it) | `src/backend/encode.cpp` 12300, 48614, 15546; EDG `decl_spec.c` 10859, `decls.c` 6120 (an EDG change is a stop) | edg-backend |
 
 ## Without a bug file
 - **F-known (A2, fail closed):** two implicit atoms that can each cover one result, with two `owning` parameters or one beside a `static int`: status 3
@@ -44,4 +45,7 @@ owner question), F-known (a new form of a class on record: a line, no code), F-t
 - **F-tool (build, fail closed):** `scripts/bootstrap.sh` section 6a stops on a Mac that has `/usr/local/include` ("the search list of libc++ does not end
   in the C list"; the check came with `076022acd`); record 0011 item 4 means such a host to work. Workaround of this session:
   `internal/pending/s10/s1/tools/scrape-shim` on PATH. `internal/pending/s10/s1/edg-backend-report-1.md`.
+- **Page (R1, by design):** `verifying.adoc` 1728 says that code under `#ifdef __CERASTES__` "differs on purpose and is not reported"; no page says that "verified" then says nothing about the other branch (`R1/findings/F-R1-01.c`), nor that the
+  name can be read without an `#ifdef` (`R1/confirm-programs/s1_paste.c`, a paste). Say both, as a known gap.
+- **EDG, for `internal/edg_bugs/`:** the two front-end defects behind 0017 and 0018, after a reproduction on unmodified upstream main.
 - **Keepers of the corpus** (§4 makes tests of at most 40): `internal/pending/s10/corpus/ports/`, the 44 that are `reported` by the right error.

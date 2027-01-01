@@ -84,3 +84,5 @@ is named by its path and commit there and not copied in, unless its licence allo
 | [0014](0014-member-of-a-conditional-null.md) | `&(c ? &s : NULL)->y` is verified although `c` may be 0 | unsound | open, S10's fixes |
 | [0015](0015-read-above-an-increment.md) | `*(p + x++)` with `p == &x` is verified: a read above a write is taken for ordered | unsound | open, S10's fixes |
 | [0016](0016-effect-inside-a-literal-is-not-seen.md) | An effect inside a compound literal is not seen by a structure copy and by an initializer list | unsound | open, S10's fixes |
+| [0017](0017-noreturn-through-a-typedef-is-dropped.md) | `typedef void handler(int); noreturn handler fatal;`: the `noreturn` is dropped without a word, and the compilers act on it | unsound | open, S10's fixes |
+| [0018](0018-noreturn-spreads-to-other-functions.md) | `noreturn` on one function spreads to others of its type without a body: the code behind their calls is not checked | unsound | open, S10's fixes |

@@ -39,6 +39,9 @@ behaviour, not a constraint violation (from memory: no copy of the standard was 
 The cause of 0001 and 0002: the front end's leniency decides, because the driver turns only a list of warnings into errors
 (`src/driver/verify_main.cpp` 757 and 761).
 
+**More texts of the class, from R1** (`internal/pending/s10/eval/R1/programs/spec_inv.txt`, `spec_main.txt`, `spec_last.txt`): with a warning, `static f(void) {..}` and `static x = 3;` (#260), `return x;` in a `void` function (#120), `static int main(void)` (#177).
+**With no warning at all, a second cause:** `main(void) {..}` and `main(int, char **) {..}` in C23, which has no implicit `int` (`third_party/edg/src/decls.c` 13512). A rule over warnings does not reach these two.
+
 ## Suggested fix
 To be written by the fix part (S10's plan, §4). The auditor's remark: adding numbers closes the cases found; refusing every front-end
 warning in C that is not on a reviewed list would close the class.
