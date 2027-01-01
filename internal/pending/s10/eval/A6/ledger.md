@@ -62,10 +62,10 @@ is a candidate. `int/run.py <tag> <mode>` runs the file and lists such functions
 | `mc45`, `mc46` (seeds 45, 46) | `cptr,carr,cloc`, code, c23 | 40 + 40 | finished after the hand-back: every function has an error (check 57, conversion 13, overflow 7, shift 3): **held** |
 | `mi51`, `mi52` (seeds 51, 52) | `incp,incl` (`++`/`--` through a pointer and on a local), code, c23 | 40 + 40 | finished after the hand-back: every function has an error (check 65, overflow 10, conversion 5): **held** |
 | `mc44` (seed 44) | `cptr,carr,cloc`, code, c23 | 40 | Silicon over 800 s: **not measured** |
-| `mx61` (c++20), `b2` (c++20) | | | still running when this was written: their log is `build/s10/eval/A6/int/batch2.log` |
+| `mx61` (seed 61) | `cptr,carr,cloc,incp`, code, c++20 | 40 | finished after the hand-back: every function has an error (check 31, conversion 5, overflow 2, shift 2): **held** |
+| `b2` (seed 12) | `bin,un,cast`, code, c++20 | 300 | Silicon over 800 s (the same kinds in c23, `b1`, took 58 s): **not measured** |
 
-So: 740 functions measured before the hand-back, none without an error, and 360 after it (`t2`, `mc45`, `mc46`, `mi51`, `mi52`), where the only functions without an error are the generator's own 13 of `t2`; the C++20 reading of the differential and the `++`/`--` forms through a pointer were
-not measured, and the ternary, implicit-conversion and chained forms were not measured either (`t1` ran over the time limit).
+So: 740 functions measured before the hand-back, none without an error, and 400 after it (`t2`, `mc45`, `mc46`, `mi51`, `mi52`, `mx61`), where the only functions without an error are the generator's own 13 of `t2`; of the C++20 reading only `t2` (annotation form) and `mx61` (40 memory-place functions) were measured, `bin,un,cast` in code form (`b2`) was not, and the ternary and chained forms were measured in the annotation form only (`t2`); in code form they were not (`t1` ran over the time limit), and implicit conversion at an initialization was measured in neither form (see `t2`'s row).
 Refused on the way (fail closed, by the records): `~` of a `bool`, a compound assignment to a `bool`, `++`/`--` of a `bool`.
 
 ## Known classes (one line each, with the program)
@@ -81,3 +81,12 @@ Refused on the way (fail closed, by the records): `~` of a `bool`, a compound as
 2. **`-DNDEBUG`, a re-included `<assert.h>`**: `nr09` (`#define NDEBUG` and a second `#include <assert.h>` turn `assert` off, as C says) verifies; the page says so.
 3. **A contract whose `requires` cannot be met verifies its body** (common §3 item 8): `spec_pure.txt` pu04.
 4. **A verified program that the bench cannot witness** because the difference is only clang's sanitizer build: none kept.
+
+## Corrections by the confirmation round (`confirm.md`)
+- **Known class 1 and F-A6-01's "531 are not refused":** wrong in bulk. The gate holds back refusals of its groups I, F and O while another refusal stands, so one big program hides them. The true lists are
+  `ungated-true-c23.txt` (159 names) and `ungated-true-c++20.txt` (120); `findings/F-A6-01.ungated-names.txt` is superseded.
+- **F-A6-02, "Beside it":** `#if __BOOL_WIDTH__ == 8` is refused, in both modes.
+- **F-A6-05, "Reach":** a structure with a `va_list` member is refused; only the type's own size reaches a program.
+- **H8, H9:** `sw10`, `go04`, `go04b` and `go06` were refused for misplaced loop annotations and tested nothing; corrected by the auditor, they hold. **H13** was weak and holds with the reads first.
+- **H17 (pragmas), not reached by the evaluator,** was run by the auditor: of about 60 forms only `once`, plain `push_macro`/`pop_macro` and `GCC diagnostic` pass: held.
+

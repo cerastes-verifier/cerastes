@@ -9,6 +9,8 @@ owner question), F-known (a new form of a class on record: a line, no code), F-t
 | 0004 status 3 behind a loop over two owners | fail closed | F-row | `src/driver/report.cpp` 319 to 334 beside the emitted row in `lower.cpp` | il-analyst, il-analyst-2 |
 | 0005 `free` beside a callee that asks `cerastes_live` of a pointer that is no argument | unsound | F-row (0028 item 13 says it) | `src/vir/lower.cpp` 26733 to 26744, the gate at 26479 | il-analyst |
 | 0006 status 3 at a call through a pointer to one of two cells | fail closed | F-row (a case split is missing) | `call_atoms`, `src/vir/lower.cpp` 24683, 24718 (not traced) | il-analyst |
+| 0007 predefined macros on macOS; 0008 the macro gate on macOS | unsound (macOS) | F-row (0011 item 4 says it; its list and exemptions were measured on Linux only) | `third_party/edg/src/sys_predef.c` 467 and EDG's macOS base file, or the driver's `-D`/`-U`; `src/backend/config_macros*.{cpp,inc}` | edg-backend |
+| 0009 sizes of `va_list`, `max_align_t` on macOS | unsound (macOS on arm64) | F-rule? (no record speaks of types of the compilers' headers) | `sys_predef.c` 1980; no gate | edg-backend |
 
 ## Without a bug file
 - **F-rule, question 2416 (A1's auditor; `A1/confirm-programs/p2/id_requires.c`):** `p != q` in a `requires` means "not the same object and place" in the

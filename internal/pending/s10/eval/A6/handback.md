@@ -81,3 +81,6 @@ AN ERROR" in a log whose status line says 1 (not 3) would be a candidate; none o
 - `mc45`, `mc46` (80 compound assignments to memory places) and `mi51`, `mi52` (80 `++`/`--`, through a pointer and on a local),
   all c23: every function has an error, **held**; `++`/`--` through a pointer is no longer "not reached". `mc44` ran over 800 s:
   not measured.
+- `mx61` (40 memory-place functions, c++20): every function has an error, **held**. `b2` (300 `bin,un,cast` functions, c++20)
+  ran over 800 s: not measured, although the same kinds in c23 took 58 s; I did not look for the reason.
+- All three processes named above have ended; nothing of mine is running.

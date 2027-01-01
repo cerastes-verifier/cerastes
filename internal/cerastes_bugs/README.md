@@ -74,3 +74,6 @@ is named by its path and commit there and not copied in, unless its licence allo
 | [0004](0004-status-3-after-a-loop-over-two-owners.md) | A read behind a loop over owning members ends in status 3 beside the right `lifetime` error | fail closed | open, S10's fixes |
 | [0005](0005-free-beside-a-callee-that-asks-live.md) | `a[f(&h)] = (free(p), 7)` is verified where `f` asks `cerastes_live(h->p)`: the open order of the call and the `free` is not seen | unsound | open, S10's fixes |
 | [0006](0006-status-3-call-through-a-pointer-to-one-of-two-cells.md) | A call that owns `**h` ends in status 3 where the pointer may name one of two cells (`*pp == a || *pp == b`) | fail closed | open, S10's fixes |
+| [0007](0007-macos-predefined-macros-are-not-the-compilers.md) | On macOS the front end predefines other macros than gcc and clang (`__STRICT_ANSI__`, the deployment target, `__BOOL_WIDTH__`): `#if` takes a branch that no build takes | unsound | open, S10's fixes |
+| [0008](0008-macos-macro-gate-was-measured-on-linux.md) | The gate on configuration macros was measured on Linux; on macOS `#ifdef memcpy` and about 160 more names pass it | unsound | open, S10's fixes |
+| [0009](0009-types-of-the-compilers-headers-on-macos.md) | `sizeof(va_list)` and, with gcc, `sizeof(max_align_t)` are not the build's on macOS | unsound | open, S10's fixes |

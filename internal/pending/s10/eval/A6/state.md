@@ -43,5 +43,6 @@ Kept: this directory (`ledger.md`, `handback.md`, `findings/`, `programs/`).
 - The same three differentials in C++ mode (`g++ -std=c++20`, `clang++`), and on x86-64 Linux, where the list was measured.
 - Pragmas (H17), `-D` forms (H26), the `__wf` gate through dispatchers (H24).
 - Layout of structures with `va_list` or `max_align_t` members; `offsetof` into library structures beyond the 37 tried.
-- The slow file `int/mc43.c` (one of its 40 functions takes Silicon over 800 s): which function, and why.
+- The slow files `int/mc43.c`, `int/mc44.c` (40 functions each, Silicon over 800 s) and `int/b2.c` in c++20 (300 functions of the
+  kinds that take 58 s in c23): which function, and why. Keep C++20 files of the differential small (`mx61`, 40 functions, took 46 s).
 - `programs/lx/lx04_splice_crlf.c` was run with CRLF line ends; git stores it with LF.
