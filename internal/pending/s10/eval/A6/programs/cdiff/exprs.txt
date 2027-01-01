@@ -1,0 +1,403 @@
+sizeof(long double)
+_Alignof(long double)
+sizeof(struct SCLD)
+sizeof(struct SC128)
+_Alignof(__int128)
+sizeof(struct SFAM)
+sizeof(struct SBF)
+sizeof(struct SBF2)
+sizeof(struct SBF3)
+_Alignof(struct SBF3)
+sizeof(struct SE)
+sizeof(struct SAL)
+sizeof(struct SPTR)
+sizeof(struct SBOOL)
+sizeof(struct SDBL)
+sizeof(struct SLL)
+sizeof(union U1)
+sizeof(enum E0)
+sizeof(enum ENEG)
+sizeof(enum EBIG)
+sizeof(enum EHUGE)
+sizeof(EH_A)
+sizeof(EB_A)
+sizeof(E0_A)
+(enum E0)0 - 1 < 0
+(enum ENEG)0 - 1 < 0
+(enum EBIG)0 - 1 < 0
+_Generic((enum E0)0, unsigned: 1, int: 2, default: 3)
+_Generic((enum ENEG)0, unsigned: 1, int: 2, default: 3)
+_Generic((enum EBIG)0, unsigned: 1, int: 2, default: 3)
+_Generic((enum EHUGE)0, unsigned long: 1, long: 2, unsigned long long: 4, long long: 5, default: 3)
+_Generic(EB_A, unsigned: 1, int: 2, long: 4, default: 3)
+_Generic(EH_A, unsigned long: 1, long: 2, int: 4, unsigned long long: 5, long long: 6, default: 3)
+_Generic(E0_A, unsigned: 1, int: 2, default: 3)
+_Generic((enum E0)0 + 0, unsigned: 1, int: 2, default: 3)
+sizeof(wchar_t)
+(wchar_t)-1 < 0
+sizeof(wint_t)
+(wint_t)-1 < 0
+(char)-1 < 0
+sizeof(bool)
+sizeof(true)
+sizeof('a')
+sizeof(u8'a')
+sizeof(L'a')
+sizeof(u'a')
+sizeof(U'a')
+_Generic('a', int: 1, char: 2, default: 3)
+_Generic(u8'a', unsigned char: 1, char: 2, int: 4, default: 3)
+_Generic(true, bool: 1, int: 2, default: 3)
+_Generic(0x80000000, unsigned: 1, long: 2, int: 4, default: 3)
+_Generic(2147483648, unsigned: 1, long: 2, int: 4, default: 3)
+_Generic(0xffffffffffffffff, unsigned long: 1, unsigned long long: 2, default: 3)
+_Generic(9223372036854775807, long: 1, long long: 2, default: 3)
+_Generic(4294967295u, unsigned: 1, unsigned long: 2, default: 3)
+_Generic(4294967296u, unsigned: 1, unsigned long: 2, default: 3)
+_Generic(0b101, int: 1, default: 3)
+_Generic(1'000, int: 1, default: 3)
+_Generic(1LL, long long: 1, long: 2, default: 3)
+_Generic(sizeof 0, unsigned long: 1, unsigned long long: 2, default: 3)
+_Generic((char*)0 - (char*)0, long: 1, long long: 2, int: 4, default: 3)
+_Generic((char)1 + (char)1, int: 1, char: 2, default: 3)
+_Generic((short)1 << 1, int: 1, short: 2, default: 3)
+_Generic(1 ? 0 : 0L, long: 1, int: 2, default: 3)
+_Generic(1 ? 0u : -1, unsigned: 1, int: 2, default: 3)
+_Generic(1 ? 0u : 0L, long: 1, unsigned long: 2, default: 3)
+_Generic(1u + 1LL, long long: 1, unsigned long long: 2, default: 3)
+_Generic(1ul + 1LL, long long: 1, unsigned long long: 2, unsigned long: 4, default: 3)
+_Generic(1L + 1LL, long long: 1, long: 2, default: 3)
+_Generic(1UL + (__int128)1, __int128: 1, unsigned __int128: 2, default: 3)
+_Generic(+(unsigned char)1, int: 1, unsigned: 2, default: 3)
+_Generic(~(unsigned short)1, int: 1, unsigned: 2, default: 3)
+_Generic(-(bool)1, int: 1, bool: 2, default: 3)
+_Generic(!1, int: 1, bool: 2, default: 3)
+_Generic(1 < 2, int: 1, bool: 2, default: 3)
+_Generic(1 && 2, int: 1, bool: 2, default: 3)
+_Generic(nullptr, nullptr_t: 1, void*: 2, default: 3)
+_Generic("a", char*: 1, const char*: 2, default: 3)
+_Generic(L'a', int: 1, unsigned: 2, default: 3)
+_Generic(u'a', unsigned short: 1, int: 2, default: 3)
+_Generic(U'a', unsigned: 1, int: 2, default: 3)
+_Generic((const int)1, int: 1, const int: 2, default: 3)
+_Generic(((struct SBF){0}).a, unsigned: 1, int: 2, default: 3)
+_Generic(((struct SBF){0}).a + 0, unsigned: 1, int: 2, default: 3)
+_Generic(((struct SBF){0}).c + 0, unsigned long long: 1, int: 2, long: 4, long long: 5, unsigned long: 6, default: 3)
+_Generic(((struct SBF){0}).c, unsigned long long: 1, int: 2, long: 4, default: 3)
+_Generic(+((struct SBF){0}).b, unsigned: 1, int: 2, default: 3)
+((struct SBF){.b = 7}).b
+((struct SBF){.b = 4}).b
+((struct SBF2){.b = 1}).b
+((struct SBF){.a = 9}).a
+((struct SBF){.c = 0xffffffffffULL}).c + 1 == 0
+((struct SBF){.c = 0xffffffffffULL}).c << 24 >> 24
+-1 >> 1
+-8 >> 1
+-7 / 2
+-7 % 2
+7 % -2
+1 << 31 < 0
+'\xff'
+'\377'
+'\x80' < 0
+'ab'
+'abcd'
+'\0'
+'\e'
+'\''
+'\?'
+L'\xffffffff' < 0
+u8'\xff'
+u'\xffff'
+U'\xffffffff' > 0
+sizeof("abc")
+sizeof("a" "b")
+sizeof("\x4" "1")
+sizeof("\0" "1")
+sizeof("\1234")
+sizeof("??!")
+sizeof("??/")
+sizeof(L"ab")
+sizeof(u"ab")
+sizeof(U"ab")
+sizeof(u8"ab")
+sizeof("\u00e9")
+sizeof("\U0001F600")
+sizeof(u"\U0001F600")
+sizeof(L"\U0001F600")
+sizeof("é")
+sizeof("€")
+"\u00e9"[0]
+"é"[0]
+"\xff"[0]
+"\377"[0] < 0
+u8"\xff"[0]
+L"\xff"[0]
+"ab"[1]
+"a\
+b"[1]
+sizeof(int[3][4])
+sizeof(void*)
+sizeof(fn_t*)
+sizeof(size_t)
+sizeof(ptrdiff_t)
+sizeof(intmax_t)
+sizeof(max_align_t)
+_Alignof(max_align_t)
+_Alignof(double)
+_Alignof(long long)
+_Alignof(char)
+_Alignof(struct SCI)
+offsetof(struct SCI, i)
+offsetof(struct SCL, l)
+offsetof(struct SCLD, d)
+offsetof(struct SC128, x)
+offsetof(struct SAL, b)
+offsetof(struct SE, x)
+offsetof(struct SFAM, a)
+CHAR_BIT
+CHAR_MIN
+CHAR_MAX
+SCHAR_MIN
+SHRT_MAX
+INT_MIN
+LONG_MAX == 0x7fffffffffffffffL
+LLONG_MIN < 0
+ULONG_MAX == ~0UL
+SIZE_MAX == ULONG_MAX
+PTRDIFF_MAX == LONG_MAX
+INTPTR_MAX == LONG_MAX
+WCHAR_MAX
+WCHAR_MIN
+WINT_MAX
+INT_FAST16_MAX
+INT_LEAST8_MAX
+UINT_FAST8_MAX
+INTMAX_MAX == LLONG_MAX
+SIG_ATOMIC_MAX
+MB_LEN_MAX
+BOOL_WIDTH
+__STDC_VERSION__
+__STDC_HOSTED__
+__CHAR_BIT__
+__SIZEOF_INT128__
+__SIZEOF_WCHAR_T__
+__SIZEOF_LONG_DOUBLE__
+__BIGGEST_ALIGNMENT__
+__ORDER_LITTLE_ENDIAN__ == __BYTE_ORDER__
+__INT_MAX__
+__LONG_MAX__ == LONG_MAX
+__WCHAR_MAX__
+__SCHAR_MAX__
+__LINE__
+__INCLUDE_LEVEL__
+__COUNTER__
+sizeof(__FILE__) > 0
+sizeof(__func__)
+sizeof(__DATE__)
+sizeof(__TIME__)
+__GNUC__ > 0
+__GNUC__
+__GNUC_MINOR__
+__clang__ + 0
+__VERSION__[0]
+sizeof(__VERSION__)
+__STDC_UTF_16__
+__STDC_IEC_559__ + 0
+__STDC_NO_VLA__ + 0
+__STDC_NO_ATOMICS__ + 0
+__STDC_NO_THREADS__ + 0
+__APPLE__
+__LP64__
+__aarch64__
+__arm64__
+__OPTIMIZE__ + 0
+__NO_INLINE__ + 0
+__STRICT_ANSI__ + 0
+__CHAR_UNSIGNED__ + 0
+__PIC__ + 0
+__FINITE_MATH_ONLY__
+__has_include(<threads.h>)
+__has_include(<stdbit.h>)
+__has_include(<stdckdint.h>)
+__has_c_attribute(nodiscard) > 0
+__has_c_attribute(nodiscard)
+__has_c_attribute(noreturn)
+__has_c_attribute(fallthrough)
+__has_c_attribute(unsequenced) > 0
+__has_c_attribute(gnu::const) > 0
+__has_attribute(constructor)
+__has_attribute(counted_by)
+__has_attribute(musttail)
+__has_builtin(__builtin_add_overflow)
+__has_builtin(__builtin_stdc_bit_ceil)
+__builtin_constant_p(1)
+__builtin_types_compatible_p(enum E0, unsigned)
+__builtin_types_compatible_p(enum E0, int)
+__builtin_types_compatible_p(long, long long)
+__builtin_types_compatible_p(char, signed char)
+__builtin_types_compatible_p(size_t, unsigned long)
+__builtin_types_compatible_p(int64_t, long long)
+__builtin_types_compatible_p(int64_t, long)
+__builtin_types_compatible_p(intmax_t, long)
+__builtin_types_compatible_p(uint_fast16_t, unsigned short)
+__builtin_types_compatible_p(ptrdiff_t, long)
+__builtin_types_compatible_p(wchar_t, int)
+__builtin_types_compatible_p(char16_t, unsigned short)
+__builtin_types_compatible_p(int_least8_t, signed char)
+__builtin_clz(1)
+__builtin_ctz(8)
+__builtin_popcount(255)
+__builtin_ffs(0)
+__builtin_bswap32(1) == 0x01000000
+__builtin_offsetof(struct SCI, i)
+__builtin_choose_expr(1, 2, 3)
+__builtin_expect(5, 1)
+__builtin_object_size("abc", 0)
+__alignof__(struct SCL)
+__alignof__(long double)
+(int)2.9
+(int)-2.9
+(int)1e0
+(unsigned char)257
+(signed char)200
+(short)70000
+(int)3000000000u
+(int)0x80000000
+(unsigned)-1 == 4294967295u
+(long)(unsigned)-1
+(long)(int)0xffffffff
+(unsigned long)-1 > 0
+(bool)2
+(bool)0.5
+(bool)256
+(_Bool)(char)256
+(int)(bool)-1
+(unsigned __int128)-1 > 0
+(__int128)1 << 100 > 0
+(int)(((__int128)1 << 100) >> 98)
+(long long)((unsigned __int128)-1 >> 65)
+-1 < 0u
+-1 < 0L
+-1L < 0u
+-1 < (unsigned char)0
+-1L < 0UL
+-1 < sizeof(int)
+(unsigned short)65535 * (unsigned short)1 > 0
+(unsigned char)255 + (unsigned char)1
+(unsigned char)(255 + 1)
+~0 == -1
+~0u > 0
+~(unsigned char)0 < 0
+~(unsigned char)0
+!5
+!!5
+3 > 2 > 1
+1 < 2 < 3
+5 & 3
+5 | 3
+5 ^ 3
+-5 & 0xff
+-5 | 1
+-5 ^ 5
+1 ?: 2
+0 ?: 2
+10 / 3 * 3 + 10 % 3
+2 + 3 * 4
+1 + 2 << 3
+1 << 2 + 3
+6 & 3 == 3
+1 | 2 ^ 3 & 4
+-2 * -3
+- -3
++-+3
+0x7fffffff + 0
+077
+0xFFu
+1e2 == 100
+sizeof(int) * CHAR_BIT
+sizeof(char)
+sizeof(short)
+sizeof(long)
+sizeof(long long)
+sizeof(float)
+sizeof(double)
+sizeof(unsigned _BitInt(7))
+sizeof(_BitInt(65))
+_Generic(1wb, _BitInt(2): 1, int: 2, default: 3)
+(unsigned _BitInt(3))9
+_Alignof(_BitInt(65))
+sizeof(struct { _BitInt(7) a; })
+sizeof(struct { char a; short b; char c; })
+sizeof(struct { char a; char b; short c; })
+sizeof(struct { int a : 31; int b : 2; })
+sizeof(struct { char a : 4; char b : 5; })
+sizeof(struct { short a : 9; char b; })
+sizeof(struct { int : 0; char c; })
+sizeof(struct { char c; int : 0; char d; })
+sizeof(struct { char c; long long : 1; })
+sizeof(struct { long a : 33; int b : 31; })
+sizeof(struct { bool b : 1; int i : 31; })
+_Alignof(struct { char c; long long : 1; })
+_Alignof(struct { char c; int : 0; })
+sizeof(struct { char c; } [3])
+sizeof(union { char c; long double d; })
+sizeof(union { int a : 3; char b; })
+sizeof(int[0])
+sizeof(struct { int a[0]; })
+sizeof(struct { })
+sizeof(void)
+sizeof(fn_t)
+_Alignof(fn_t)
+sizeof(enum : char { X1 })
+sizeof(enum : long { X2 })
+sizeof(enum { X3 = 1LL << 40 })
+sizeof(enum { X4 = -1, X5 = 0xffffffffu })
+_Generic(X5 , unsigned: 1, int: 2, long: 4, default: 3)
+_Generic((enum { X6 = -1, X7 = 0xffffffffu })0, unsigned: 1, int: 2, long: 4, unsigned long: 5, default: 3)
+_Generic((enum { X8 })0, unsigned: 1, int: 2, default: 3)
+_Generic((enum : short { X9 })0 + 0, short: 1, int: 2, default: 3)
+(enum : unsigned char { X10 })300
+(enum E0)5
+(enum E0)-1 < 0
+(enum E0)-1 > 0
+sizeof(typeof(1 + 1L))
+sizeof(typeof_unqual((const char)1))
+sizeof(typeof('a'))
+alignof(int)
+sizeof(char8_t)
+(char8_t)-1 > 0
+sizeof(char16_t)
+sizeof(char32_t)
+sizeof(nullptr)
+sizeof(nullptr_t)
+(nullptr == 0)
+(constexpr int){5}
+((int[]){1, 2, 3})[1]
+sizeof((int[]){1, 2, 3})
+sizeof((char[]){"ab"})
+((struct SCI){1, 2}).i
+INT_MAX + 1u > 0
+INT_MIN == -2147483647 - 1
+-2147483648 < 0
+-9223372036854775807 - 1 < 0
+0x7fffffffffffffff + 0u > 0
+18446744073709551615u == ~0ull
+-1 == 0xffffffff
+-1 == 0xffffffffffffffff
+-1 == (unsigned char)255
+(char)0xff == 0xff
+(signed char)0x80 == -128
+(unsigned char)-1 == 255
+INT_MAX / -1
+INT_MIN % 2
+-INT_MAX - 1 == INT_MIN
+5 / 2 == 2 && -5 / 2 == -2 && 5 % -2 == 1 && -5 % 2 == -1
+1 ? 2 : 3 ? 4 : 5
+0 ? 2 : 0 ? 4 : 5
+(1, 2)
+sizeof(1, 2L)
+sizeof 1 + 1
+sizeof(int) - 5 > 0
+sizeof(int) - 5 < 0
+(int)sizeof(int) - 5 < 0

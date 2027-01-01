@@ -1,0 +1,29 @@
+sweep: 22 variants of cfreeze.c.in, 2 at once; files under /Users/mattborland/Documents/cerastes.git/.claude/worktrees/s10/build/s10/eval/A5/sw2/out
+v001 full3_write | c23 c++20: error permission @ L12 | error, runs clean [c23 c++20]||
+v002 full3_read | c23 c++20: verified | verified, runs clean [c23 c++20]||
+v003 unsized_write | c23 c++20: error permission @ L12 | error, runs clean [c23 c++20]||
+v004 unsized_read | c23 c++20: verified | verified, runs clean [c23 c++20]||
+v005 str_term_write | c23 c++20: error permission @ L12 | error, runs clean [c23 c++20]||
+v006 str_term_read | c23 c++20: verified | verified, runs clean [c23 c++20]||
+v007 str_pad_write | c23 c++20: error permission @ L12 | error, runs clean [c23 c++20]||
+v008 str_pad_read | c23 c++20: verified | verified, runs clean [c23 c++20]||
+v009 desig_write | c23: refused cerastes-unsupported_declaration @ L10 | c++20: refused cerastes-c99_designator @ L10 | refused [c23 c++20]|
+v010 desig_read | c23: refused cerastes-unsupported_declaration @ L10 | c++20: refused cerastes-c99_designator @ L10 | refused [c23 c++20]|
+v011 one_write | c23 c++20: error permission @ L12 | error, runs clean [c23 c++20]||
+v012 one_read | c23 c++20: verified | verified, runs clean [c23 c++20]||
+v013 rows_write | c23 c++20: error permission @ L12 | error, runs clean [c23 c++20]||
+v014 rows_read | c23 c++20: verified | verified, runs clean [c23 c++20]||
+v015 member_write | c23 c++20: error permission @ L12 | error, runs clean [c23 c++20]||
+v016 member_read | c23 c++20: verified | verified, runs clean [c23 c++20]||
+v017 structs_write | c23 c++20: error permission @ L12 | error, runs clean [c23 c++20]||
+v018 structs_read | c23 c++20: verified | verified, runs clean [c23 c++20]||
+v019 static_write | c23 c++20: error permission @ L12 | error, witness [c23 c++20]||
+v020 static_read | c23 c++20: verified | verified, runs clean [c23 c++20]||
+v021 partial_write | c23 c++20: error permission @ L12 | error, runs clean [c23 c++20]||
+v022 partial_read | c23 c++20: verified | verified, runs clean [c23 c++20]||
+  10  verified, runs clean [c23 c++20]
+   9  error, runs clean [c23 c++20]
+   2  refused [c23 c++20]
+   1  error, witness [c23 c++20]
+loud (VERIFIED + ..., lint refused, internal note): none
+mismatch or tool failure: none

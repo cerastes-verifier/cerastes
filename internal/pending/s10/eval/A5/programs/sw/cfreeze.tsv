@@ -1,0 +1,23 @@
+name	DECL	T	ADDR	OP
+full3_write	const int a[3] = {1, 2, 3};	int	&a[2]	*w = 9;
+full3_read	const int a[3] = {1, 2, 3};	int	&a[2]	int r = *w; (void)r;
+unsized_write	const int a[] = {1, 2, 3};	int	&a[2]	*w = 9;
+unsized_read	const int a[] = {1, 2, 3};	int	&a[2]	int r = *w; (void)r;
+str_term_write	const char a[] = "abc";	char	&a[3]	*w = 9;
+str_term_read	const char a[] = "abc";	char	&a[3]	char r = *w; (void)r;
+str_pad_write	const char a[8] = "abc";	char	&a[7]	*w = 9;
+str_pad_read	const char a[8] = "abc";	char	&a[7]	char r = *w; (void)r;
+desig_write	const int a[4] = {[1] = 5};	int	&a[3]	*w = 9;
+desig_read	const int a[4] = {[1] = 5};	int	&a[3]	int r = *w; (void)r;
+one_write	const int a[1] = {7};	int	&a[0]	*w = 9;
+one_read	const int a[1] = {7};	int	&a[0]	int r = *w; (void)r;
+rows_write	const int a[2][2] = {{1, 2}, {3, 4}};	int	&a[1][1]	*w = 9;
+rows_read	const int a[2][2] = {{1, 2}, {3, 4}};	int	&a[1][1]	int r = *w; (void)r;
+member_write	struct S a = {1, {1, 2, 3}};	int	&a.c[2]	*w = 9;
+member_read	struct S a = {1, {1, 2, 3}};	int	&a.c[2]	int r = *w; (void)r;
+structs_write	const struct P a[2] = {{1, 2}, {3, 4}};	int	&a[1].y	*w = 9;
+structs_read	const struct P a[2] = {{1, 2}, {3, 4}};	int	&a[1].y	int r = *w; (void)r;
+static_write	static const int a[3] = {1, 2, 3};	int	&a[2]	*w = 9;
+static_read	static const int a[3] = {1, 2, 3};	int	&a[2]	int r = *w; (void)r;
+partial_write	const int a[5] = {1, 2};	int	&a[4]	*w = 9;
+partial_read	const int a[5] = {1, 2};	int	&a[4]	int r = *w; (void)r;

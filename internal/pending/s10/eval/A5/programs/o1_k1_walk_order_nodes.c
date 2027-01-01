@@ -1,0 +1,59 @@
+// A5 H21: an ordering of two nodes (two blocks) in a kept walk
+#include <cerastes.h>
+#include <stddef.h>
+#include <stdlib.h>
+
+struct node {
+  CERASTES_OWNING struct node *next;
+  int value;
+};
+
+struct node *node_new(struct node *rest, int v)
+    CERASTES_REQUIRES(rest == NULL || cerastes_owns_block(rest))
+    CERASTES_ENSURES(r, (r == NULL || cerastes_owns_block(r)) && r != NULL)
+{
+  struct node *n = (struct node *)malloc(sizeof(struct node));
+  if (n == NULL) {
+    abort();
+  }
+  n->next = rest;
+  n->value = v;
+  return n;
+}
+
+void nodes_dispose(struct node *n)
+    CERASTES_REQUIRES(n == NULL || cerastes_owns_block(n))
+{
+  CERASTES_INVARIANT(n == NULL || cerastes_owns_block(n))
+  while (n != NULL) {
+    struct node *next = n->next;
+    free(n);
+    n = next;
+  }
+}
+
+int ascending(struct node *n)
+    CERASTES_REQUIRES(n == NULL || cerastes_owns_block(n))
+    CERASTES_ENSURES(r, n == NULL || cerastes_owns_block(n))
+{
+  int s = 0;
+  CERASTES_INVARIANT((n == NULL || cerastes_owns_block(n)) && 0 <= s && s <= 1000)
+  while (n != NULL) {
+    struct node *x = n->next;
+    if (x != NULL && n < x && s < 1000) {
+      s++;
+    }
+    n = x;
+  }
+  return s;
+}
+
+int main(void)
+{
+  struct node *h = node_new(NULL, 1);
+  h = node_new(h, 2);
+  int r = ascending(h);
+  (void)r;
+  nodes_dispose(h);
+  return 0;
+}

@@ -1,0 +1,37 @@
+sizeof(FILE)
+sizeof(fpos_t)
+sizeof(div_t)
+sizeof(ldiv_t)
+sizeof(lldiv_t)
+sizeof(va_list)
+sizeof(mbstate_t)
+sizeof(time_t)
+sizeof(clock_t)
+sizeof(struct tm)
+sizeof(struct lconv)
+sizeof(jmp_buf)
+sizeof(sigjmp_buf)
+sizeof(sig_atomic_t)
+sizeof(wctype_t)
+sizeof(wctrans_t)
+sizeof(struct timespec)
+sizeof(imaxdiv_t)
+sizeof(int_fast8_t)
+sizeof(int_fast16_t)
+sizeof(int_fast32_t)
+sizeof(uint_least16_t)
+sizeof(intptr_t)
+(int_fast16_t)-1 < 0
+(uint_fast16_t)-1 > 65535
+(clock_t)-1 < 0
+(time_t)-1 < 0
+(sig_atomic_t)-1 < 0
+(wctype_t)-1 < 0
+(fpos_t)-1 < 0
+offsetof(struct tm, tm_year)
+offsetof(struct tm, tm_zone)
+offsetof(div_t, rem)
+offsetof(struct lconv, int_frac_digits)
+_Alignof(FILE)
+_Alignof(jmp_buf)
+_Alignof(mbstate_t)

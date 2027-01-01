@@ -1,0 +1,19 @@
+}
+
+struct s10cell {
+  int x;
+};
+
+CERASTES_PREDICATE bool s10cell(struct s10cell *c)
+{
+  return cerastes_owns_block(c);
+}
+
+void s10cell_touch(struct s10cell *c)
+    CERASTES_REQUIRES(s10cell(c))
+    CERASTES_ENSURES(s10cell(c))
+{
+  CERASTES_UNFOLD(s10cell(c));
+  c->x = 1;
+  CERASTES_FOLD(s10cell(c));
+}

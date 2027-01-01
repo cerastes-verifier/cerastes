@@ -25,6 +25,10 @@ owner question), F-known (a new form of a class on record: a line, no code), F-t
   `A3/programs/fc_*_atom_off.c`; smallest `A3/confirm-programs/r_m_only.c`). The class is `s9.md` 786 to 790; its sentence that the rule does not look at such a
   row when it stands alone is wrong for a matrix local: correct it.
 - **F-known (A3, fail closed, on the page):** a block moved from an `owning` local into a plain one is `leak` (`A3/programs/m1b_move_to_plain_freed.c`; `memory.adoc` 3282).
+- **F-known or new, not classified yet (A5, fail closed):** a walk whose first use of the cursor is `&n->value` as an argument is `null-dereference` and `permission`
+  (`A5/programs/a1_k1_back_value.c`, `a2_k1_back_fnptr.c`); after a read of `n->value` the same call verifies.
+- **Page (A5):** `verifying.adoc` 2183 to 2188 says that a `.c` file "verifies, or fails, identically in either mode"; `sizeof('a') == 4` verifies as C23 and is an error
+  as C++20, both rightly. Narrow the sentence (0003's `int a[] = 1;` breaks it too).
 - **F-tool (build, fail closed):** `scripts/bootstrap.sh` section 6a stops on a Mac that has `/usr/local/include` ("the search list of libc++ does not end
   in the C list"; the check came with `076022acd`); record 0011 item 4 means such a host to work. Workaround of this session:
   `internal/pending/s10/s1/tools/scrape-shim` on PATH. `internal/pending/s10/s1/edg-backend-report-1.md`.

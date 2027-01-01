@@ -1,0 +1,26 @@
+sweep: 19 variants of cdiv2.c.in, 2 at once; files under /Users/mattborland/Documents/cerastes.git/.claude/worktrees/s10/build/s10/eval/A5/sw1/out2
+v001 charlit_c | c++20: error division-by-zero @ L19 | error, witness [c++20]|
+v002 charlit_cpp | c++20: verified | verified, runs clean [c++20]|
+v003 cmp_c | c++20: error division-by-zero @ L19 | error, witness [c++20]|
+v004 cmp_cpp | c++20: verified | verified, runs clean [c++20]|
+v005 not_c | c++20: error division-by-zero @ L19 | error, witness [c++20]|
+v006 not_cpp | c++20: verified | verified, runs clean [c++20]|
+v007 land_c | c++20: error division-by-zero @ L19 | error, witness [c++20]|
+v008 land_cpp | c++20: verified | verified, runs clean [c++20]|
+v009 cond_char_c | c++20: error division-by-zero @ L19 | error, witness [c++20]|
+v010 cond_char_cpp | c++20: verified | verified, runs clean [c++20]|
+v011 cond_arr_c | c++20: refused cerastes-unsupported_type @ L18 | refused, witness [c++20]|
+v012 cond_arr_cpp | c++20: refused cerastes-unsupported_type @ L18 | refused [c++20]|
+v013 auto_char_c | c++20: error division-by-zero @ L19 | error, witness [c++20]|
+v014 auto_char_cpp | c++20: verified | verified, runs clean [c++20]|
+v015 typeof_char_c | c++20: error division-by-zero @ L19 | error, witness [c++20]|
+v016 typeof_char_cpp | c++20: verified | verified, runs clean [c++20]|
+v017 bool_size_c | c++20: verified | verified, runs clean [c++20]|
+v018 u8_char_c | c++20: verified | verified, runs clean [c++20]|
+v019 strlit_elem_c | c++20: verified | verified, runs clean [c++20]|
+  10  verified, runs clean [c++20]
+   7  error, witness [c++20]
+   1  refused, witness [c++20]
+   1  refused [c++20]
+loud (VERIFIED + ..., lint refused, internal note): none
+mismatch or tool failure: none

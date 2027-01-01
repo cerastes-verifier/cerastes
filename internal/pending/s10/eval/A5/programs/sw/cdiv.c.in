@@ -1,0 +1,22 @@
+// A5 H16: a value that C23 and C++20 give differently; the claim K == V decides a division
+#include <cerastes.h>
+#include <stddef.h>
+
+char T[5];
+enum E { EA, EB };
+enum N { NA = -1, NB };
+struct Emp { @EMP@ };
+
+int main(void)
+{
+  char arr[10] = {0};
+  char brr[10] = {0};
+  int x = 1;
+  int y = 2;
+  enum E e = EA;
+  (void)arr; (void)brr; (void)x; (void)y; (void)e;
+  @PRE@
+  int k = (int)(@E@);
+  int d = 1 / (k == @V@);
+  return d - 1;
+}

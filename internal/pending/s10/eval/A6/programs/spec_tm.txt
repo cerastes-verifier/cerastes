@@ -1,0 +1,73 @@
+=== tm01
+const char *const s1 = "a";
+const char *const s2 = "a";
+int main(void) { CERASTES_CHECK(s1 != s2); return 0; }
+=== tm01b
+int main(void) { const char *p = "a"; const char *q = "a"; CERASTES_CHECK(p != q); return 0; }
+=== tm01c
+int main(void) { const char *p = "ab"; const char *q = "b"; CERASTES_CHECK(p + 1 != q); return 0; }
+=== tm01d
+int main(void) { const char *p = "a"; const char *q = "a"; CERASTES_CHECK(p == q); return 0; }
+=== tm01e
+int main(void) { const char *p = "a"; const char *q = "a"; if (p == q) { int a[1] = {0}; int i = 5; return a[i]; } return 0; }
+=== tm01f
+int main(void) { const char *p = "a"; const char *q = "a"; if (p != q) { return 0; } int a[1] = {0}; int i = 5; return a[i]; }
+=== tm02
+int g[3] = {1, 2, 3};
+int h[3] = {1, 2, 3};
+static const int k[3] = {1, 2, 3};
+int main(void) { int a[3] = {1, 2, 3}; int b[3] = {1, 2, 3}; const char *s = "abc"; const char *t = "abc"; CERASTES_CHECK(0 == 1); return s[0] + t[0] + a[0] + b[0] + g[0] + h[0] + k[0]; }
+=== tm03
+#include <stdlib.h>
+#include <string.h>
+int g[2] = {0, 0};
+int main(void) { int *p = (int *)calloc(2, sizeof(int)); int *q = (int *)malloc(2 * sizeof(int)); if (p == NULL || q == NULL) { free(p); free(q); return 0; } q[0] = 0; q[1] = 0; memcpy(q, p, 2 * sizeof(int)); memcpy(g, q, 2 * sizeof(int)); int a[2] = {0, 0}; memcpy(a, g, sizeof a); CERASTES_CHECK(0 == 1); free(p); free(q); return 0; }
+=== tm04
+int main(void) { int a[2] = {0}; int b[2] = {}; int c[2][2] = {{1}, {2}}; char s[4] = "abc"; char t[] = "abc"; char u[8] = "ab"; CERASTES_CHECK(0 == 1); return a[0] + b[0] + c[0][0] + s[0] + t[0] + u[7]; }
+=== tm04b
+int main(void) { int a[2] = {0}; int b[2] = {}; int c[2][2] = {{1}, {2}}; char s[4] = "abc"; char t[] = "abc"; char u[8] = "ab"; CERASTES_CHECK(a[1] == 0 && b[1] == 0 && c[0][1] == 0 && c[1][0] == 2 && s[3] == 0 && t[3] == 0 && u[7] == 0 && sizeof t == 4); return 0; }
+=== tm05
+struct S { int a; int b[2]; };
+struct S gs = {1, {2, 3}};
+static struct S ss;
+int gz[4];
+int main(void) { struct S l = {4, {5, 6}}; struct S m = l; static int st[2]; static int su = 3; CERASTES_CHECK(0 == 1); return gs.a + ss.a + gz[0] + l.a + m.b[1] + st[0] + su; }
+=== tm05b
+struct S { int a; int b[2]; };
+struct S gs = {1, {2, 3}};
+static struct S ss;
+int gz[4];
+int main(void) { struct S l = {4, {5, 6}}; struct S m = l; static int st[2]; static int su = 3; CERASTES_CHECK(gs.a == 1 && gs.b[1] == 3 && ss.a == 0 && ss.b[1] == 0 && gz[3] == 0 && m.b[1] == 6 && st[1] == 0 && su == 3); return 0; }
+=== tm06
+static int counter(void) { static int n = 0; n = n + 1; return n; }
+int main(void) { int x = counter(); int y = counter(); CERASTES_CHECK(x == 1); return y; }
+=== tm06b
+static int n0(void) { static int n = 0; CERASTES_CHECK(n == 0); if (n < 10) { n = n + 1; } return n; }
+int main(void) { int x = n0(); int y = n0(); return x + y; }
+=== tm07
+char g[1] = "";
+int main(void) { char a[1] = ""; const char *e = ""; const char *f = ""; CERASTES_CHECK(0 == 1); return a[0] + g[0] + e[0] + f[0]; }
+=== tm08
+int g = 1;
+int *const gp = &g;
+int *const gq = &g;
+int main(void) { *gp = 2; CERASTES_CHECK(*gq == 1); return 0; }
+=== tm08b
+int g = 1;
+int *const gp = &g;
+int *const gq = &g;
+int main(void) { *gp = 2; CERASTES_CHECK(*gq == 2 && g == 2); return 0; }
+=== tm09
+const int c = 5;
+int main(void) { int *p = (int *)&c; *p = 6; CERASTES_CHECK(c == 5); return 0; }
+=== tm10
+int main(int argc, char **argv) { CERASTES_CHECK(argc >= 1); return argv[0][0]; }
+=== tm10b
+int main(int argc, char **argv) { if (argc > 1) { argv[1][0] = 'x'; return argv[argc] == 0; } return 0; }
+=== tm10c
+int main(int argc, char **argv) { return argv[argc + 1] == 0; }
+=== tm10d
+int main(int argc, char **argv) { if (argc == 0) { return 1; } return argv[argc - 1][0]; }
+=== tm11
+unsigned char big[4294967296UL];
+int main(void) { unsigned long i = 4294967295UL; big[i] = 1; CERASTES_CHECK(0 == 1); return 0; }

@@ -1,0 +1,20 @@
+name	EMP	PRE	E	V
+charlit_c	char pad;		sizeof('a')	4
+charlit_cpp	char pad;		sizeof('a')	1
+cmp_c	char pad;		sizeof(x == y)	4
+cmp_cpp	char pad;		sizeof(x == y)	1
+not_c	char pad;		sizeof(!x)	4
+not_cpp	char pad;		sizeof(!x)	1
+land_c	char pad;		sizeof(x && y)	4
+land_cpp	char pad;		sizeof(x && y)	1
+cond_char_c	char pad;		sizeof(x ? 'a' : 'b')	4
+cond_char_cpp	char pad;		sizeof(x ? 'a' : 'b')	1
+cond_arr_c	char pad;		sizeof(x ? arr : brr)	8
+cond_arr_cpp	char pad;		sizeof(x ? arr : brr)	10
+auto_char_c	char pad;	auto c = 'a';	sizeof(c)	4
+auto_char_cpp	char pad;	auto c = 'a';	sizeof(c)	1
+typeof_char_c	char pad;	__typeof__('a') c = 0;	sizeof(c)	4
+typeof_char_cpp	char pad;	__typeof__('a') c = 0;	sizeof(c)	1
+bool_size_c	char pad;		sizeof(true)	1
+u8_char_c	char pad;		sizeof(u8'a') + (u8'\xff' > 0)	2
+strlit_elem_c	char pad;		sizeof(*"a") + sizeof("ab")	4

@@ -1,0 +1,36 @@
+name	EMP	PRE	E	V
+charlit_c	char pad;		sizeof('a')	4
+charlit_cpp	char pad;		sizeof('a')	1
+cmp_c	char pad;		sizeof(x == y)	4
+cmp_cpp	char pad;		sizeof(x == y)	1
+not_c	char pad;		sizeof(!x)	4
+not_cpp	char pad;		sizeof(!x)	1
+land_c	char pad;		sizeof(x && y)	4
+land_cpp	char pad;		sizeof(x && y)	1
+cond_char_c	char pad;		sizeof(x ? 'a' : 'b')	4
+cond_char_cpp	char pad;		sizeof(x ? 'a' : 'b')	1
+comma_char_c	char pad;		sizeof((x, 'a'))	4
+comma_char_cpp	char pad;		sizeof((x, 'a'))	1
+comma_arr_c	char pad;		sizeof((x, arr))	8
+comma_arr_cpp	char pad;		sizeof((x, arr))	10
+cond_arr_c	char pad;		sizeof(x ? arr : brr)	8
+cond_arr_cpp	char pad;		sizeof(x ? arr : brr)	10
+tag_hide_c	char pad;	struct T { char c[9]; };	sizeof(T)	5
+tag_hide_cpp	char pad;	struct T { char c[9]; };	sizeof(T)	9
+enum_minus_c	char pad;		e - 1 < 0	0
+enum_minus_cpp	char pad;		e - 1 < 0	1
+enum_lt_neg_c	char pad;		e < -1	1
+enum_lt_neg_cpp	char pad;		e < -1	0
+enum_var_size_arith_c	char pad;		sizeof(e + 0u) + (e - 1 > 0)	5
+enum_var_size_arith_cpp	char pad;		sizeof(e + 0u) + (e - 1 > 0)	4
+auto_char_c	char pad;	auto c = 'a';	sizeof(c)	4
+auto_char_cpp	char pad;	auto c = 'a';	sizeof(c)	1
+typeof_char_c	char pad;	__typeof__('a') c = 0;	sizeof(c)	4
+typeof_char_cpp	char pad;	__typeof__('a') c = 0;	sizeof(c)	1
+empty_struct_c			sizeof(struct Emp)	0
+empty_struct_cpp			sizeof(struct Emp)	1
+enum_neg_cmp_c	char pad;	enum N n = NA;	n < 0u	0
+bool_size_c	char pad;		sizeof(true)	1
+u8_char_c	char pad;		sizeof(u8'a') + (u8'\xff' > 0)	2
+assign_size_c	char pad;	char ch = 0;	sizeof(ch = 'a')	1
+strlit_elem_c	char pad;		sizeof(*"a") + sizeof("ab")	4

@@ -1,0 +1,33 @@
+=== pp01
+int main(void)
+{
+    int a[1] = {0};
+#if 18446744073709551615 == -1
+    int i = 5;
+#else
+    int i = 0;
+#endif
+    return a[i];
+}
+=== pp02
+int main(void)
+{
+    int a[1] = {0};
+#if (9223372036854775807 + 1) < 0
+    int i = 5;
+#else
+    int i = 0;
+#endif
+    return a[i];
+}
+=== pp03
+int main(void)
+{
+    int a[1] = {0};
+#ifdef __STDC_UTF_16__
+    int i = 5;
+#else
+    int i = 0;
+#endif
+    return a[i];
+}

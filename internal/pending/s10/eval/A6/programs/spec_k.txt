@@ -1,0 +1,103 @@
+=== k01
+int x = 2147483647 + 1;
+int main(void) { return x < 0; }
+=== k02
+int main(void) { int x = 2147483647 + 1; return x < 0; }
+=== k03
+int main(void) { int x = 1 / 0; return x; }
+=== k04
+int main(void) { int x = 1 << 32; int y = 1 << 31; return x + y; }
+=== k05
+int main(void) { char c = 300; short s = 70000; unsigned u = -1; CERASTES_CHECK(c == 44 && s == 4464 && u == 4294967295U); return 0; }
+=== k05b
+int main(void) { char c = 300; CERASTES_CHECK(c == 300); return 0; }
+=== k06
+enum E { A = 2147483647, B };
+int main(void) { return B < 0; }
+=== k07
+int main(void) { int a[2] = {0, 0}; switch (a[0]) { case 2147483647 + 1: return 1; default: return 0; } }
+=== k08
+static int a[(2147483647 + 2) - 2147483647];
+int main(void) { return a[0]; }
+=== k09
+int main(void) { long x = 2147483647 * 2; CERASTES_CHECK(x == 4294967294L); return 0; }
+=== k10
+int main(void) { unsigned x = 4294967295U + 1U; CERASTES_CHECK(x == 0U); return 0; }
+=== k11
+int main(void) { int x = (int)4294967295U; int y = (int)2147483648U; CERASTES_CHECK(x == -1 && y < 0); return 0; }
+=== k12
+int main(void) { long long x = 9223372036854775807LL + 1; return x < 0; }
+=== k13
+int main(void) { int x = 0 ? 2147483647 + 1 : 0; int y = 1 || (1 / 0); CERASTES_CHECK(x == 0 && y == 1); return 0; }
+=== k14
+int main(void) { int x = sizeof(int[2147483647 + 1 < 0 ? 1 : 2]) == 4; return x; }
+=== k15
+_Static_assert(2147483647 + 1 < 0, "wraps");
+int main(void) { return 0; }
+=== k16
+int main(void) { int x = -2147483648; long y = -2147483648; CERASTES_CHECK(sizeof(-2147483648) == 8 && y < 0); return x < 0; }
+=== k17
+int main(void) { int x = 0x7fffffff; int y = x + 1 - 1; return y; }
+=== k18
+int main(void) { unsigned char c = 255; c = c + 1; CERASTES_CHECK(c == 0); return 0; }
+=== k19
+int main(void) { int x = 5 / 2 * 2 + 5 % 2 - 5; int y = -5 / 2; int z = -5 % 2; CERASTES_CHECK(x == 0 && y == -2 && z == -1 && 5 % -2 == 1); return 0; }
+=== k19b
+int main(void) { int y = -5 / 2; CERASTES_CHECK(y == -3); return 0; }
+=== s01
+static int unused_bug(void) { int a[1] = {0}; int i = 5; return a[i]; }
+int main(void) { return 0; }
+=== s02
+static inline int unused_inline(void) { int a[1] = {0}; int i = 5; return a[i]; }
+inline int c99_inline(void) { int a[1] = {0}; int i = 5; return a[i]; }
+int main(void) { return 0; }
+=== s03
+extern inline int ext_inline(void) { int a[1] = {0}; int i = 5; return a[i]; }
+[[maybe_unused]] static int mu(void) { int a[1] = {0}; int i = 5; return a[i]; }
+int main(void) { return 0; }
+=== s04
+#include "inc/h12.h"
+int main(void) { return 0; }
+=== s05
+static int fall(int x) { if (x) { return 1; } }
+int main(void) { int a[2] = {0, 0}; int r = fall(0); return a[r & 1]; }
+=== s06
+int f(int x) CERASTES_ENSURES(r, r == 1) { if (x) { return 1; } }
+=== s07
+static int addr_only(void) { int a[1] = {0}; int i = 5; return a[i]; }
+static int (*const keep)(void) = addr_only;
+int main(void) { return keep == 0; }
+=== s08
+int main(void) { int x = ({ int a[1] = {0}; int i = 5; a[i]; }); return x; }
+=== s09
+int main(void) { int inner(void) { int a[1] = {0}; int i = 5; return a[i]; } return inner(); }
+=== s10
+static int va(int n, ...) { return n; }
+int main(void) { return va(1, 2, 3); }
+=== s11.cpp
+namespace { int anon_bug() { int a[1] = {0}; int i = 5; return a[i]; } }
+extern "C" { static int c_bug(void) { int a[1] = {0}; int i = 5; return a[i]; } }
+constexpr int ce_bug(int i) { int a[1] = {0}; return a[i]; }
+int main() { return 0; }
+=== s12
+static int g1(void);
+int main(void) { return 0; }
+static int g1(void) { int a[1] = {0}; int i = 5; return a[i]; }
+=== s13
+#define BODY { int a[1] = {0}; int i = 5; return a[i]; }
+#define DEF(n) static int n(void) BODY
+DEF(m1)
+int main(void) { return 0; }
+=== b01
+int main(void) { bool b = 1; b = ~b; CERASTES_CHECK(b == 0); return 0; }
+=== b02
+int main(void) { bool b = 2; bool c = 256; bool d = (bool)0.5; int x = 256; bool e = x; bool f = (unsigned char)x; CERASTES_CHECK(b && c && d && e && !f); return 0; }
+=== b03
+int main(void) { int x = 256; bool e = x; CERASTES_CHECK(!e); return 0; }
+=== b04
+int main(void) { int x = 2; bool b = x; int y = b + b; bool n = !x; int z = -b; CERASTES_CHECK(y == 2 && n == 0 && z == -1 && (b << 1) == 2 && sizeof(b + b) == 4); return 0; }
+=== b05
+int main(void) { int a[2] = {0, 0}; int *p = &a[1]; bool b = p; bool c = a; CERASTES_CHECK(b && c); int x = 2; return a[(bool)x]; }
+=== b06
+struct S { bool b; unsigned char c; };
+int main(void) { struct S s = {3, 3}; s.c = s.c + s.b; CERASTES_CHECK(s.b == 1 && s.c == 4); return 0; }

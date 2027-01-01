@@ -1,0 +1,62 @@
+=== sw01
+int f(int x) CERASTES_ENSURES(r, r == 5) { switch (x) { int y = 5; case 1: return y; default: return 5; } }
+=== sw02
+int f(int x) CERASTES_REQUIRES(x == 1) CERASTES_ENSURES(r, r == 5) { switch (x) { int y; y = 5; case 1: return y; default: return 5; } }
+=== sw03
+int f(int x, int n) CERASTES_REQUIRES(n == 3 && x == 2) CERASTES_ENSURES(r, r == 0) { int c = 0; switch (x) { case 0: do { c++; case 2: c++; case 1: c++; } while (--n > 0); } return c; }
+=== sw04
+int f(int x) CERASTES_REQUIRES(x == 3) CERASTES_ENSURES(r, r == 1) { int r = 0; switch (x) { case 1: r = 1; break; default: r = 2; case 2: r = r + 10; break; } return r; }
+=== sw04b
+int f(int x) CERASTES_REQUIRES(x == 3) CERASTES_ENSURES(r, r == 12) { int r = 0; switch (x) { case 1: r = 1; break; default: r = 2; case 2: r = r + 10; break; } return r; }
+=== sw05
+int f(int x) CERASTES_REQUIRES(x == 7) CERASTES_ENSURES(r, r == 1) { int r = 0; switch (x) { case 1: r = 1; break; case 2: r = 2; } return r; }
+=== sw05b
+int f(int x) CERASTES_REQUIRES(x == 7) CERASTES_ENSURES(r, r == 0) { int r = 0; switch (x) { case 1: r = 1; break; case 2: r = 2; } return r; }
+=== sw06
+int f(unsigned char x) CERASTES_REQUIRES(x == 0) CERASTES_ENSURES(r, r == 1) { int r = 0; switch (x) { case 256: r = 1; break; default: r = 2; } return r; }
+=== sw07
+int f(long long x) CERASTES_REQUIRES(x == 4294967297LL) CERASTES_ENSURES(r, r == 1) { int r = 0; switch (x) { case 1: r = 1; break; default: r = 2; } return r; }
+=== sw07b
+int f(long long x) CERASTES_REQUIRES(x == 4294967297LL) CERASTES_ENSURES(r, r == 1) { int r = 0; switch ((int)x) { case 1: r = 1; break; default: r = 2; } return r; }
+=== sw08
+int f(int x) CERASTES_REQUIRES(x == 1) CERASTES_ENSURES(r, r == 3) { int r = 0; switch (x) { case 1: { r = 1; if (r == 1) { break; } r = 9; } case 2: r = 3; } return r; }
+=== sw08b
+int f(int x) CERASTES_REQUIRES(x == 1) CERASTES_ENSURES(r, r == 1) { int r = 0; switch (x) { case 1: { r = 1; if (r == 1) { break; } r = 9; } case 2: r = 3; } return r; }
+=== sw09
+int f(int x) CERASTES_REQUIRES(x == 2) CERASTES_ENSURES(r, r == 0) { int r = 0; switch (x) { case 1: if (x > 5) { case 2: r = 7; } break; } return r; }
+=== sw10
+int f(int x) CERASTES_REQUIRES(x == 1) CERASTES_ENSURES(r, r == 2) { int r = 0; int i = 0; while (i < 3) CERASTES_INVARIANT(i >= 0 && i <= 3) CERASTES_DECREASES(3 - i) { switch (x) { case 1: i = i + 1; continue; default: break; } r = 2; i = i + 1; } return r; }
+=== sw11
+int f(int x) CERASTES_REQUIRES(x == 1) CERASTES_ENSURES(r, r == 1) { int r = 0; switch (x) case 1: r = 1; return r; }
+=== sw12
+int f(int x) CERASTES_REQUIRES(x == -1) CERASTES_ENSURES(r, r == 1) { int r = 0; switch ((unsigned)x) { case 4294967295U: r = 1; break; default: r = 2; } return r; }
+=== sw13
+int f(signed char x) CERASTES_REQUIRES(x == -1) CERASTES_ENSURES(r, r == 2) { int r = 0; switch (x) { case 255: r = 1; break; case -1: r = 2; break; default: r = 3; } return r; }
+=== sw14
+int f(int x) CERASTES_REQUIRES(x == 5) CERASTES_ENSURES(r, r == 1) { int r = 0; switch (x) { case 1 ... 9: r = 1; break; default: r = 2; } return r; }
+=== sw15
+int f(int x) CERASTES_REQUIRES(x == 2) CERASTES_ENSURES(r, r == 0) { int r = 0; switch (x) { r = 5; case 1: r = 1; } return r; }
+=== sw16
+int f(bool x) CERASTES_REQUIRES(x) CERASTES_ENSURES(r, r == 1) { int r = 0; switch (x) { case 1: r = 1; break; case 0: r = 2; break; } return r; }
+=== sw17
+int f(int x) CERASTES_REQUIRES(x == 2) CERASTES_ENSURES(r, r == 7) { switch (x) { case 2: { int y = 7; return y; } case 3: ; } return 0; }
+=== go01
+int f(int c) CERASTES_ENSURES(r, r == 5) { if (c) { goto L; } int x = 5; L: return x; }
+=== go02
+int f(int c) CERASTES_REQUIRES(c == 0) CERASTES_ENSURES(r, r == 5) { int x; if (c) { goto L; } x = 5; L: return x; }
+=== go02b
+int f(int c) CERASTES_ENSURES(r, r == 5) { int x; if (c) { goto L; } x = 5; L: return x; }
+=== go03
+int f(int c) CERASTES_REQUIRES(c == 1) CERASTES_ENSURES(r, r == 5) { if (c) { goto L; } { int y = 5; L: return y; } }
+=== go04
+int f(int n) CERASTES_REQUIRES(n == 3) CERASTES_ENSURES(r, r == 3) { int i = 0; while (i < 10) CERASTES_INVARIANT(i >= 0 && i <= 10) CERASTES_DECREASES(10 - i) { if (i == n) { goto out; } i = i + 1; } out: return i; }
+=== go04b
+int f(int n) CERASTES_REQUIRES(n == 3) CERASTES_ENSURES(r, r == 10) { int i = 0; while (i < 10) CERASTES_INVARIANT(i >= 0 && i <= 10) CERASTES_DECREASES(10 - i) { if (i == n) { goto out; } i = i + 1; } out: return i; }
+=== go05
+int f(int n) CERASTES_REQUIRES(n == 1) CERASTES_ENSURES(r, r == 2) { int r = 0; switch (n) { case 1: r = 1; goto two; case 2: two: r = 2; break; default: r = 3; } return r; }
+=== go06
+int f(int n) CERASTES_REQUIRES(n == 1) CERASTES_ENSURES(r, r == 9) { int r = 0; goto in; while (r < 5) CERASTES_INVARIANT(r <= 9) CERASTES_DECREASES(5 - r) { in: r = 9; } return r; }
+=== go07
+int f(int n) CERASTES_REQUIRES(n == 1) CERASTES_ENSURES(r, r == 1) { int r = 0; { int a[2] = {0, 0}; int *p = &a[0]; if (n) { goto out; } *p = 1; } out: r = 1; return r; }
+=== go08
+int f(int n) CERASTES_REQUIRES(n == 1) CERASTES_ENSURES(r, r == 1) { int *p; { int y = 1; p = &y; if (n) { goto out; } } out: return *p; }

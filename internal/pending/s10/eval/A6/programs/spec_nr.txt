@@ -1,0 +1,85 @@
+=== nr01
+static void abort(void) { }
+int main(void) { int a[1] = {0}; int i = 5; abort(); return a[i]; }
+=== nr02
+void abort(void);
+int main(void) { int a[1] = {0}; int i = 5; abort(); return a[i]; }
+=== nr03
+void exit(int c) { }
+int main(void) { int a[1] = {0}; int i = 5; exit(0); return a[i]; }
+=== nr04
+#include <stdlib.h>
+static void stop(void) { exit(1); }
+int main(void) { int a[1] = {0}; int i = 5; stop(); return a[i]; }
+=== nr05
+#include <assert.h>
+int main(void) { int a[1] = {0}; int i = 5; assert(i == 0); return a[i]; }
+=== nr06
+#include <assert.h>
+#undef assert
+#define assert(e) ((void)0)
+int main(void) { int a[1] = {0}; int i = 5; assert(i == 0); return a[i]; }
+=== nr07
+#include <assert.h>
+int main(void) { int a[1] = {0}; int i = 5; (void)((i == 0) ? (void)0 : __assert_rtn(__func__, "x", 1, "i")); return a[i]; }
+=== nr08
+#define NDEBUG
+#include <assert.h>
+#undef NDEBUG
+#include <assert.h>
+int main(void) { int a[1] = {0}; int i = 5; assert(i == 0); return a[i]; }
+=== nr09
+#include <assert.h>
+#define NDEBUG
+#include <assert.h>
+int main(void) { int a[1] = {0}; int i = 0; assert(i == 5); return a[i]; }
+=== nr10
+#include <assert.h>
+int main(void) { int a[1] = {0}; int i = 0; assert(i++ == 0); return a[i - 1]; }
+=== nr11
+#include <assert.h>
+static int zero(int *p) CERASTES_REQUIRES(cerastes_owns(*p)) CERASTES_ENSURES(r, cerastes_owns(*p) && *p == 5 && r == 1) { *p = 5; return 1; }
+int main(void) { int a[1] = {0}; int i = 0; assert(zero(&i)); return a[i]; }
+=== nr12
+#include <stdlib.h>
+[[noreturn]] static void die(void) { abort(); }
+static void (*const fp)(void) = die;
+int main(void) { int a[1] = {0}; int i = 5; if (i == 5) { fp(); } return a[0]; }
+=== nr13
+#include <setjmp.h>
+static jmp_buf jb;
+int main(void) { int a[1] = {0}; int i = 0; if (setjmp(jb)) { return a[i]; } i = 5; longjmp(jb, 1); return 0; }
+=== nr14
+#include <stdlib.h>
+static void bye(void) { int a[1] = {0}; int i = 5; a[i] = 1; }
+int main(void) { atexit(bye); return 0; }
+=== nr15
+#include <signal.h>
+static void h(int s) { int a[1] = {0}; a[s] = 1; }
+int main(void) { signal(SIGINT, h); raise(SIGINT); return 0; }
+=== nr16
+#include <stdlib.h>
+_Noreturn static void die(int c) { if (c) { exit(1); } }
+int main(void) { return 0; }
+=== nr17
+#include <stdlib.h>
+static void maybe(int c) CERASTES_ENSURES(false) { if (c) { exit(1); } }
+int main(void) { int a[1] = {0}; int i = 5; maybe(0); return a[i]; }
+=== old01
+int f(int x) CERASTES_REQUIRES(x < 100 && x > 0) CERASTES_ENSURES(r, r == x) { x = x + 1; return x; }
+=== old02
+int f(int x) CERASTES_REQUIRES(x < 100 && x > 0) CERASTES_ENSURES(r, r == x + 1) { x = x + 1; return x; }
+=== old03
+void f(int *p, int *q) CERASTES_REQUIRES(cerastes_owns(*p) && cerastes_owns(*q)) CERASTES_ENSURES(cerastes_owns(*p) && cerastes_owns(*q) && *p == 5) { p = q; *p = 5; }
+=== old04
+void f(int *p) CERASTES_REQUIRES(cerastes_owns(*p) && *p < 100 && *p > 0) CERASTES_ENSURES(cerastes_owns(*p) && *p == cerastes_old(*p)) { *p = *p + 1; }
+=== old05
+void f(int *p, int *q) CERASTES_REQUIRES(cerastes_owns(*p) && cerastes_owns(*q) && *q == 1 && *p == 2) CERASTES_ENSURES(cerastes_owns(*p) && cerastes_owns(*q) && cerastes_old(*p) == 1) { p = q; *p = 7; }
+=== old06
+int g = 0;
+int f(void) CERASTES_REQUIRES(cerastes_owns(g) && g == 0) CERASTES_ENSURES(r, cerastes_owns(g) && r == cerastes_old(g) + 1 && g == cerastes_old(g)) { g = g + 1; return g; }
+=== old07
+struct S { int a; int b; };
+void f(struct S *s) CERASTES_REQUIRES(cerastes_owns(*s) && s->a == 1 && s->b == 2) CERASTES_ENSURES(cerastes_owns(*s) && s->a == cerastes_old(s->b) && s->b == cerastes_old(s->b)) { int t = s->a; s->a = s->b; s->b = t; }
+=== old08
+int f(int x) CERASTES_REQUIRES(x == 1) CERASTES_ENSURES(r, r == cerastes_old(x)) { x = 2; return 2; }

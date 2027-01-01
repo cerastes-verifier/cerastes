@@ -1,0 +1,14 @@
+// A5 H17: the last cell of a const array, reached through a cast: OP writes it or only reads it
+#include <cerastes.h>
+#include <stddef.h>
+
+struct S { int x; const int c[3]; };
+struct P { int x; int y; };
+
+int main(void)
+{
+  @DECL@
+  @T@ *w = (@T@ *)@ADDR@;
+  @OP@
+  return 0;
+}
