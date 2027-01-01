@@ -8,6 +8,7 @@ owner question), F-known (a new form of a class on record: a line, no code), F-t
 | 0001 qualified function type; 0002 late asm label; 0003 invalid text | unsound (0001, 0002), wrong message (0003) | F-tool | `src/driver/verify_main.cpp` 757, 761: the list of front-end warnings that are errors | edg-backend |
 | 0004 status 3 behind a loop over two owners | fail closed | F-row | `src/driver/report.cpp` 319 to 334 beside the emitted row in `lower.cpp` | il-analyst, il-analyst-2 |
 | 0005 `free` beside a callee that asks `cerastes_live` of a pointer that is no argument | unsound | F-row (0028 item 13 says it) | `src/vir/lower.cpp` 26733 to 26744, the gate at 26479 | il-analyst |
+| 0006 status 3 at a call through a pointer to one of two cells | fail closed | F-row (a case split is missing) | `call_atoms`, `src/vir/lower.cpp` 24683, 24718 (not traced) | il-analyst |
 
 ## Without a bug file
 - **F-rule, question 2416 (A1's auditor; `A1/confirm-programs/p2/id_requires.c`):** `p != q` in a `requires` means "not the same object and place" in the
@@ -20,6 +21,10 @@ owner question), F-known (a new form of a class on record: a line, no code), F-t
 - **F-known (A2):** the handoff's §5 entry on a contract without a body that contradicts itself can name its program: `A2/programs/k01_bodiless_contradiction.c`.
 - **Not classified yet (A2's auditor, fail closed):** `val(p) == cerastes_old(*p)` under a returned `reads(*p)` is a false `division-by-zero`
   (`A2/confirm-programs/a6d_pure.c` line 31; record 0062, l. 344).
+- **F-known (A3, lint only):** the lint refuses the back edge's leak row where its guard reads a heap cell and a matrix is among the places (six right programs,
+  `A3/programs/fc_*_atom_off.c`; smallest `A3/confirm-programs/r_m_only.c`). The class is `s9.md` 786 to 790; its sentence that the rule does not look at such a
+  row when it stands alone is wrong for a matrix local: correct it.
+- **F-known (A3, fail closed, on the page):** a block moved from an `owning` local into a plain one is `leak` (`A3/programs/m1b_move_to_plain_freed.c`; `memory.adoc` 3282).
 - **F-tool (build, fail closed):** `scripts/bootstrap.sh` section 6a stops on a Mac that has `/usr/local/include` ("the search list of libc++ does not end
   in the C list"; the check came with `076022acd`); record 0011 item 4 means such a host to work. Workaround of this session:
   `internal/pending/s10/s1/tools/scrape-shim` on PATH. `internal/pending/s10/s1/edg-backend-report-1.md`.

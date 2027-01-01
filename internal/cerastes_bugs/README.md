@@ -73,3 +73,4 @@ is named by its path and commit there and not copied in, unless its licence allo
 | [0003](0003-invalid-text-verified.md) | A text that is not a valid program is verified where the front end only warns (`int a[] = 1;`, `void main`) | wrong message | open, S10's fixes |
 | [0004](0004-status-3-after-a-loop-over-two-owners.md) | A read behind a loop over owning members ends in status 3 beside the right `lifetime` error | fail closed | open, S10's fixes |
 | [0005](0005-free-beside-a-callee-that-asks-live.md) | `a[f(&h)] = (free(p), 7)` is verified where `f` asks `cerastes_live(h->p)`: the open order of the call and the `free` is not seen | unsound | open, S10's fixes |
+| [0006](0006-status-3-call-through-a-pointer-to-one-of-two-cells.md) | A call that owns `**h` ends in status 3 where the pointer may name one of two cells (`*pp == a || *pp == b`) | fail closed | open, S10's fixes |
