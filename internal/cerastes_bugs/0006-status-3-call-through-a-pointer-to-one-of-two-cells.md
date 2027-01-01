@@ -45,6 +45,10 @@ int main(void)
 Found and reduced by an auditor (Opus), run again by the orchestrator: `internal/pending/s10/eval/A3/confirm.md`. In the kept Viper one line before the rows,
 `if (v_pp__0.v_ptr_int == v_a__1) { }`, makes the same text verify (`h9_asis.vpr` against `h9_split.vpr`, beside the program).
 
+**A second trigger** (A5's confirmation round, run again by the orchestrator): a loop calls a function whose contract owns `*h` and `*h->p` with the address of a local structure, and no
+invariant says where the member points: `internal/pending/s10/eval/A5/confirm-programs/M/m9_member_loop.c`. Status 3 in both modes and no error about the program. With `h.p == &b` in the
+invariant it verifies (`m10`); with an `int **` in the place of the structure the user gets the proper `permission` error (`m7`). So "one of two cells" is one way to it, not the class; its cause was not traced.
+
 ## Analysis
 The splits before a call (`call_atoms`, `src/vir/lower.cpp` 23725, the stages at 24683 and 24718) do not cover a cell reached through a loaded pointer that equals one of
 two others by a disjunction. Read by the auditor; the exact gate was not traced.

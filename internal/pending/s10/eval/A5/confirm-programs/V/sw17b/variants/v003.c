@@ -1,0 +1,26 @@
+#include <cerastes.h>
+#include <stddef.h>
+
+struct T { int x; int y; };
+const int a[1] = {1};
+
+void put(int *p)
+    CERASTES_REQUIRES(cerastes_owns(*p))
+    CERASTES_ENSURES(cerastes_owns(*p))
+{
+  *p = 9;
+}
+
+int get(const int *p)
+    CERASTES_REQUIRES(cerastes_reads(*p))
+    CERASTES_ENSURES(r, cerastes_reads(*p))
+{
+  return *p == 9;
+}
+
+int main(void)
+{
+  
+  put(((int *)&a[0]));
+  return 0;
+}

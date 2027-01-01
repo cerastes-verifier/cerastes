@@ -25,8 +25,11 @@ owner question), F-known (a new form of a class on record: a line, no code), F-t
   `A3/programs/fc_*_atom_off.c`; smallest `A3/confirm-programs/r_m_only.c`). The class is `s9.md` 786 to 790; its sentence that the rule does not look at such a
   row when it stands alone is wrong for a matrix local: correct it.
 - **F-known (A3, fail closed, on the page):** a block moved from an `owning` local into a plain one is `leak` (`A3/programs/m1b_move_to_plain_freed.c`; `memory.adoc` 3282).
-- **F-known or new, not classified yet (A5, fail closed):** a walk whose first use of the cursor is `&n->value` as an argument is `null-dereference` and `permission`
-  (`A5/programs/a1_k1_back_value.c`, `a2_k1_back_fnptr.c`); after a read of `n->value` the same call verifies.
+- **Page (A5, known class):** a walk whose first use of the cursor is `&n->value` (`memory.adoc` 3771 to 3783): the remedy "write the `unfold`" does not work in a walk of an owned list; "read a
+  member first" does. Missing from record 0077's "Not built" and `m8.md`.
+- **Wrong message (A5's auditor):** for a function type or a function without a body, the error says "write `h->p == cerastes_old(h->p)`" although the contract ends with it: it must stand before
+  `cerastes_owns(*h->p)` (`A5/confirm-programs/M/m1`, `m3`, `m4`; `m5` verifies; `lower.cpp` near 15802 and 15843; `memory.adoc` 152 to 156).
+- **F-known (A5's auditor, lint only):** a `CERASTES_KEEPS` clause that is a bare `bool` getter is refused by the lint (`A5/confirm-programs/V/v02t_zero.c`, C++20; `lint_viper.py` 37161): add it to `s9.md`.
 - **Page (A5):** `verifying.adoc` 2183 to 2188 says that a `.c` file "verifies, or fails, identically in either mode"; `sizeof('a') == 4` verifies as C23 and is an error
   as C++20, both rightly. Narrow the sentence (0003's `int a[] = 1;` breaks it too).
 - **Wrong message (A4's auditor, minor):** a call of a `pure` function in a quantified function's body prints "only `cerastes::old` and `pure` functions can be called here"

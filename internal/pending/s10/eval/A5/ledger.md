@@ -56,3 +56,10 @@ Resting on one program each: H04, H05, H12, H13, H14, H21.
 - `VERIFIED + WITNESS` of P/a4_k1_back_break.c, a5_k1_back_last.c, a6_k1_back_ret.c, p5t_k2_back_value.c: by construction (see H10).
 - `VERIFIED + WITNESS (OTHER LANGUAGE ONLY)` of eight `_c` variants of sweep `cdiv`: the other language's compilers compute the
   other value; the verified mode's own runs are clean.
+
+## Corrections by the confirmation round (`confirm.md`; its programs: `confirm-programs/`)
+- **H11, H27 and the fail-closed line on the reversal:** an in-place reversal can be written: with `CERASTES_DECREASES(n == NULL || cerastes_owns_block(n))` it verifies, and the version that loses nodes is `leak`
+  (`L/l1t_reverse.c`, `l1w_reverse_lose.c`; record 0071 item 10, `annotations.adoc` 1274). Remove and insert were run too: held.
+- **H08:** the evaluator's programs show nothing (the right twin fails as the wrong one does, `p9` is refused); the line rests on the auditor's two pairs. `a1_k1_keep_value.c` (H10) is weak in the same way.
+- **H01** (a fold before the move) was run: held. **H15** (the strict flags) was widened to 182 tests, 546 comparisons of the Viper: no flag ever changes an accepted text.
+- **The cursor's `&n->value`** is a known class: `memory.adoc` 3771 to 3783; its remedy "write the `unfold`" does not work in a walk of an owned list, reading a member first does.
