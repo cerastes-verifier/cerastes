@@ -1,0 +1,2 @@
+STMT: v = two(sumP(s), s.a = 1); | v = two(sumP(s), bump(&s.a)); | v = sumP(s) + (sp->a = 1); | v = two(sumP(w.in), w.in.b = 1); | v = two(sumP(w.in), bump(&w.in.b)); | v = two((&s)->a, s.a = 1); | v = two(*&x, x = 1); | v = two(g, bump(&g)); | v = two(gs.a, bump(&gs.a)); | v = two(sumP(gs), gs.b = 1); | v = two(*p, (q = p, *q = 1)); | v = two(t[1], fill(t, 2)); | v = two(x, init(&x)); | v = two(t[0], (t[x] = 1)); | v = two(sumP(*sp), s.b = 1); | v = two(sumP(s), (*sp).b = 1); | s = (struct P){s.a = 1, 2}; | v = two(p[0], *q = 1);
+expect: error

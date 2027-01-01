@@ -1,0 +1,2 @@
+STMT: *p = (*q)++; | *p = (x == 0 ? (*q)++ : 0); | *p = (bump(&t[0]), (*q)++); | *p += bump(q); | v = (*p)++ + bump(q); | v = two((*p)++, *q); | v = (x == 0 ? (*p)++ : 0) + *q; | v = two((x == 0 && (*p)++ == 0), *q); | v = ((*p)++ > 0 ? 1 : 2) + *q; | v = two((x == 0 ? bump(p) : 0), *q); | v = two(*q, (x == 0 ? bump(p) : 0)); | if (two(x, bump(&x)) > 0) { v = 1; } | switch (x + bump(&x)) { default: v = 1; } | int z = x + bump(&x); v = z; | v = two(t[x], (x = 1)); | *p += ((*q)++, 1); | v = two((x == 0 || bump(p) > 0), *q) + 0; | t[*p] = (*q = 2);
+expect: error

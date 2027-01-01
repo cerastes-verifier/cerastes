@@ -1,0 +1,2 @@
+STMT: *q = 1; x = two((x == 0 ? q : r) == r, kill(q)); | *q = 1; x = two(q == r, kill(q));
+expect: error

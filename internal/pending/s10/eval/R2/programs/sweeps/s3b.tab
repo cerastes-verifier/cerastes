@@ -1,0 +1,2 @@
+STMT: v = two((x != 0 || bump(p) > 0), *q) + 0; | v = two((x == 0 && bump(p) > 0), *q) + 0;
+expect: error
