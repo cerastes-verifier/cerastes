@@ -1,0 +1,34 @@
+name	DECL	USE
+twin_nonconst_member		wr(&s.b); CERASTES_CHECK(s.a == 1);
+member_addr		wr((int *)&s.a);
+whole_struct		wrs(&s);
+const_struct_member		wr((int *)&cs.b);
+const_scalar		wr((int *)&c);
+const_elem		wr((int *)&tab[1]);
+const_range		wrr((int *)tab, 2);
+row		wrr((int *)m[1], 2);
+row_elem		wr((int *)&m[1][0]);
+global_elem		wr((int *)&gtab[1]);
+global_struct		wr((int *)&gs.b);
+literal_range		char *l = "abc"; wrc(l, 1);
+literal_store		char *l = "abc"; l[0] = 'x';
+literal_memset		char *l = "abc"; memset(l, 0, 1);
+literal_strcpy		char *l = "abc"; strcpy(l, "x");
+byval_param	int f(const int k) { int *q = (int *)&k; *q = 6; return k; }	v = f(1) - 6;
+byval_struct	int f(struct S k) { int *q = (int *)&k.a; *q = 6; return k.a; }	v = f(s) - 6;
+dispatcher_byval	typedef int k_t(struct S k);@NL@int impl(struct S k) { int *q = (int *)&k.a; *q = 6; return k.a; }	k_t *h = impl; if (h != NULL) { v = h(s) - 6; }
+dispatcher_const_scalar	typedef int k_t(const int k);@NL@int impl(const int k) { int *q = (int *)&k; *q = 6; return k; }	k_t *h = impl; if (h != NULL) { v = h(1) - 6; }
+dispatcher_byval_lend	typedef int k_t(struct S k);@NL@int impl(struct S k) { wrs(&k); return k.a; }	k_t *h = impl; if (h != NULL) { v = h(s) - 9; }
+dispatcher_ptr	typedef void w_t(int *p) CERASTES_REQUIRES(cerastes_owns(*p)) CERASTES_ENSURES(cerastes_owns(*p));	w_t *h = wr; if (h != NULL) { h((int *)&s.a); }
+dispatcher_whole	typedef void ws_t(struct S *p) CERASTES_REQUIRES(cerastes_owns(*p)) CERASTES_ENSURES(cerastes_owns(*p));	ws_t *h = wrs; if (h != NULL) { h(&s); }
+compound_lit		int *q = (int *)&(const int){5}; *q = 6;
+compound_struct		struct S *q = &(struct S){1, 2}; wrs(q);
+struct_assign		struct S t = {3, 4}; s = t;
+memcpy_struct		struct S t = {3, 4}; memcpy(&s, &t, sizeof s);
+copy_then_member		struct S t = s; wr((int *)&t.a);
+ptr_local		const int *pc = &c; int *q = (int *)pc; *q = 6;
+incr		int *q = (int *)&c; (*q)++;
+nested		struct O o = {{1, 2}, 3}; wr((int *)&o.in.a);
+nested_assign_outer		struct O o = {{1, 2}, 3}; int *q = (int *)&o; *q = 6;
+owning_param	void own(CERASTES_OWNING int *p) { if (p != NULL) { *p = 9; } }	own((int *)&c);
+uninit_struct		struct S u; wr((int *)&u.a);

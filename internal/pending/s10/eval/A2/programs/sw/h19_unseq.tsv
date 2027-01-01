@@ -1,0 +1,26 @@
+name	STMT	VAL
+x_plus_bump	v = x + bump(&x);	1
+bump_plus_x	v = bump(&x) + x;	2
+two_x_bump	v = two(x, bump(&x));	1
+two_bump_x	v = two(bump(&x), x);	11
+g_plus_bumpg	v = g + bumpg();	1
+two_g_bumpg	v = two(g, bumpg());	1
+two_bumpg_g	v = two(bumpg(), g);	11
+p_plus_bumpq	v = *p + bump(q);	1
+two_p_bumpq	v = two(*p, bump(q));	1
+two_peek_bump	v = two(peek(p), bump(q));	1
+two_bump_peek	v = two(bump(p), peek(q));	11
+compound_x	x += bump(&x); v = x;	1
+compound_g	g += bumpg(); v = g;	1
+index_lhs	t[x] = bump(&x); v = t[0];	1
+index_call	t[bump(&x)] = x; v = t[1];	1
+member	v = s.a + bump(&s.a);	1
+member_whole	v = two(s.a, bump(&s.a));	1
+ptr_lhs	*p = bump(q) + *p; v = x;	1
+cmp	v = (g == 0) + bumpg();	2
+deref_arg_elem	v = two(t[0], bump(&t[0]));	1
+assign_in_arg	v = two(x = 3, bump(&x));	34
+incr_in_arg	v = two(x++, bump(&x));	2
+cond_arg	v = two(x ? 1 : 0, bump(&x));	1
+nested	v = two(two(0, x), bump(&x));	1
+ptr_copy	v = two(*(q = p), bump(q));	1

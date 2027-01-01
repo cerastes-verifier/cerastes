@@ -1,0 +1,16 @@
+#include <cerastes.h>
+#include <stddef.h>
+static const int tab[4] = {1, 2, 3, 4};
+@BEFORE@
+int user(int k)
+CERASTES_REQUIRES(k == 7)
+{
+    @CALL@
+}
+@AFTER@
+int main(void)
+{
+    int v = user(7);
+    CERASTES_CHECK(v >= 1);
+    return 0;
+}

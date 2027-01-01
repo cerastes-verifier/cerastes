@@ -1,0 +1,55 @@
+#include <cerastes.h>
+static int g = 0;
+struct P
+{
+    int a;
+    int b;
+};
+int bumpg(void)
+CERASTES_REQUIRES(cerastes_owns(g) && 0 <= g && g < 100)
+CERASTES_ENSURES(r, cerastes_owns(g) && g == cerastes_old(g) + 1 && r == g)
+{
+    g = g + 1;
+    return g;
+}
+int bump(int *p)
+CERASTES_REQUIRES(cerastes_owns(*p) && 0 <= *p && *p < 100)
+CERASTES_ENSURES(r, cerastes_owns(*p) && *p == cerastes_old(*p) + 1 && r == *p)
+{
+    *p = *p + 1;
+    return *p;
+}
+int peek(const int *p)
+CERASTES_REQUIRES(cerastes_reads(*p))
+CERASTES_ENSURES(r, cerastes_reads(*p) && r == *p)
+{
+    return *p;
+}
+int next(void)
+CERASTES_ENSURES(r, 0 <= r && r <= 50)
+{
+    static int n = 0;
+    if (n < 50)
+    {
+        n = n + 1;
+    }
+    return n;
+}
+int two(int a, int b)
+CERASTES_REQUIRES(0 <= a && a < 100 && 0 <= b && b < 100)
+CERASTES_ENSURES(r, r == a * 10 + b)
+{
+    return a * 10 + b;
+}
+int main(void)
+{
+    int x = 0;
+    int t[4] = {0, 0, 0, 0};
+    struct P s = {0, 0};
+    int *p = &x;
+    int *q = &x;
+    int v = 0;
+    @STMT@
+    CERASTES_CHECK(v == @VAL@);
+    return 5 / (v == @VAL@) - 5;
+}

@@ -1,0 +1,19 @@
+name	DECL	USE
+twin_direct		k2_t *h = small; v = h(0);
+assign_k1_k2		k1_t *a = small; k2_t *h = a; v = h(0);
+redecl_param	int run(k1_t *h);@NL@int run(k2_t *h) CERASTES_REQUIRES(h != NULL) CERASTES_ENSURES(r, r >= 100) { return h(0); }	v = run(small);
+redecl_param_rev	int run(k2_t *h) CERASTES_REQUIRES(h != NULL) CERASTES_ENSURES(r, r >= 100);@NL@int run(k1_t *h) CERASTES_REQUIRES(h != NULL) CERASTES_ENSURES(r, r >= 100) { return h(0); }	k1_t *a = small; v = run(a);
+redecl_plain	int run(int (*h)(int));@NL@int run(k2_t *h) CERASTES_REQUIRES(h != NULL) CERASTES_ENSURES(r, r >= 100) { return h(0); }	v = run(small);
+redecl_result	k1_t *pick(void);@NL@k2_t *pick(void) CERASTES_ENSURES(r, r != NULL);@NL@k1_t *pick(void) CERASTES_ENSURES(r, r != NULL) { return small; }	k2_t *h = pick(); v = h(0);
+redecl_global	extern k1_t *hook;@NL@k2_t *hook;	k1_t *a = small; hook = a; k2_t *h = hook; if (h != NULL) { v = h(0); }
+cond_mix		k1_t *a = small; k2_t *b = big; k2_t *h = v ? a : b; v = h(0);
+typeof_ptr		k1_t *a = small; __typeof__(a) b = a; k2_t *h = b; v = h(0);
+alias	typedef k2_t k3_t;	k3_t *h = small; v = h(0);
+alias_ptr	typedef k2_t *k2p_t;	k2p_t h = small; v = h(0);
+ptrptr_cast		k1_t *a = small; k2_t **pp = (k2_t **)&a; v = (*pp)(0);
+ptrptr_implicit		k1_t *a = small; k2_t **pp = &a; v = (*pp)(0);
+struct_two	struct A { k1_t *f; }; struct B { k2_t *f; };	struct A sa = {small}; struct B *pb = (struct B *)&sa; v = pb->f(0);
+param_k1_to_k2	int run(k2_t *h) CERASTES_REQUIRES(h != NULL) CERASTES_ENSURES(r, r >= 100) { return h(0); }	k1_t *a = small; v = run(a);
+ret_k1_as_k2	k2_t *pick(k1_t *a) CERASTES_REQUIRES(a != NULL) CERASTES_ENSURES(r, r != NULL) { return a; }	k1_t *a = small; k2_t *h = pick(a); v = h(0);
+deref_call		k1_t *a = small; v = (*a)(0); v = v + 99;
+auto_c23		k1_t *a = small; __auto_type b = a; k2_t *h = b; v = h(0);

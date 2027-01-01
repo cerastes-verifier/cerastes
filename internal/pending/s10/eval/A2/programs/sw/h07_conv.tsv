@@ -1,0 +1,23 @@
+name	DECL	CONV
+direct		f = bad;
+amp		f = &bad;
+star		f = *bad;
+cast		f = (cb_t *)bad;
+roundtrip		f = (cb_t *)(other_t *)bad;
+comma		f = (0, bad);
+cond		f = g ? bad : good;
+localtab		cb_t *t[2] = {good, bad}; f = t[1];
+structinit		struct S s = {bad}; f = s.f;
+structassign		struct S s = {good}; struct S u = {bad}; s = u; f = s.f;
+ptrptr		cb_t **pp = &f; *pp = bad;
+consttab	static cb_t *const tab[1] = {bad};	f = tab[0];
+globtab	static cb_t *tab[1] = {bad};	f = tab[0];
+result	cb_t *pick(void) { return bad; }	f = pick();
+outparam	void set(cb_t **pp) CERASTES_REQUIRES(cerastes_owns(*pp)) CERASTES_ENSURES(cerastes_owns(*pp)) { *pp = bad; }	set(&f);
+intcast		f = (cb_t *)(uintptr_t)bad;
+globinit	static cb_t *gf = bad;	f = gf;
+param	void run(cb_t *h) { if (h != NULL) { h(); } }	run(bad); f = good;
+staticlocal	cb_t *pick(void) { static cb_t *keep = bad; return keep; }	f = pick();
+gstruct	static struct S gs = {bad};	f = gs.f;
+gconststruct	static const struct S gs = {bad};	f = gs.f;
+voidptr		void *v = (void *)&bad; f = (cb_t *)v;

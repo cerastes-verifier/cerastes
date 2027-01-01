@@ -1,0 +1,63 @@
+#include <cerastes.h>
+#include <stddef.h>
+#include <stdlib.h>
+int rel(int *p)
+CERASTES_REQUIRES(cerastes_owns_block(p))
+CERASTES_ENSURES(r, r == 0)
+{
+    free(p);
+    return 0;
+}
+int upd(int *p)
+CERASTES_REQUIRES(cerastes_owns_block(p))
+CERASTES_ENSURES(r, cerastes_owns_block(p) && *p == 5 && r == 0)
+{
+    *p = 5;
+    return 0;
+}
+int upo(CERASTES_OWNING int *p)
+CERASTES_REQUIRES(p != NULL)
+CERASTES_ENSURES(r, *p == 5 && r == 0)
+{
+    *p = 5;
+    return 0;
+}
+int ups(char *s)
+CERASTES_REQUIRES(cerastes_owns_string(s) && cerastes_strlen(s) == 1)
+CERASTES_ENSURES(r, cerastes_owns_string(s) && cerastes_strlen(s) == 1 && s[0] == 'z' && r == 0)
+{
+    s[0] = 'z';
+    return 0;
+}
+typedef int k_t(int *p)
+    CERASTES_REQUIRES(cerastes_owns(*p))
+    CERASTES_ENSURES(r, cerastes_owns(*p) && *p == 5 && r == 0);
+int impl(int *p)
+CERASTES_REQUIRES(cerastes_owns(*p))
+CERASTES_ENSURES(r, cerastes_owns(*p) && *p == 5 && r == 0)
+{
+    *p = 5;
+    return 0;
+}
+int two(int a, int b)
+CERASTES_ENSURES(r, r == a)
+{
+    return a;
+}
+int main(void)
+{
+    int x = 1;
+    char str[2] = "a";
+    k_t *h = impl;
+    int *p = (int *)malloc(sizeof(int));
+    if (p == NULL || h == NULL)
+    {
+        return 0;
+    }
+    *p = 1;
+    int v = 1;
+    @STMT@
+    CERASTES_CHECK(v == @VAL@);
+    @END@
+    return 5 / (v == @VAL@) - 5;
+}

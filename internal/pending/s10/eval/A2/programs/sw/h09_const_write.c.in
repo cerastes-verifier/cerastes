@@ -1,0 +1,52 @@
+#include <cerastes.h>
+#include <stddef.h>
+#include <string.h>
+struct S
+{
+    const int a;
+    int b;
+};
+struct O
+{
+    struct S in;
+    int z;
+};
+static const int gtab[2] = {1, 2};
+static const struct S gs = {1, 2};
+void wr(int *p)
+CERASTES_REQUIRES(cerastes_owns(*p))
+CERASTES_ENSURES(cerastes_owns(*p))
+{
+    *p = 9;
+}
+void wrr(int *p, int n)
+CERASTES_REQUIRES(cerastes_owns_range(p, n) && n == 2)
+CERASTES_ENSURES(cerastes_owns_range(p, n))
+{
+    p[0] = 9;
+}
+void wrs(struct S *p)
+CERASTES_REQUIRES(cerastes_owns(*p))
+CERASTES_ENSURES(cerastes_owns(*p))
+{
+    int *q = (int *)&p->a;
+    *q = 9;
+}
+void wrc(char *p, int n)
+CERASTES_REQUIRES(cerastes_owns_range(p, n) && n == 1)
+CERASTES_ENSURES(cerastes_owns_range(p, n))
+{
+    p[0] = 'x';
+}
+@DECL@
+int main(void)
+{
+    struct S s = {1, 2};
+    const struct S cs = {1, 2};
+    const int c = 1;
+    const int tab[2] = {1, 2};
+    const int m[2][2] = {{1, 2}, {3, 4}};
+    int v = 0;
+    @USE@
+    return v;
+}

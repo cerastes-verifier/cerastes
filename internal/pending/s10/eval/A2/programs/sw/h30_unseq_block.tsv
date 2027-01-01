@@ -1,0 +1,13 @@
+name	STMT	VAL	END
+read_plus_rel	v = *p + rel(p);	1	
+two_read_rel	v = two(*p, rel(p));	1	
+read_plus_upd	v = *p + upd(p);	1	free(p);
+two_read_upd	v = two(*p, upd(p));	1	free(p);
+read_plus_upo	v = *p + upo(p);	1	free(p);
+two_read_upo	v = two(*p, upo(p));	1	free(p);
+local_plus_upo	v = x + upo(&x);	1	free(p);
+str_plus_ups	v = (str[0] == 'a') + ups(str);	1	free(p);
+two_str_ups	v = two(str[0] == 'a', ups(str));	1	free(p);
+x_plus_fnptr	v = x + h(&x);	1	free(p);
+two_x_fnptr	v = two(x, h(&x));	1	free(p);
+store_idx_rel	*p = rel(p) + 1; v = 1;	1	

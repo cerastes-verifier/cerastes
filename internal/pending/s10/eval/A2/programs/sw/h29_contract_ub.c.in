@@ -1,0 +1,13 @@
+#include <cerastes.h>
+#include <limits.h>
+#include <stddef.h>
+@DECL@
+int main(void)
+{
+    int big = INT_MAX;
+    int zero = 0;
+    int t[2] = {1, 2};
+    int v = 0;
+    @USE@
+    return 0;
+}

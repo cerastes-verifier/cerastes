@@ -1,0 +1,16 @@
+#include <cerastes.h>
+#include <stddef.h>
+@DECL@
+int two(int a, int b)
+CERASTES_ENSURES(r, r == a)
+{
+    return a;
+}
+int main(void)
+{
+    int x = 1;
+    int y = 1;
+    int v = 0;
+    @USE@
+    return 0;
+}

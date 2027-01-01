@@ -1,0 +1,12 @@
+#include <cerastes.h>
+#include <stddef.h>
+#include <stdlib.h>
+static int g = 0;
+@DECL@
+int main(void)
+{
+    int x = 1;
+    int t[2] = {1, 2};
+    @USE@
+    return 0;
+}
