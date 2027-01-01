@@ -78,3 +78,9 @@ is named by its path and commit there and not copied in, unless its licence allo
 | [0008](0008-macos-macro-gate-was-measured-on-linux.md) | The gate on configuration macros was measured on Linux; on macOS `#ifdef memcpy` and about 160 more names pass it | unsound | open, S10's fixes |
 | [0009](0009-types-of-the-compilers-headers-on-macos.md) | `sizeof(va_list)` and, with gcc, `sizeof(max_align_t)` are not the build's on macOS | unsound | open, S10's fixes |
 | [0010](0010-pointer-identity-in-a-proved-contract.md) | `p != q` in a `requires` is proved for a pointer one past one object and a pointer to the next, which are equal in the run | unsound by the letter; no wrong code known | open, question 2416 |
+| [0011](0011-stale-guard-behind-or-and.md) | `(a \|\| drop(p)) + *q` is verified and is a use after free in every build: the row behind a branch is guarded by an overwritten temporary | unsound | open, S10's fixes |
+| [0012](0012-place-of-a-call-read-after-the-call.md) | `(c ? push(&b->buf[b->n], &b->n) : 0) + b->buf[0]`: the call's place is read after the call changed it | unsound | open, S10's fixes |
+| [0013](0013-dead-pointer-value-in-its-own-operand.md) | `p == (free(p), q)` and `((free(p), p) < e) + ..`: the pointer is checked alive before the `free` and used after it | unsound | open, S10's fixes |
+| [0014](0014-member-of-a-conditional-null.md) | `&(c ? &s : NULL)->y` is verified although `c` may be 0 | unsound | open, S10's fixes |
+| [0015](0015-read-above-an-increment.md) | `*(p + x++)` with `p == &x` is verified: a read above a write is taken for ordered | unsound | open, S10's fixes |
+| [0016](0016-effect-inside-a-literal-is-not-seen.md) | An effect inside a compound literal is not seen by a structure copy and by an initializer list | unsound | open, S10's fixes |

@@ -12,6 +12,12 @@ owner question), F-known (a new form of a class on record: a line, no code), F-t
 | 0007 predefined macros on macOS; 0008 the macro gate on macOS | unsound (macOS) | F-row (0011 item 4 says it; its list and exemptions were measured on Linux only) | `third_party/edg/src/sys_predef.c` 467 and EDG's macOS base file, or the driver's `-D`/`-U`; `src/backend/config_macros*.{cpp,inc}` | edg-backend |
 | 0009 sizes of `va_list`, `max_align_t` on macOS | unsound (macOS on arm64) | F-rule, question 2417 | `sys_predef.c` 1980; no gate | edg-backend |
 | 0010 `p != q` in a proved contract | unsound by the letter | F-rule, question 2416 | the clauses' comparisons (0037 item 12); after `git merge s23` | il-analyst |
+| 0011 stale guard behind `\|\|`, `&&` | unsound | F-row | `src/vir/lower.cpp` 27201 to 27246, 27132 | il-analyst |
+| 0012 the place of a call read after the call | unsound | F-row | `lower.cpp` 27190 (`add_branch`), 21061 (`needs_snapshot`) | il-analyst |
+| 0013 a dead pointer's value in its own operand | unsound | F-row | `lower.cpp` 27100, 8805; 21119 to 21138; 26126 as the model | il-analyst |
+| 0014 `&(c ? &s : NULL)->y` | unsound | F-row (the page promises it) | `lower.cpp` 22532, 8737 | il-analyst |
+| 0015 a read above an increment | unsound | F-row | `lower.cpp` 21106 (`order_rel`) | il-analyst |
+| 0016 an effect inside a literal | unsound | F-row | `src/backend/encode.cpp` 60701 (`first_effect`) and its ten callers | edg-backend |
 
 ## Without a bug file
 - **F-known (A2, fail closed):** two implicit atoms that can each cover one result, with two `owning` parameters or one beside a `static int`: status 3

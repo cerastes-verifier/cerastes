@@ -70,6 +70,9 @@ cell, so an atom added inside that block would miss such a callee (read by the a
 | `(free(p), 0) + use(&p)`, the wrong order written first (`b3/b20_status3_plus.c`) | status 3 ("cerastes bug") in place of an error |
 | `cerastes_string`, `cerastes_strlen`, a zero-count range, a predicate instance over a loaded pointer | refused |
 
+**Beside it, no finding of its own (F-R2-06):** a structure value from a callee without a body whose pointer member is dead is passed on without a `lifetime` row, since `struct_ptr_uses` (26777) registers no access to the liveness cell. No undefined behaviour and
+no broken contract was found through it; it breaks records 0032 item 6 and 0044 item 5. An atom for calls alone would not draw that row: close it in the same part (`internal/pending/s10/eval/R2/confirm-b.md`).
+
 ## Suggested fix
 To be written by the fix part (S10's plan, §4).
 
